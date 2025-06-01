@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "324375106724",
+    "project_id": "abta-app",
+    "storage_bucket": "abta-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:324375106724:android:77890b1b21601e4fe44231",
+        "android_client_info": {
+          "package_name": "com.example.abta_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCucqHDLSIZ55pfD0NjIxSNzZjecPNmli4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

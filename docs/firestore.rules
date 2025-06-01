@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow querying users collection for phone lookup
+    match /users {
+      // Allow authenticated users to query/list users (needed for phone lookups)
+      allow list: if request.auth != null;
+      
+      // For individual user documents, allow read/write only to the owner
+      match /{userId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Allow authenticated users to read and write their own driver details
+    match /driverDetails/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow authenticated users to read and write their own fleet owner details
+    match /fleetOwnerDetails/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Default rule - deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+} 
