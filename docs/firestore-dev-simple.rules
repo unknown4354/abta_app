@@ -1,0 +1,29 @@
+// DEVELOPMENT USE ONLY - SIMPLIFIED RULES
+// These rules allow authenticated users to query the users collection
+// and perform basic operations needed for the app
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read all user documents (needed for phone lookups)
+    match /users/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    
+    // Allow authenticated users to read and write driver details
+    match /driverDetails/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Allow authenticated users to read and write fleet owner details
+    match /fleetOwnerDetails/{document=**} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Default rule - deny access to other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+} 
