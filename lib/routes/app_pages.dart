@@ -5,8 +5,8 @@ import 'app_middleware.dart';
 
 // Views
 import '../views/home/home_view.dart';
-import '../views/auth/login_view.dart';
-import '../views/auth/registration_view.dart';
+import '../views/login/login_view_msg91.dart';
+import '../views/registration/registration_view_msg91.dart';
 import '../views/profile/profile_view.dart';
 import '../views/splash/splash_view.dart';
 import '../views/language/language_view.dart';
@@ -18,14 +18,17 @@ import '../views/brokers/verified_brokers_view.dart';
 import '../views/transporters/verified_transporters_view.dart';
 import '../views/drivers/verified_drivers_view.dart';
 import '../views/drivers/verified_driver_view.dart';
+import '../views/drivers/driver_details_view.dart';
+import '../views/brokers/broker_details_view.dart';
+import '../views/transporters/transporter_details_view.dart';
+import '../views/fleet_owners/fleet_owner_details_view.dart';
 import '../views/fleet_owners/verified_fleet_owners_view.dart';
 import '../views/fleet_owners/verified_fleet_owner_view.dart';
-import '../views/otp/otp_verification_view.dart';
-import '../views/otp/robust_otp_view.dart';
 import '../views/brokers/verified_broker_view.dart';
 import '../views/transporters/verified_transporter_view.dart';
 import '../views/drivers/driver_results_view.dart';
 import '../views/theme_demo/theme_demo_view.dart';
+import '../views/otp/otp_verification_view.dart';
 
 // Bindings
 import '../bindings/home_binding.dart';
@@ -39,10 +42,11 @@ import '../bindings/directory_binding.dart';
 import '../bindings/login_binding.dart';
 import '../bindings/otp_binding.dart';
 import '../bindings/registration_binding.dart';
+import '../bindings/search_binding.dart';
 
 // Services
 import '../services/firebase_service.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_msg91.dart';
 
 /// Central Navigation Configuration
 ///
@@ -92,7 +96,7 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.LOGIN,
-      page: () => LoginView(),
+      page: () => const LoginViewMSG91(),
       binding: LoginBinding(),
       middlewares: [
         AuthGuard(),
@@ -102,7 +106,7 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.REGISTER,
-      page: () => const RegistrationView(),
+      page: () => const RegistrationViewMSG91(),
       binding: RegistrationBinding(),
       middlewares: [
         AuthGuard(),
@@ -112,14 +116,14 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.VERIFY_OTP,
-      page: () => const OTPVerificationView(),
+      page: () => _buildOTPVerificationView(),
       binding: OTPBinding(),
       middlewares: [ErrorHandlingMiddleware()],
     ),
 
     GetPage(
       name: AppRoutes.ROBUST_OTP,
-      page: () => const RobustOTPView(),
+      page: () => _buildRobustOTPView(),
       middlewares: [ErrorHandlingMiddleware()],
     ),
 
@@ -337,6 +341,7 @@ class AppPages {
     GetPage(
       name: AppRoutes.UNIFIED_SEARCH,
       page: () => const UnifiedSearchView(),
+      binding: SearchBinding(),
       middlewares: [
         AuthGuard(),
         ErrorHandlingMiddleware(),
@@ -416,10 +421,10 @@ class AppPages {
 
         if (snapshot.hasError) {
           debugPrint('Error determining initial route: ${snapshot.error}');
-          return LoginView();
+          return const LoginViewMSG91();
         }
 
-        return snapshot.data ?? LoginView();
+        return snapshot.data ?? const LoginViewMSG91();
       },
     );
   }
@@ -430,16 +435,16 @@ class AppPages {
       await Future.delayed(const Duration(milliseconds: 500));
 
       final authService = Get.find<FirebaseService>();
-      final authController = Get.find<AuthController>();
+      final authController = Get.find<AuthControllerMSG91>();
 
       if (authService.user.value != null || authController.isAuthenticated) {
         return const HomeView();
       } else {
-        return LoginView();
+        return const LoginViewMSG91();
       }
     } catch (e) {
       debugPrint('Error in _determineInitialRoute: $e');
-      return LoginView();
+      return const LoginViewMSG91();
     }
   }
 
@@ -452,7 +457,19 @@ class AppPages {
   }
 
   static Widget _buildAuthView() {
-    return LoginView();
+    return const LoginViewMSG91();
+  }
+
+  static Widget _buildOTPVerificationView() {
+    return const OTPVerificationView();
+  }
+
+  static Widget _buildRobustOTPView() {
+    return const Scaffold(
+      body: Center(
+        child: Text('Robust OTP View - To be implemented'),
+      ),
+    );
   }
 
   static Widget _buildForgotPasswordView() {
@@ -476,19 +493,11 @@ class AppPages {
   }
 
   static Widget _buildBrokerDetailsView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Broker Details View - To be implemented'),
-      ),
-    );
+    return const BrokerDetailsView();
   }
 
   static Widget _buildTransporterDetailsView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Transporter Details View - To be implemented'),
-      ),
-    );
+    return const TransporterDetailsView();
   }
 
   static Widget _buildDriversView() {
@@ -496,11 +505,7 @@ class AppPages {
   }
 
   static Widget _buildDriverDetailsView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Driver Details View - To be implemented'),
-      ),
-    );
+    return const DriverDetailsView();
   }
 
   static Widget _buildFleetOwnersView() {
@@ -508,11 +513,7 @@ class AppPages {
   }
 
   static Widget _buildFleetOwnerDetailsView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Fleet Owner Details View - To be implemented'),
-      ),
-    );
+    return const FleetOwnerDetailsView();
   }
 
   static Widget _buildAboutView() {

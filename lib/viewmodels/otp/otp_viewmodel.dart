@@ -29,7 +29,6 @@ class OTPViewModel extends GetxController {
   }
 
   void onContinue() async {
-    final phone = phoneController.text.trim();
     if (phoneValidationNotifier.value) {
       try {
         loadingNotifier.value = true;
@@ -39,7 +38,9 @@ class OTPViewModel extends GetxController {
         await Future.delayed(const Duration(seconds: 1));
 
         // Proceed to OTP verification
-        Get.to(() => OTPVerificationView());
+        Get.to(() => const OTPVerificationView(), arguments: {
+          'phoneNumber': phoneController.text.trim(),
+        });
       } finally {
         loadingNotifier.value = false;
         isLoading.value = false;

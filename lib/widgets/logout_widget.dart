@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_msg91.dart';
 import '../services/logout_service.dart';
 
 /// LogoutButton - A customizable logout button widget
@@ -32,21 +32,19 @@ class LogoutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GetBuilder<AuthController>(
+    return GetBuilder<AuthControllerMSG91>(
       builder: (authController) {
         return Obx(() {
           final logoutService = Get.find<LogoutService>();
-          final isLoggingOut = logoutService.isLoggingOut.value;
+          final isLoggingOut = logoutService.isLoggingOut;
 
           return ElevatedButton(
             onPressed: isLoggingOut ? null : () => _handleLogout(context),
             style: ElevatedButton.styleFrom(
               backgroundColor: backgroundColor ?? Colors.red,
               foregroundColor: textColor ?? Colors.white,
-              padding:
-                  padding ?? EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: padding ??
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(borderRadius ?? 8),
               ),
@@ -65,8 +63,8 @@ class LogoutButton extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8),
-                      Text('Logging out...'),
+                      const SizedBox(width: 8),
+                      Text('logging_out'.tr),
                     ],
                   )
                 : Row(
@@ -74,7 +72,7 @@ class LogoutButton extends StatelessWidget {
                     children: [
                       if (showIcon) ...[
                         Icon(icon ?? Icons.logout, size: 18),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                       ],
                       Text(text ?? 'Logout'),
                     ],
@@ -87,12 +85,12 @@ class LogoutButton extends StatelessWidget {
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
-      final authController = Get.find<AuthController>();
+      final authController = Get.find<AuthControllerMSG91>();
 
       if (showConfirmation) {
         await authController.logout();
       } else {
-        await authController.logout(forceLogout: true);
+        await authController.logout();
       }
 
       onLogoutSuccess?.call();
@@ -127,22 +125,20 @@ class LogoutListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<AuthController>(
+    return GetBuilder<AuthControllerMSG91>(
       builder: (authController) {
         return Obx(() {
           final logoutService = Get.find<LogoutService>();
-          final isLoggingOut = logoutService.isLoggingOut.value;
+          final isLoggingOut = logoutService.isLoggingOut;
 
           return ListTile(
             leading: isLoggingOut
-                ? SizedBox(
+                ? const SizedBox(
                     width: 24,
                     height: 24,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        iconColor ?? Colors.red,
-                      ),
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
                     ),
                   )
                 : Icon(
@@ -160,11 +156,11 @@ class LogoutListTile extends StatelessWidget {
                 ? Text(
                     subtitle!,
                     style: TextStyle(
-                      color: (textColor ?? Colors.red).withOpacity(0.7),
+                      color: (textColor ?? Colors.red).withValues(alpha: 0.7),
                     ),
                   )
                 : null,
-            trailing: isLoggingOut ? null : Icon(Icons.chevron_right),
+            trailing: isLoggingOut ? null : const Icon(Icons.chevron_right),
             onTap: isLoggingOut ? null : () => _handleLogout(context),
           );
         });
@@ -174,12 +170,12 @@ class LogoutListTile extends StatelessWidget {
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
-      final authController = Get.find<AuthController>();
+      final authController = Get.find<AuthControllerMSG91>();
 
       if (showConfirmation) {
         await authController.logout();
       } else {
-        await authController.logout(forceLogout: true);
+        await authController.logout();
       }
 
       onLogoutSuccess?.call();
@@ -208,9 +204,9 @@ class SessionTimeoutDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Row(
         children: [
-          Icon(Icons.access_time, color: Colors.orange, size: 24),
-          SizedBox(width: 8),
-          Text('Session Expiring', style: TextStyle(fontSize: 18)),
+          const Icon(Icons.access_time, color: Colors.orange, size: 24),
+          const SizedBox(width: 8),
+          Text('session_expiring'.tr, style: const TextStyle(fontSize: 18)),
         ],
       ),
       content: Column(
@@ -219,8 +215,8 @@ class SessionTimeoutDialog extends StatelessWidget {
           Text(
             'Your session will expire in ${timeRemaining.inMinutes} minutes due to inactivity.',
           ),
-          SizedBox(height: 12),
-          Text(
+          const SizedBox(height: 12),
+          const Text(
             'Would you like to extend your session or logout now?',
             style: TextStyle(fontWeight: FontWeight.w500),
           ),
@@ -229,11 +225,12 @@ class SessionTimeoutDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: onLogoutNow,
-          child: Text('Logout Now', style: TextStyle(color: Colors.red)),
+          child:
+              Text('logout_now'.tr, style: const TextStyle(color: Colors.red)),
         ),
         ElevatedButton(
           onPressed: onExtendSession,
-          child: Text('Extend Session'),
+          child: Text('extend_session'.tr),
         ),
       ],
     );
@@ -286,14 +283,14 @@ class LogoutProgressDialog extends StatelessWidget {
             value: progress,
             strokeWidth: 3,
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
             message ?? 'Logging out...',
-            style: TextStyle(fontSize: 16),
+            style: const TextStyle(fontSize: 16),
             textAlign: TextAlign.center,
           ),
           if (progress != null) ...[
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               '${(progress! * 100).toInt()}%',
               style: TextStyle(
@@ -337,12 +334,12 @@ class EmergencyLogoutButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton.icon(
       onPressed: () => _handleEmergencyLogout(context),
-      icon: Icon(Icons.security, color: Colors.white),
+      icon: const Icon(Icons.security, color: Colors.white),
       label: Text(text ?? 'Emergency Logout'),
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.red[700],
         foregroundColor: Colors.white,
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../services/auth_service.dart';
-import '../controllers/auth_controller.dart';
+import '../services/auth_service_msg91.dart';
+import '../controllers/auth_controller_msg91.dart';
 import 'app_routes.dart';
 
 /// Authentication Guard Middleware
@@ -18,13 +18,32 @@ class AuthGuard extends GetMiddleware {
     if (route == null) return null;
 
     try {
-      final authService = Get.find<AuthService>();
-      final authController = Get.find<AuthController>();
+      // Try to get auth services, but handle if they're not ready
+      AuthServiceMSG91? authService;
+      AuthControllerMSG91? authController;
+
+      try {
+        authService = Get.find<AuthServiceMSG91>();
+      } catch (e) {
+        debugPrint('AuthGuard: AuthServiceMSG91 not ready yet');
+      }
+
+      try {
+        authController = Get.find<AuthControllerMSG91>();
+      } catch (e) {
+        debugPrint('AuthGuard: AuthControllerMSG91 not ready yet');
+      }
 
       // Check if the route requires authentication
       if (AppRoutes.protectedRoutes.contains(route)) {
+        // If services aren't ready, redirect to splash to wait for initialization
+        if (authService == null || authController == null) {
+          debugPrint('AuthGuard: Services not ready, redirecting to splash');
+          return const RouteSettings(name: AppRoutes.SPLASH);
+        }
+
         // Check if user is authenticated
-        if (!authService.isLoggedIn && !authController.isAuthenticated) {
+        if (!authService.isAuthenticated && !authController.isAuthenticated) {
           debugPrint(
               'AuthGuard: Redirecting to login - route $route requires authentication');
           return const RouteSettings(name: AppRoutes.LOGIN);
@@ -33,7 +52,12 @@ class AuthGuard extends GetMiddleware {
 
       // Check if user is already logged in and trying to access auth routes
       if (AppRoutes.authRoutes.contains(route)) {
-        if (authService.isLoggedIn || authController.isAuthenticated) {
+        // If services aren't ready, allow access to auth routes
+        if (authService == null || authController == null) {
+          return null;
+        }
+
+        if (authService.isAuthenticated || authController.isAuthenticated) {
           debugPrint(
               'AuthGuard: Redirecting to home - user already authenticated');
           return const RouteSettings(name: AppRoutes.HOME);
@@ -70,8 +94,28 @@ class InitialRouteMiddleware extends GetMiddleware {
         return null;
       }
 
-      final authService = Get.find<AuthService>();
-      final authController = Get.find<AuthController>();
+      // Try to get auth services, but handle if they're not ready
+      AuthServiceMSG91? authService;
+      AuthControllerMSG91? authController;
+
+      try {
+        authService = Get.find<AuthServiceMSG91>();
+      } catch (e) {
+        debugPrint('InitialRouteMiddleware: AuthServiceMSG91 not ready yet');
+      }
+
+      try {
+        authController = Get.find<AuthControllerMSG91>();
+      } catch (e) {
+        debugPrint('InitialRouteMiddleware: AuthControllerMSG91 not ready yet');
+      }
+
+      // If services aren't ready, go to splash to wait for initialization
+      if (authService == null || authController == null) {
+        debugPrint(
+            'InitialRouteMiddleware: Services not ready, redirecting to splash');
+        return const RouteSettings(name: AppRoutes.SPLASH);
+      }
 
       // Check if this is the first time opening the app
       final isFirstTime = _isFirstTimeUser();
@@ -83,7 +127,7 @@ class InitialRouteMiddleware extends GetMiddleware {
       }
 
       // Check authentication status
-      if (authService.isLoggedIn || authController.isAuthenticated) {
+      if (authService.isAuthenticated || authController.isAuthenticated) {
         debugPrint(
             'InitialRouteMiddleware: User authenticated - redirecting to home');
         return const RouteSettings(name: AppRoutes.HOME);

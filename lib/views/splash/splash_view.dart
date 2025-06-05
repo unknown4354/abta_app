@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../controllers/theme_service.dart';
-import '../../controllers/auth_controller.dart';
+import '../../controllers/auth_controller_msg91.dart';
+import '../../services/auth_service_msg91.dart';
 import '../../routes/app_routes.dart';
 import 'dart:async';
 
@@ -13,37 +15,66 @@ class SplashView extends StatefulWidget {
 }
 
 class _SplashViewState extends State<SplashView> {
-  final AuthController _authController = Get.find<AuthController>();
-
   @override
   void initState() {
     super.initState();
     // Navigate after a delay
-    Timer(const Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 3), () {
       _navigateToNextScreen();
     });
   }
 
   void _navigateToNextScreen() async {
     try {
+      // Wait for services to be initialized
+      await _waitForServicesInitialization();
+
+      // Get auth services
+      final authService = Get.find<AuthServiceMSG91>();
+      final authController = Get.find<AuthControllerMSG91>();
+
       // Check if user is authenticated
-      if (_authController.isAuthenticated) {
-        Get.offAllNamed(Routes.HOME);
+      if (authService.isAuthenticated || authController.isAuthenticated) {
+        Get.offAllNamed(AppRoutes.HOME);
       } else {
         // Check if language is selected (you can implement this check)
         final bool languageSelected =
             true; // Replace with actual implementation
 
         if (languageSelected) {
-          Get.offAllNamed(Routes.LOGIN);
+          Get.offAllNamed(AppRoutes.LOGIN);
         } else {
-          Get.offAllNamed(Routes.LANGUAGE);
+          Get.offAllNamed(AppRoutes.LANGUAGE);
         }
       }
     } catch (e) {
       // If there's an error, default to login
-      Get.offAllNamed(Routes.LOGIN);
+      debugPrint('Error in splash navigation: $e');
+      Get.offAllNamed(AppRoutes.LOGIN);
     }
+  }
+
+  Future<void> _waitForServicesInitialization() async {
+    // Wait for services to be initialized with retry logic
+    for (int i = 0; i < 10; i++) {
+      try {
+        final authService = Get.find<AuthServiceMSG91>();
+        final authController = Get.find<AuthControllerMSG91>();
+
+        // Check if controller is initialized
+        if (authController.isInitialized) {
+          return; // Services are ready
+        }
+      } catch (e) {
+        // Services not ready yet
+      }
+
+      // Wait a bit before retrying
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+
+    // If we get here, services didn't initialize properly
+    debugPrint('Warning: Services may not be fully initialized');
   }
 
   @override

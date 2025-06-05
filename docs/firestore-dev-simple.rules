@@ -1,24 +1,24 @@
 // DEVELOPMENT USE ONLY - SIMPLIFIED RULES
-// These rules allow authenticated users to query the users collection
-// and perform basic operations needed for the app
+// These rules allow basic operations needed for the app during development
+// Note: Your app uses MSG91 custom auth, not Firebase Auth
 
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Allow authenticated users to read all user documents (needed for phone lookups)
+    // Allow read access to users collection for phone/email lookups during registration
     match /users/{document=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+      allow read: if true;  // Allow reads for development
+      allow write: if true; // Allow writes for development
     }
     
-    // Allow authenticated users to read and write driver details
+    // Allow access to driver details
     match /driverDetails/{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if true;
     }
     
-    // Allow authenticated users to read and write fleet owner details
+    // Allow access to fleet owner details  
     match /fleetOwnerDetails/{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if true;
     }
     
     // Default rule - deny access to other collections

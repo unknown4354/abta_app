@@ -1,9 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:async';
-import '../../services/firebase_service.dart';
-import '../../routes/app_routes.dart';
+import '../../controllers/auth_controller_msg91.dart';
 
 class OTPVerificationViewModel extends GetxController {
   final List<TextEditingController> otpControllers = List.generate(
@@ -19,8 +17,7 @@ class OTPVerificationViewModel extends GetxController {
   var errorMessage = ''.obs;
 
   Timer? _timer;
-  final FirebaseService _firebaseService = Get.find<FirebaseService>();
-  final String? verificationId = Get.arguments?['verificationId'];
+  final AuthControllerMSG91 _authController = Get.find<AuthControllerMSG91>();
   final String? phoneNumber = Get.arguments?['phoneNumber'];
 
   @override
@@ -102,10 +99,6 @@ class OTPVerificationViewModel extends GetxController {
   Future<void> onVerify() async {
     if (isClosed) return; // Check if controller is closed
     if (isVerifying.value) return;
-    if (verificationId == null) {
-      errorMessage.value = 'Verification ID not found';
-      return;
-    }
 
     isVerifying.value = true;
     errorMessage.value = '';
@@ -121,24 +114,25 @@ class OTPVerificationViewModel extends GetxController {
     }
 
     try {
-      // Verify OTP using Firebase service
-      await _firebaseService.verifyOTP(enteredOtp);
+      // Verify OTP using MSG91 auth controller
+      await _authController.verifyOTP(enteredOtp);
 
       // Check if user is authenticated
-      if (_firebaseService.user.value != null) {
+      if (_authController.isAuthenticated) {
         // Clear OTP controllers
         for (var controller in otpControllers) {
           controller.clear();
         }
 
-        // Navigate to home
-        Get.offAllNamed(Routes.HOME);
+        // Navigation is handled automatically by the auth controller
+        // If we reach here and we're authenticated, just show success
+        debugPrint('OTP verification successful');
       } else {
-        errorMessage.value = 'Failed to authenticate. No user returned.';
+        errorMessage.value = 'Failed to authenticate. Please try again.';
       }
     } catch (e) {
       errorMessage.value = 'Invalid OTP. Please try again';
-      print('Error verifying OTP: $e');
+      debugPrint('Error verifying OTP: $e');
     } finally {
       isVerifying.value = false;
       update();
@@ -160,12 +154,12 @@ class OTPVerificationViewModel extends GetxController {
       }
       focusNodes[0].requestFocus();
 
-      // Resend OTP using Firebase service
-      await _firebaseService.sendOTP(phoneNumber!);
+      // Resend OTP using MSG91 auth controller
+      await _authController.resendOTP();
       _startTimer();
     } catch (e) {
       errorMessage.value = 'Failed to resend OTP';
-      print('Error resending OTP: $e');
+      debugPrint('Error resending OTP: $e');
     } finally {
       isVerifying.value = false;
       update();
