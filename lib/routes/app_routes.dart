@@ -50,6 +50,9 @@ abstract class AppRoutes {
   // Unified Search Route
   static const String UNIFIED_SEARCH = '/search';
 
+  // Database Routes
+  static const String USER_DATABASE = '/user-database';
+
   // Utility Routes
   static const String DIRECTORY = '/directory';
   static const String HELP = '/help';
@@ -101,6 +104,7 @@ abstract class AppRoutes {
         FLEET_OWNER_DETAILS,
         FLEET_OWNER_VERIFIED,
         UNIFIED_SEARCH,
+        USER_DATABASE,
         DIRECTORY,
       ];
 

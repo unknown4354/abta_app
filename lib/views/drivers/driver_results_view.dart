@@ -4,22 +4,96 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'driver_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/theme_controller.dart';
+import '../../services/search_filter_service.dart';
+import '../../services/user_database_service.dart';
+import '../../widgets/search_filter_widgets.dart';
+import '../../widgets/user_database_tile.dart';
+import '../../models/user_type.dart';
+import '../../mixins/searchable_mixin.dart';
+
+class DriverResultsController extends GetxController with SearchableMixin {
+  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  final RxBool isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Initialize searchable functionality for drivers
+    initializeSearchable([], type: UserType.truckOwner);
+    _loadDrivers();
+  }
+
+  Future<void> _loadDrivers() async {
+    isLoading.value = true;
+    try {
+      final users = await _userService.searchUsers(
+        '',
+        userType: UserType.truckOwner,
+      );
+      updateData(users);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to load drivers: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withValues(alpha: 0.8),
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> refreshDrivers() async {
+    await _loadDrivers();
+  }
+
+  void navigateToDriverDetail(Map<String, dynamic> driverData) {
+    // Convert references to required format
+    final references = <Map<String, String>>[];
+    if (driverData['references'] is List) {
+      for (var ref in driverData['references']) {
+        if (ref is Map) {
+          references.add({
+            'name': ref['name']?.toString() ?? 'Unknown',
+            'phone': ref['phone']?.toString() ?? 'N/A',
+          });
+        }
+      }
+    }
+
+    Get.to(() => DriverDetailView(
+          name: driverData['name'] ?? 'Unknown Driver',
+          phone: driverData['phone'] ?? 'N/A',
+          licenseNumber: driverData['licenseNumber'] ?? 'N/A',
+          homeLocation: driverData['location'] ?? 'N/A',
+          languagesSpoken: driverData['languagesSpoken'] ?? 'N/A',
+          yearsOfExperience: driverData['experience'] ?? 0,
+          preferredTruckType: driverData['vehicleType'] ?? 'N/A',
+          preferredRoutes: driverData['preferredRoutes'] ?? 'N/A',
+          references: references,
+          imageUrl: driverData['imageUrl'] ?? '',
+        ));
+  }
+}
 
 class DriverResultsView extends StatelessWidget {
   const DriverResultsView({Key? key}) : super(key: key);
 
-  // Extract constants to avoid recreating them
-  static const double _cardPadding = 16.0;
-  static const double _avatarRadius = 32.0;
-  static const double _iconSize = 32.0;
-
   @override
   Widget build(BuildContext context) {
+    // Ensure dependencies are available
+    if (!Get.isRegistered<SearchFilterService>()) {
+      Get.put<SearchFilterService>(SearchFilterService(), permanent: true);
+    }
+
+    final controller = Get.put(DriverResultsController());
+
     return GetBuilder<ThemeController>(
-      builder: (controller) => Scaffold(
+      builder: (themeController) => Scaffold(
         appBar: AppBar(
           title: Text(
-            'Results for Verified Drivers',
+            'Verified Drivers',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -32,161 +106,108 @@ class DriverResultsView extends StatelessWidget {
             icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
             onPressed: () => Get.back(),
           ),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16.0),
-          children: [
-            _DriverCard(
-              name: 'Amit Sharma',
-              location: 'New Delhi',
-              experience: 8,
-              truckType: '32 ft SXL',
-              rating: 4.7,
-              onTap: () => _navigateToDriverDetail('Amit Sharma'),
-            ),
-            const SizedBox(height: 20),
-            _DriverCard(
-              name: 'Suresh Kumar',
-              location: 'Amritsar',
-              experience: 5,
-              truckType: 'Tipper',
-              rating: 4.2,
-              onTap: () => _navigateToDriverDetail('Suresh Kumar'),
+          actions: [
+            IconButton(
+              icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+              onPressed: controller.refreshDrivers,
+              tooltip: 'Refresh',
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _navigateToDriverDetail(String name) {
-    final Map<String, DriverDetailView Function()> driverDetails = {
-      'Amit Sharma': () => DriverDetailView(
-            name: 'Amit Sharma',
-            phone: '+91 98765 43210',
-            licenseNumber: 'DL14 20220003801',
-            homeLocation: 'New Delhi',
-            languagesSpoken: 'Hindi',
-            yearsOfExperience: 8,
-            preferredTruckType: '32 ft SXL',
-            preferredRoutes: 'Delhi – Mumbai',
-            references: [
-              {'name': 'Rakesh Transport', 'phone': '+91 98770 12345'},
-              {'name': 'Mahesh Logistics', 'phone': '+91 98761 54321'},
-            ],
-            imageUrl: '',
-          ),
-      'Suresh Kumar': () => DriverDetailView(
-            name: 'Suresh Kumar',
-            phone: '+91 91234 56789',
-            licenseNumber: 'PB10 20210001234',
-            homeLocation: 'Amritsar',
-            languagesSpoken: 'Punjabi, Hindi',
-            yearsOfExperience: 5,
-            preferredTruckType: 'Tipper',
-            preferredRoutes: 'Amritsar – Jaipur',
-            references: [
-              {'name': 'Sharma Transport', 'phone': '+91 98765 11111'},
-              {'name': 'Kumar Logistics', 'phone': '+91 98765 22222'},
-            ],
-            imageUrl: '',
-          ),
-    };
-
-    if (driverDetails.containsKey(name)) {
-      Get.to(() => driverDetails[name]!());
-    }
-  }
-}
-
-class _DriverCard extends StatelessWidget {
-  final String name;
-  final String location;
-  final int experience;
-  final String truckType;
-  final double rating;
-  final VoidCallback onTap;
-
-  const _DriverCard({
-    Key? key,
-    required this.name,
-    required this.location,
-    required this.experience,
-    required this.truckType,
-    required this.rating,
-    required this.onTap,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(DriverResultsView._cardPadding),
-        decoration: BoxDecoration(
-          border: Border.all(color: ThemeService.dividerColor),
-          borderRadius: BorderRadius.circular(12),
-          color: ThemeService.cardColor,
-        ),
-        child: Row(
+        backgroundColor: ThemeService.backgroundColor,
+        body: Column(
           children: [
-            CircleAvatar(
-              radius: DriverResultsView._avatarRadius,
-              backgroundColor: ThemeService.isDarkMode
-                  ? Colors.grey.shade800
-                  : Colors.grey.shade300,
-              child: Icon(
-                Icons.person,
-                size: DriverResultsView._iconSize,
-                color: ThemeService.isDarkMode
-                    ? Colors.grey.shade300
-                    : Colors.grey.shade700,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
+            // Search and Filter Section
+            Container(
+              color: ThemeService.cardColor,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: ThemeService.textColor,
+                  // Search Bar
+                  CompactSearchBar(
+                    hintText: 'Search drivers...',
+                    onFilterTap: () => AdvancedFilterSheet.show(
+                      context,
+                      userType: UserType.truckOwner,
                     ),
                   ),
-                  Text(
-                    location,
-                    style: TextStyle(
-                      color: ThemeService.isDarkMode
-                          ? Colors.grey.shade400
-                          : Colors.grey.shade700,
-                    ),
+
+                  // Filter Chips
+                  FilterChipsRow(
+                    userType: UserType.truckOwner,
+                    showSortOption: true,
                   ),
-                  Text(
-                    'Experience: $experience yrs',
-                    style: TextStyle(color: ThemeService.textColor),
-                  ),
-                  Text(
-                    'Truck: $truckType',
-                    style: TextStyle(color: ThemeService.textColor),
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        rating.toString(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: ThemeService.textColor,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.star, color: Colors.amber, size: 18),
-                    ],
-                  ),
+
+                  const SizedBox(height: 8),
                 ],
               ),
+            ),
+
+            // Results Summary
+            Obx(() => SearchResultSummary(
+                  totalResults: controller.originalDataCount,
+                  filteredResults: controller.filteredDataCount,
+                )),
+
+            // Results List
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value &&
+                    controller.originalData.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (controller.filteredData.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.engineering_outlined,
+                          size: 64,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          controller.originalData.isEmpty
+                              ? 'No drivers found'
+                              : 'No drivers match your search',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        if (controller.isDataFiltered) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Try adjusting your filters',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: controller.refreshDrivers,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    itemCount: controller.filteredData.length,
+                    itemBuilder: (context, index) {
+                      final driver = controller.filteredData[index];
+                      return UserDatabaseTile(
+                        userData: driver,
+                        onTap: () => controller.navigateToDriverDetail(driver),
+                      );
+                    },
+                  ),
+                );
+              }),
             ),
           ],
         ),

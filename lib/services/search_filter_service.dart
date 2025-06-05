@@ -84,6 +84,11 @@ class SearchFilterService extends GetxService {
       {UserType? userType}) {
     List<Map<String, dynamic>> filteredData = List.from(data);
 
+    // FIRST: Apply user type filter to ensure only relevant results
+    if (userType != null) {
+      filteredData = _filterByUserType(filteredData, userType);
+    }
+
     // Apply text search
     if (searchQuery.value.isNotEmpty) {
       filteredData = _applyTextSearch(filteredData);
@@ -191,6 +196,15 @@ class SearchFilterService extends GetxService {
         case 'priceRange':
           filteredData = _filterByPriceRange(filteredData, filterValue);
           break;
+        case 'specialization':
+          filteredData = _filterBySpecialization(filteredData, filterValue);
+          break;
+        case 'serviceType':
+          filteredData = _filterByServiceType(filteredData, filterValue);
+          break;
+        case 'transportType':
+          filteredData = _filterByTransportType(filteredData, filterValue);
+          break;
       }
     });
 
@@ -255,6 +269,34 @@ class SearchFilterService extends GetxService {
     return data.where((item) {
       return item['verified'] == isVerified;
     }).toList();
+  }
+
+  /// Filter by user type to ensure only relevant results are shown
+  List<Map<String, dynamic>> _filterByUserType(
+      List<Map<String, dynamic>> data, UserType userType) {
+    final filtered = data.where((item) {
+      final itemUserType = item['userType']?.toString() ?? '';
+      final itemUserTypeDisplay = item['userTypeDisplay']?.toString() ?? '';
+
+      // Match by userType enum string
+      if (itemUserType == userType.toString()) {
+        return true;
+      }
+
+      // Match by display name as fallback
+      if (itemUserTypeDisplay == userType.displayName) {
+        return true;
+      }
+
+      return false;
+    }).toList();
+
+    // Debug logging
+    print('SearchFilterService: Filtering for ${userType.displayName}');
+    print('Input data count: ${data.length}');
+    print('Filtered data count: ${filtered.length}');
+
+    return filtered;
   }
 
   /// Filter by vehicle type
@@ -376,6 +418,63 @@ class SearchFilterService extends GetxService {
       }
       return false;
     }).toList();
+  }
+
+  /// Filter by specialization (for brokers)
+  List<Map<String, dynamic>> _filterBySpecialization(
+      List<Map<String, dynamic>> data, dynamic specializationFilter) {
+    if (specializationFilter is String && specializationFilter.isNotEmpty) {
+      return data.where((item) {
+        final specialization = item['specialization']?.toString() ?? '';
+        final operatingAreas = item['operatingAreas']?.toString() ?? '';
+
+        return specialization
+                .toLowerCase()
+                .contains(specializationFilter.toLowerCase()) ||
+            operatingAreas
+                .toLowerCase()
+                .contains(specializationFilter.toLowerCase());
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by service type (for transporters)
+  List<Map<String, dynamic>> _filterByServiceType(
+      List<Map<String, dynamic>> data, dynamic serviceTypeFilter) {
+    if (serviceTypeFilter is String && serviceTypeFilter.isNotEmpty) {
+      return data.where((item) {
+        final serviceType = item['serviceType']?.toString() ?? '';
+        final serviceAreas = item['serviceAreas']?.toString() ?? '';
+
+        return serviceType
+                .toLowerCase()
+                .contains(serviceTypeFilter.toLowerCase()) ||
+            serviceAreas
+                .toLowerCase()
+                .contains(serviceTypeFilter.toLowerCase());
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by transport type
+  List<Map<String, dynamic>> _filterByTransportType(
+      List<Map<String, dynamic>> data, dynamic transportTypeFilter) {
+    if (transportTypeFilter is String && transportTypeFilter.isNotEmpty) {
+      return data.where((item) {
+        final transportType = item['transportType']?.toString() ?? '';
+        final vehicleCapacity = item['vehicleCapacity']?.toString() ?? '';
+
+        return transportType
+                .toLowerCase()
+                .contains(transportTypeFilter.toLowerCase()) ||
+            vehicleCapacity
+                .toLowerCase()
+                .contains(transportTypeFilter.toLowerCase());
+      }).toList();
+    }
+    return data;
   }
 
   /// Apply sorting to data

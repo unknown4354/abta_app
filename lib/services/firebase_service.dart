@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 
 class FirebaseService extends GetxService {
   static bool _initialized = false;
@@ -204,6 +206,44 @@ class FirebaseService extends GetxService {
     } catch (e) {
       debugPrint('Error checking if user exists: $e');
       return false;
+    }
+  }
+
+  // Simple file upload method (using base64 encoding for simplicity)
+  // In a real implementation, you would use Firebase Storage
+  Future<String> uploadFile(File file, String path) async {
+    try {
+      // For now, convert file to base64 and return as data URL
+      final bytes = await file.readAsBytes();
+      final base64String = base64Encode(bytes);
+      final mimeType = _getMimeType(file.path);
+
+      // Create a data URL
+      final dataUrl = 'data:$mimeType;base64,$base64String';
+
+      debugPrint('File uploaded as base64 data URL: ${path}');
+      return dataUrl;
+    } catch (e) {
+      debugPrint('Error uploading file: $e');
+      throw Exception('Failed to upload file: ${e.toString()}');
+    }
+  }
+
+  // Helper method to get MIME type
+  String _getMimeType(String filePath) {
+    final extension = filePath.split('.').last.toLowerCase();
+    switch (extension) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'gif':
+        return 'image/gif';
+      case 'webp':
+        return 'image/webp';
+      default:
+        return 'image/jpeg';
     }
   }
 

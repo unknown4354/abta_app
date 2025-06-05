@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../controllers/theme_controller.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/language_controller.dart';
+import '../../services/settings_service.dart';
 import '../../routes/app_routes.dart';
 
 class SettingsView extends StatelessWidget {
@@ -10,6 +11,8 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settingsService = Get.put(SettingsService());
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -28,6 +31,21 @@ class SettingsView extends StatelessWidget {
             }
           },
         ),
+        actions: [
+          Obx(() => settingsService.isLoading.value
+              ? const Padding(
+                  padding: EdgeInsets.all(16.0),
+                  child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : IconButton(
+                  icon: const Icon(Icons.refresh),
+                  onPressed: () => settingsService.refreshData(),
+                )),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -37,7 +55,11 @@ class SettingsView extends StatelessWidget {
             children: [
               _buildThemeSection(context),
               const SizedBox(height: 24),
+              _buildAppPreferencesSection(context),
+              const SizedBox(height: 24),
               _buildAccountSection(context),
+              const SizedBox(height: 24),
+              _buildStorageSection(context),
               const SizedBox(height: 24),
               _buildAppSection(context),
               const SizedBox(height: 24),
@@ -88,6 +110,351 @@ class SettingsView extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+
+  Widget _buildAppPreferencesSection(BuildContext context) {
+    final settingsService = Get.find<SettingsService>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'App Preferences',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: ThemeService.onSurfaceColor,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Sound Effects Toggle
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.volume_up,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Sound Effects',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  'Play sounds for button taps and interactions',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Switch(
+                  value: settingsService.soundEffectsEnabled.value,
+                  onChanged: settingsService.toggleSoundEffects,
+                  activeColor: ThemeService.primaryColor,
+                ),
+              )),
+        ),
+
+        // Haptic Feedback Toggle
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.vibration,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Haptic Feedback',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  'Feel vibrations for button taps',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Switch(
+                  value: settingsService.hapticFeedbackEnabled.value,
+                  onChanged: settingsService.toggleHapticFeedback,
+                  activeColor: ThemeService.primaryColor,
+                ),
+              )),
+        ),
+
+        // Auto Update Toggle
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.system_update,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Auto Update',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  'Automatically download app updates',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Switch(
+                  value: settingsService.autoUpdateEnabled.value,
+                  onChanged: settingsService.toggleAutoUpdate,
+                  activeColor: ThemeService.primaryColor,
+                ),
+              )),
+        ),
+
+        // Background Refresh Toggle
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.refresh,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Background Refresh',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  'Refresh content when app is in background',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.onSurfaceVariant,
+                  ),
+                ),
+                trailing: Switch(
+                  value: settingsService.backgroundRefreshEnabled.value,
+                  onChanged: settingsService.toggleBackgroundRefresh,
+                  activeColor: ThemeService.primaryColor,
+                ),
+              )),
+        ),
+
+        // Data Usage Mode
+        Container(
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.data_usage,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Data Usage',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  settingsService.dataUsageMode.value == 'smart'
+                      ? 'Smart mode (recommended)'
+                      : settingsService.dataUsageMode.value == 'wifi_only'
+                          ? 'Wi-Fi only'
+                          : 'Always allow',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.primaryColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _showDataUsageModeDialog(settingsService),
+              )),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStorageSection(BuildContext context) {
+    final settingsService = Get.find<SettingsService>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Storage & Data',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: ThemeService.onSurfaceColor,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Storage Usage Card
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.storage,
+                      color: ThemeService.primaryColor,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Storage Usage',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: ThemeService.onSurfaceColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Obx(() => Text(
+                      settingsService.storageInfo,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: ThemeService.onSurfaceVariant,
+                      ),
+                    )),
+                const SizedBox(height: 8),
+                Obx(() => LinearProgressIndicator(
+                      value: settingsService.storageUsed.value /
+                          settingsService.storageAvailable.value,
+                      backgroundColor:
+                          ThemeService.onSurfaceVariant.withOpacity(0.2),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        ThemeService.primaryColor,
+                      ),
+                    )),
+              ],
+            ),
+          ),
+        ),
+
+        // Clear Cache Button
+        Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: Obx(() => ListTile(
+                leading: Icon(
+                  Icons.cleaning_services,
+                  color: ThemeService.primaryColor,
+                ),
+                title: Text(
+                  'Clear Cache',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.onSurfaceColor,
+                  ),
+                ),
+                subtitle: Text(
+                  'Cache size: ${settingsService.cacheSizeString}',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: ThemeService.onSurfaceVariant,
+                  ),
+                ),
+                trailing: settingsService.isLoading.value
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.chevron_right),
+                onTap: settingsService.isLoading.value
+                    ? null
+                    : () => _showClearCacheDialog(settingsService),
+              )),
+        ),
+
+        // Clear All Data Button
+        Container(
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: ListTile(
+            leading: Icon(
+              Icons.delete_sweep,
+              color: Colors.orange.shade700,
+            ),
+            title: Text(
+              'Clear All Data',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: Colors.orange.shade700,
+              ),
+            ),
+            subtitle: Text(
+              'Reset app to default state',
+              style: TextStyle(
+                fontSize: 13,
+                color: ThemeService.onSurfaceVariant,
+              ),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showClearAllDataDialog(settingsService),
+          ),
+        ),
+      ],
     );
   }
 
@@ -302,6 +669,8 @@ class SettingsView extends StatelessWidget {
   }
 
   Widget _buildAccountSection(BuildContext context) {
+    final settingsService = Get.find<SettingsService>();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -314,15 +683,29 @@ class SettingsView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _buildSettingsItem(Icons.person_outline, 'Account Information'),
-        _buildSettingsItem(Icons.lock_outline, 'Privacy & Security'),
-        _buildSettingsItem(Icons.notifications_outlined, 'Notifications'),
+        _buildSettingsItem(
+          Icons.person_outline,
+          'Account Information',
+          onTap: () => settingsService.navigateToProfile(),
+        ),
+        _buildSettingsItem(
+          Icons.lock_outline,
+          'Privacy & Security',
+          onTap: () => settingsService.navigateToProfile(),
+        ),
+        _buildSettingsItem(
+          Icons.notifications_outlined,
+          'Notifications',
+          onTap: () => settingsService.navigateToProfile(),
+        ),
         _buildLanguageSettingItem(),
       ],
     );
   }
 
   Widget _buildAppSection(BuildContext context) {
+    final settingsService = Get.find<SettingsService>();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -335,15 +718,48 @@ class SettingsView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        _buildSettingsItem(Icons.help_outline, 'Help & Support'),
-        _buildSettingsItem(Icons.info_outline, 'About'),
-        _buildSettingsItem(Icons.feedback_outlined, 'Send Feedback'),
+        _buildSettingsItem(
+          Icons.help_outline,
+          'Help & Support',
+          onTap: () => settingsService.navigateToHelp(),
+        ),
+        _buildSettingsItem(
+          Icons.info_outline,
+          'About',
+          onTap: () => settingsService.navigateToAbout(),
+        ),
+        _buildSettingsItem(
+          Icons.feedback_outlined,
+          'Send Feedback',
+          onTap: () => settingsService.sendFeedback(),
+        ),
+        _buildSettingsItem(
+          Icons.star_outline,
+          'Rate App',
+          onTap: () => settingsService.rateApp(),
+        ),
+        _buildSettingsItem(
+          Icons.share_outlined,
+          'Share App',
+          onTap: () => settingsService.shareApp(),
+        ),
+        _buildSettingsItem(
+          Icons.system_update,
+          'Check for Updates',
+          onTap: () => settingsService.checkForUpdates(),
+        ),
       ],
     );
   }
 
   Widget _buildLogoutSection(BuildContext context) {
-    return _buildSettingsItem(Icons.logout, 'Logout', isLogout: true);
+    final settingsService = Get.find<SettingsService>();
+    return _buildSettingsItem(
+      Icons.logout,
+      'Logout',
+      isLogout: true,
+      onTap: () => _showLogoutDialog(settingsService),
+    );
   }
 
   Widget _buildLanguageSettingItem() {
@@ -389,6 +805,7 @@ class SettingsView extends StatelessWidget {
     String title, {
     bool isLogout = false,
     Widget? trailing,
+    VoidCallback? onTap,
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -411,13 +828,175 @@ class SettingsView extends StatelessWidget {
         ),
         trailing:
             trailing ?? (isLogout ? null : const Icon(Icons.chevron_right)),
-        onTap: () {
-          if (isLogout) {
-            _showLogoutDialog();
-          } else {
-            // Handle other settings actions
-          }
-        },
+        onTap: onTap,
+      ),
+    );
+  }
+
+  // Dialog functions
+  void _showDataUsageModeDialog(SettingsService settingsService) {
+    Get.dialog(
+      AlertDialog(
+        title: Text(
+          'Data Usage Mode',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Obx(() => RadioListTile<String>(
+                  title: const Text('Smart (Recommended)'),
+                  subtitle: const Text('Optimize data usage automatically'),
+                  value: 'smart',
+                  groupValue: settingsService.dataUsageMode.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      settingsService.setDataUsageMode(value);
+                      Get.back();
+                    }
+                  },
+                )),
+            Obx(() => RadioListTile<String>(
+                  title: const Text('Wi-Fi Only'),
+                  subtitle: const Text('Use data only on Wi-Fi'),
+                  value: 'wifi_only',
+                  groupValue: settingsService.dataUsageMode.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      settingsService.setDataUsageMode(value);
+                      Get.back();
+                    }
+                  },
+                )),
+            Obx(() => RadioListTile<String>(
+                  title: const Text('Always Allow'),
+                  subtitle: const Text('Use cellular data freely'),
+                  value: 'always',
+                  groupValue: settingsService.dataUsageMode.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      settingsService.setDataUsageMode(value);
+                      Get.back();
+                    }
+                  },
+                )),
+          ],
+        ),
+        backgroundColor: ThemeService.surfaceColor,
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: ThemeService.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showClearCacheDialog(SettingsService settingsService) {
+    Get.dialog(
+      AlertDialog(
+        title: Text(
+          'Clear Cache',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        content: Text(
+          'This will clear ${settingsService.cacheSizeString} of cached data. The app may take longer to load content after clearing cache.',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        backgroundColor: ThemeService.surfaceColor,
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: ThemeService.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              settingsService.clearCache();
+            },
+            child: const Text(
+              'Clear Cache',
+              style: TextStyle(color: Colors.orange),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showClearAllDataDialog(SettingsService settingsService) {
+    Get.dialog(
+      AlertDialog(
+        title: Text(
+          'Clear All Data',
+          style: TextStyle(color: Colors.red.shade700),
+        ),
+        content: Text(
+          'This will reset the app to its default state. All your preferences and cached data will be lost. This action cannot be undone.',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        backgroundColor: ThemeService.surfaceColor,
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: ThemeService.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              settingsService.clearAllData();
+            },
+            child: Text(
+              'Clear All Data',
+              style: TextStyle(color: Colors.red.shade700),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutDialog(SettingsService settingsService) {
+    Get.dialog(
+      AlertDialog(
+        title: Text(
+          'Logout',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        content: Text(
+          'Are you sure you want to logout?',
+          style: TextStyle(color: ThemeService.onSurfaceColor),
+        ),
+        backgroundColor: ThemeService.surfaceColor,
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'Cancel',
+              style: TextStyle(color: ThemeService.onSurfaceVariant),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              settingsService.logout();
+            },
+            child: const Text(
+              'Logout',
+              style: TextStyle(color: Colors.red),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -564,41 +1143,6 @@ class SettingsView extends StatelessWidget {
             child: Text(
               'cancel'.tr,
               style: TextStyle(color: ThemeService.onSurfaceVariant),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showLogoutDialog() {
-    Get.dialog(
-      AlertDialog(
-        title: Text(
-          'Logout',
-          style: TextStyle(color: ThemeService.onSurfaceColor),
-        ),
-        content: Text(
-          'Are you sure you want to logout?',
-          style: TextStyle(color: ThemeService.onSurfaceColor),
-        ),
-        backgroundColor: ThemeService.surfaceColor,
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(
-              'Cancel',
-              style: TextStyle(color: ThemeService.onSurfaceVariant),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Get.back();
-              // Handle logout logic here
-            },
-            child: const Text(
-              'Logout',
-              style: TextStyle(color: Colors.red),
             ),
           ),
         ],

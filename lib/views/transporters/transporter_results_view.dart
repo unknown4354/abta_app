@@ -4,21 +4,97 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'transporter_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/theme_controller.dart';
+import '../../services/search_filter_service.dart';
+import '../../services/user_database_service.dart';
+import '../../widgets/search_filter_widgets.dart';
+import '../../widgets/user_database_tile.dart';
+import '../../models/user_type.dart';
+import '../../mixins/searchable_mixin.dart';
+
+class TransporterResultsController extends GetxController with SearchableMixin {
+  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  final RxBool isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Initialize searchable functionality for transporters
+    initializeSearchable([], type: UserType.transporter);
+    _loadTransporters();
+  }
+
+  Future<void> _loadTransporters() async {
+    isLoading.value = true;
+    try {
+      final users = await _userService.searchUsers(
+        '',
+        userType: UserType.transporter,
+      );
+      updateData(users);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to load transporters: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withValues(alpha: 0.8),
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> refreshTransporters() async {
+    await _loadTransporters();
+  }
+
+  void navigateToTransporterDetail(Map<String, dynamic> transporterData) {
+    // Convert references to required format
+    final references = <Map<String, String>>[];
+    if (transporterData['references'] is List) {
+      for (var ref in transporterData['references']) {
+        if (ref is Map) {
+          references.add({
+            'name': ref['name']?.toString() ?? 'Unknown',
+            'phone': ref['phone']?.toString() ?? 'N/A',
+          });
+        }
+      }
+    }
+
+    Get.to(() => TransporterDetailView(
+          name: transporterData['name'] ?? 'Unknown Transporter',
+          phone: transporterData['phone'] ?? 'N/A',
+          vehicleType: transporterData['vehicleType'] ?? 'N/A',
+          homeLocation: transporterData['location'] ?? 'N/A',
+          languagesSpoken: transporterData['languagesSpoken'] ?? 'N/A',
+          yearsOfExperience: transporterData['experience'] ?? 0,
+          preferredRoutes: transporterData['preferredRoutes'] ??
+              transporterData['serviceAreas'] ??
+              'N/A',
+          references: references,
+          imageUrl: transporterData['imageUrl'] ?? '',
+        ));
+  }
+}
 
 class TransporterResultsView extends StatelessWidget {
   const TransporterResultsView({Key? key}) : super(key: key);
 
-  static const double _cardPadding = 16.0;
-  static const double _avatarRadius = 32.0;
-  static const double _iconSize = 32.0;
-
   @override
   Widget build(BuildContext context) {
+    // Ensure dependencies are available
+    if (!Get.isRegistered<SearchFilterService>()) {
+      Get.put<SearchFilterService>(SearchFilterService(), permanent: true);
+    }
+
+    final controller = Get.put(TransporterResultsController());
+
     return GetBuilder<ThemeController>(
-      builder: (controller) => Scaffold(
+      builder: (themeController) => Scaffold(
         appBar: AppBar(
           title: Text(
-            'Results for Verified Transporters',
+            'Verified Transporters',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -31,151 +107,109 @@ class TransporterResultsView extends StatelessWidget {
             icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
             onPressed: () => Get.back(),
           ),
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16.0),
-          children: [
-            _TransporterCard(
-              name: 'Global Transporters',
-              location: 'Mumbai',
-              vehicleType: '32 ft SXL',
-              rating: 4.9,
-              onTap: () => _navigateToTransporterDetail('Global Transporters'),
-            ),
-            const SizedBox(height: 20),
-            _TransporterCard(
-              name: 'Express Movers',
-              location: 'Chennai',
-              vehicleType: 'Container',
-              rating: 4.6,
-              onTap: () => _navigateToTransporterDetail('Express Movers'),
+          actions: [
+            IconButton(
+              icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+              onPressed: controller.refreshTransporters,
+              tooltip: 'Refresh',
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  void _navigateToTransporterDetail(String name) {
-    final Map<String, TransporterDetailView Function()> transporterDetails = {
-      'Global Transporters': () => TransporterDetailView(
-        name: 'Global Transporters',
-        phone: '+91 98765 99999',
-        vehicleType: '32 ft SXL',
-        homeLocation: 'Mumbai',
-        languagesSpoken: 'Hindi, English',
-        yearsOfExperience: 15,
-        preferredRoutes: 'Mumbai – Delhi',
-        references: [
-          {'name': 'Ravi Logistics', 'phone': '+91 98770 12345'},
-          {'name': 'Sharma Carriers', 'phone': '+91 98761 54321'},
-        ],
-        imageUrl: '',
-      ),
-      'Express Movers': () => TransporterDetailView(
-        name: 'Express Movers',
-        phone: '+91 91234 88888',
-        vehicleType: 'Container',
-        homeLocation: 'Chennai',
-        languagesSpoken: 'Tamil, Hindi',
-        yearsOfExperience: 10,
-        preferredRoutes: 'Chennai – Bangalore',
-        references: [
-          {'name': 'Kumar Logistics', 'phone': '+91 98765 33333'},
-          {'name': 'Verma Transport', 'phone': '+91 98765 44444'},
-        ],
-        imageUrl: '',
-      ),
-    };
-
-    if (transporterDetails.containsKey(name)) {
-      Get.to(() => transporterDetails[name]!());
-    }
-  }
-}
-
-class _TransporterCard extends StatelessWidget {
-  final String name;
-  final String location;
-  final String vehicleType;
-  final double rating;
-  final VoidCallback onTap;
-
-  const _TransporterCard({
-    Key? key,
-    required this.name,
-    required this.location,
-    required this.vehicleType,
-    required this.rating,
-    required this.onTap,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(TransporterResultsView._cardPadding),
-        decoration: BoxDecoration(
-          border: Border.all(color: ThemeService.dividerColor),
-          borderRadius: BorderRadius.circular(12),
-          color: ThemeService.cardColor,
-        ),
-        child: Row(
+        backgroundColor: ThemeService.backgroundColor,
+        body: Column(
           children: [
-            CircleAvatar(
-              radius: TransporterResultsView._avatarRadius,
-              backgroundColor: ThemeService.isDarkMode
-                  ? Colors.grey.shade800
-                  : Colors.grey.shade300,
-              child: Icon(
-                Icons.local_shipping,
-                size: TransporterResultsView._iconSize,
-                color: ThemeService.isDarkMode
-                    ? Colors.grey.shade300
-                    : Colors.grey.shade700,
-              ),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
+            // Search and Filter Section
+            Container(
+              color: ThemeService.cardColor,
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    name,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: ThemeService.textColor,
+                  // Search Bar
+                  CompactSearchBar(
+                    hintText: 'Search transporters...',
+                    onFilterTap: () => AdvancedFilterSheet.show(
+                      context,
+                      userType: UserType.transporter,
                     ),
                   ),
-                  Text(
-                    location,
-                    style: TextStyle(
-                      color: ThemeService.isDarkMode
-                          ? Colors.grey.shade400
-                          : Colors.grey.shade700,
-                    ),
+
+                  // Filter Chips
+                  FilterChipsRow(
+                    userType: UserType.transporter,
+                    showSortOption: true,
                   ),
-                  Text(
-                    'Vehicle: $vehicleType',
-                    style: TextStyle(color: ThemeService.textColor),
-                  ),
-                  Row(
-                    children: [
-                      Text(
-                        rating.toString(),
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: ThemeService.textColor,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.star, color: Colors.amber, size: 18),
-                    ],
-                  ),
+
+                  const SizedBox(height: 8),
                 ],
               ),
+            ),
+
+            // Results Summary
+            Obx(() => SearchResultSummary(
+                  totalResults: controller.originalDataCount,
+                  filteredResults: controller.filteredDataCount,
+                )),
+
+            // Results List
+            Expanded(
+              child: Obx(() {
+                if (controller.isLoading.value &&
+                    controller.originalData.isEmpty) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+
+                if (controller.filteredData.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.local_shipping_outlined,
+                          size: 64,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          controller.originalData.isEmpty
+                              ? 'No transporters found'
+                              : 'No transporters match your search',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                        if (controller.isDataFiltered) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Try adjusting your filters',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[500],
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  );
+                }
+
+                return RefreshIndicator(
+                  onRefresh: controller.refreshTransporters,
+                  child: ListView.builder(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    itemCount: controller.filteredData.length,
+                    itemBuilder: (context, index) {
+                      final transporter = controller.filteredData[index];
+                      return UserDatabaseTile(
+                        userData: transporter,
+                        onTap: () =>
+                            controller.navigateToTransporterDetail(transporter),
+                      );
+                    },
+                  ),
+                );
+              }),
             ),
           ],
         ),
