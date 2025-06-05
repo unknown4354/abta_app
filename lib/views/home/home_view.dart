@@ -50,11 +50,12 @@ class _HomeViewState extends State<HomeView> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
+            icon: const Icon(Icons.people),
             onPressed: () {
-              // Navigate to unified search without specific user type
-              Get.toNamed('/search');
+              // Navigate to user database
+              Get.toNamed('/user-database');
             },
+            tooltip: 'User Database',
           ),
         ],
       ),

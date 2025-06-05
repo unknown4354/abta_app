@@ -25,6 +25,7 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
   UserType selectedUserType = UserType.truckOwner;
   String? phoneNumber;
   String? sessionId;
+  String? selectedLocation;
 
   @override
   void initState() {
@@ -79,6 +80,11 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
     specificFieldControllers.forEach((field, controller) {
       specificFields[field] = controller.text.trim();
     });
+
+    // Add location to specific fields
+    if (selectedLocation != null) {
+      specificFields['location'] = selectedLocation!;
+    }
 
     await authController.registerUser(
       name: nameController.text.trim(),
@@ -241,6 +247,60 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
                 },
               ),
 
+              const SizedBox(height: 20),
+
+              // Location Field
+              DropdownButtonFormField<String>(
+                value: null,
+                style: TextStyle(
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Location',
+                  hintText: 'Select your location',
+                  prefixIcon: Icon(Icons.location_on_outlined),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  filled: true,
+                  fillColor: isDark ? Colors.grey[800] : Colors.grey[50],
+                ),
+                dropdownColor: isDark ? Colors.grey[800] : Colors.white,
+                items: [
+                  'Mumbai, Maharashtra',
+                  'Delhi, Delhi',
+                  'Bangalore, Karnataka',
+                  'Chennai, Tamil Nadu',
+                  'Kolkata, West Bengal',
+                  'Pune, Maharashtra',
+                  'Ahmedabad, Gujarat',
+                  'Hyderabad, Telangana',
+                  'Jaipur, Rajasthan',
+                  'Surat, Gujarat',
+                  'Lucknow, Uttar Pradesh',
+                  'Kanpur, Uttar Pradesh',
+                  'Nagpur, Maharashtra',
+                  'Indore, Madhya Pradesh',
+                ].map((String location) {
+                  return DropdownMenuItem<String>(
+                    value: location,
+                    child: Text(location),
+                  );
+                }).toList(),
+                onChanged: (String? newValue) {
+                  // We'll need to add a location controller
+                  setState(() {
+                    selectedLocation = newValue;
+                  });
+                },
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Location is required';
+                  }
+                  return null;
+                },
+              ),
+
               const SizedBox(height: 32),
 
               // User Type Selection
@@ -319,28 +379,7 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
                   final controller = specificFieldControllers[field]!;
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 20),
-                    child: TextFormField(
-                      controller: controller,
-                      style: TextStyle(
-                        color: isDark ? Colors.white : Colors.black87,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: field,
-                        hintText: 'Enter your $field',
-                        prefixIcon: _getIconForField(field),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: isDark ? Colors.grey[800] : Colors.grey[50],
-                      ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return '$field is required';
-                        }
-                        return null;
-                      },
-                    ),
+                    child: _buildFieldInput(field, controller, isDark),
                   );
                 }).toList(),
               ],
@@ -412,6 +451,213 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
     );
   }
 
+  Widget _buildFieldInput(
+      String field, TextEditingController controller, bool isDark) {
+    // Check if this field should be a dropdown
+    if (_isDropdownField(field)) {
+      return _buildDropdownField(field, controller, isDark);
+    }
+
+    // Check if this field should be a numeric input
+    if (_isNumericField(field)) {
+      return _buildNumericField(field, controller, isDark);
+    }
+
+    // Default text field
+    return _buildTextField(field, controller, isDark);
+  }
+
+  bool _isDropdownField(String field) {
+    return [
+      'Vehicle Type',
+      'Vehicle Types Available',
+      'Specialization',
+      'Service Type',
+      'Transport Type',
+      'Languages Spoken'
+    ].contains(field);
+  }
+
+  bool _isNumericField(String field) {
+    return ['Fleet Size', 'Years of Experience', 'Vehicle Capacity']
+        .contains(field);
+  }
+
+  Widget _buildDropdownField(
+      String field, TextEditingController controller, bool isDark) {
+    List<String> options = _getDropdownOptions(field);
+
+    return DropdownButtonFormField<String>(
+      value: controller.text.isNotEmpty ? controller.text : null,
+      style: TextStyle(
+        color: isDark ? Colors.white : Colors.black87,
+      ),
+      decoration: InputDecoration(
+        labelText: field,
+        hintText: 'Select $field',
+        prefixIcon: _getIconForField(field),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        filled: true,
+        fillColor: isDark ? Colors.grey[800] : Colors.grey[50],
+      ),
+      dropdownColor: isDark ? Colors.grey[800] : Colors.white,
+      items: options.map((String option) {
+        return DropdownMenuItem<String>(
+          value: option,
+          child: Text(option),
+        );
+      }).toList(),
+      onChanged: (String? newValue) {
+        if (newValue != null) {
+          controller.text = newValue;
+        }
+      },
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return '$field is required';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildNumericField(
+      String field, TextEditingController controller, bool isDark) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: TextInputType.number,
+      style: TextStyle(
+        color: isDark ? Colors.white : Colors.black87,
+      ),
+      decoration: InputDecoration(
+        labelText: field,
+        hintText: _getHintForField(field),
+        prefixIcon: _getIconForField(field),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        filled: true,
+        fillColor: isDark ? Colors.grey[800] : Colors.grey[50],
+      ),
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return '$field is required';
+        }
+        final number = int.tryParse(value.trim());
+        if (number == null || number < 0) {
+          return 'Please enter a valid number';
+        }
+        return null;
+      },
+    );
+  }
+
+  Widget _buildTextField(
+      String field, TextEditingController controller, bool isDark) {
+    return TextFormField(
+      controller: controller,
+      style: TextStyle(
+        color: isDark ? Colors.white : Colors.black87,
+      ),
+      decoration: InputDecoration(
+        labelText: field,
+        hintText: _getHintForField(field),
+        prefixIcon: _getIconForField(field),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        filled: true,
+        fillColor: isDark ? Colors.grey[800] : Colors.grey[50],
+      ),
+      validator: (value) {
+        if (value == null || value.trim().isEmpty) {
+          return '$field is required';
+        }
+        return null;
+      },
+    );
+  }
+
+  List<String> _getDropdownOptions(String field) {
+    switch (field) {
+      case 'Vehicle Type':
+        return [
+          'Heavy Truck',
+          'Medium Truck',
+          'Light Truck',
+          'Tipper',
+          'Container',
+          'Trailer'
+        ];
+      case 'Vehicle Types Available':
+        return ['Heavy Truck', 'Medium Truck', 'Light Truck', 'Mixed Fleet'];
+      case 'Specialization':
+        return [
+          'International Freight',
+          'Domestic Cargo',
+          'Heavy Machinery',
+          'Perishables',
+          'Chemical Transport'
+        ];
+      case 'Service Type':
+        return [
+          'Door-to-Door',
+          'Warehouse to Warehouse',
+          'Express Delivery',
+          'Bulk Transport'
+        ];
+      case 'Transport Type':
+        return [
+          'General Transport',
+          'Cold Chain',
+          'Hazardous Materials',
+          'Oversized Cargo'
+        ];
+      case 'Languages Spoken':
+        return [
+          'Hindi',
+          'English',
+          'Tamil',
+          'Telugu',
+          'Marathi',
+          'Gujarati',
+          'Bengali',
+          'Kannada'
+        ];
+      default:
+        return [];
+    }
+  }
+
+  String _getHintForField(String field) {
+    switch (field) {
+      case 'Vehicle Registration Number':
+        return 'e.g., MH01AB1234';
+      case 'License Number':
+        return 'e.g., DL12345678';
+      case 'Company Name':
+        return 'e.g., ABC Transport Ltd.';
+      case 'Fleet Size':
+        return 'Number of vehicles';
+      case 'Years of Experience':
+        return 'Years in the industry';
+      case 'Vehicle Capacity':
+        return 'Capacity in MT (e.g., 10)';
+      case 'Preferred Routes':
+        return 'e.g., Mumbai - Delhi';
+      case 'Operating Areas':
+        return 'e.g., Maharashtra, Gujarat';
+      case 'Areas of Operation':
+        return 'e.g., Mumbai, Pune, Delhi';
+      case 'Service Areas':
+        return 'e.g., Western India';
+      default:
+        return 'Enter your $field';
+    }
+  }
+
   Icon _getIconForField(String field) {
     switch (field.toLowerCase()) {
       case 'vehicle registration number':
@@ -421,6 +667,7 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
       case 'transport license number':
         return Icon(Icons.card_membership_outlined);
       case 'vehicle type':
+      case 'vehicle types available':
         return Icon(Icons.local_shipping_outlined);
       case 'company name':
         return Icon(Icons.business_outlined);
@@ -429,10 +676,23 @@ class _RegistrationViewMSG91State extends State<RegistrationViewMSG91> {
       case 'business registration number':
         return Icon(Icons.domain_verification_outlined);
       case 'areas of operation':
+      case 'operating areas':
       case 'service areas':
         return Icon(Icons.map_outlined);
       case 'years of experience':
         return Icon(Icons.timeline_outlined);
+      case 'specialization':
+        return Icon(Icons.business_center_outlined);
+      case 'service type':
+        return Icon(Icons.room_service_outlined);
+      case 'transport type':
+        return Icon(Icons.local_shipping_outlined);
+      case 'vehicle capacity':
+        return Icon(Icons.scale_outlined);
+      case 'preferred routes':
+        return Icon(Icons.route_outlined);
+      case 'languages spoken':
+        return Icon(Icons.language_outlined);
       default:
         return Icon(Icons.info_outlined);
     }

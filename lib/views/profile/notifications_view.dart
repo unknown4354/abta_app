@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 
 class NotificationsView extends StatelessWidget {
   NotificationsView({Key? key}) : super(key: key);
 
-  final RxBool pushNotifications = true.obs;
-  final RxBool emailNotifications = true.obs;
-  final RxBool smsNotifications = false.obs;
-  final RxBool marketingEmails = false.obs;
-
   @override
   Widget build(BuildContext context) {
+    final profileService = Get.find<ProfileService>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
     final subtitleColor = isDark ? Colors.grey[400] : Colors.grey[600];
@@ -51,7 +48,9 @@ class NotificationsView extends StatelessWidget {
                 title: 'Push Notifications',
                 subtitle: 'Receive push notifications for important updates',
                 icon: Icons.notifications_outlined,
-                value: pushNotifications,
+                value: profileService.pushNotifications,
+                onChanged: (value) =>
+                    profileService.toggleNotification('push', value),
                 textColor: textColor,
                 subtitleColor: subtitleColor!,
               ),
@@ -60,7 +59,9 @@ class NotificationsView extends StatelessWidget {
                 title: 'Email Notifications',
                 subtitle: 'Receive email notifications for account activities',
                 icon: Icons.email_outlined,
-                value: emailNotifications,
+                value: profileService.emailNotifications,
+                onChanged: (value) =>
+                    profileService.toggleNotification('email', value),
                 textColor: textColor,
                 subtitleColor: subtitleColor,
               ),
@@ -69,7 +70,9 @@ class NotificationsView extends StatelessWidget {
                 title: 'SMS Notifications',
                 subtitle: 'Receive SMS alerts for critical updates',
                 icon: Icons.message_outlined,
-                value: smsNotifications,
+                value: profileService.smsNotifications,
+                onChanged: (value) =>
+                    profileService.toggleNotification('sms', value),
                 textColor: textColor,
                 subtitleColor: subtitleColor,
               ),
@@ -78,7 +81,9 @@ class NotificationsView extends StatelessWidget {
                 title: 'Marketing Emails',
                 subtitle: 'Receive promotional emails and offers',
                 icon: Icons.campaign_outlined,
-                value: marketingEmails,
+                value: profileService.marketingEmails,
+                onChanged: (value) =>
+                    profileService.toggleNotification('marketing', value),
                 textColor: textColor,
                 subtitleColor: subtitleColor,
               ),
@@ -103,6 +108,7 @@ class NotificationsView extends StatelessWidget {
     required String subtitle,
     required IconData icon,
     required RxBool value,
+    required Function(bool) onChanged,
     required Color textColor,
     required Color subtitleColor,
   }) {
@@ -127,7 +133,7 @@ class NotificationsView extends StatelessWidget {
       trailing: Obx(
         () => Switch(
           value: value.value,
-          onChanged: (newValue) => value.value = newValue,
+          onChanged: onChanged,
         ),
       ),
     );

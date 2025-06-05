@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller.dart';
+import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 
 class SecurityView extends StatelessWidget {
   SecurityView({Key? key}) : super(key: key);
 
-  final RxBool biometricEnabled = false.obs;
-  final RxBool twoFactorEnabled = false.obs;
-
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
+    final profileService = Get.find<ProfileService>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
     final iconColor = isDark ? Colors.white : const Color(0xFF212121);
@@ -61,11 +60,10 @@ class SecurityView extends StatelessWidget {
                 ),
                 child: ListTile(
                   onTap: () {
-                    // TODO: Implement password change
                     NavigationUtils.showDialog(
                       context: context,
-                      builder: (context) =>
-                          _buildChangePasswordDialog(context, textColor),
+                      builder: (context) => _buildChangePasswordDialog(
+                          context, textColor, profileService),
                     );
                   },
                   leading: Icon(Icons.lock_outline, color: textColor),
@@ -92,7 +90,8 @@ class SecurityView extends StatelessWidget {
                 title: 'Biometric Authentication',
                 subtitle: 'Use fingerprint or face ID to login',
                 icon: Icons.fingerprint,
-                value: biometricEnabled,
+                value: profileService.biometricEnabled,
+                onChanged: profileService.toggleBiometric,
                 textColor: textColor,
                 subtitleColor: subtitleColor!,
                 cardColor: cardColor,
@@ -103,7 +102,8 @@ class SecurityView extends StatelessWidget {
                 title: 'Two-Factor Authentication',
                 subtitle: 'Add an extra layer of security to your account',
                 icon: Icons.security,
-                value: twoFactorEnabled,
+                value: profileService.twoFactorEnabled,
+                onChanged: profileService.toggleTwoFactor,
                 textColor: textColor,
                 subtitleColor: subtitleColor,
                 cardColor: cardColor,
@@ -212,6 +212,7 @@ class SecurityView extends StatelessWidget {
     required String subtitle,
     required IconData icon,
     required RxBool value,
+    required Function(bool) onChanged,
     required Color textColor,
     required Color subtitleColor,
     required Color cardColor,
@@ -245,14 +246,15 @@ class SecurityView extends StatelessWidget {
         trailing: Obx(
           () => Switch(
             value: value.value,
-            onChanged: (newValue) => value.value = newValue,
+            onChanged: onChanged,
           ),
         ),
       ),
     );
   }
 
-  Widget _buildChangePasswordDialog(BuildContext context, Color textColor) {
+  Widget _buildChangePasswordDialog(
+      BuildContext context, Color textColor, ProfileService profileService) {
     final _currentPasswordController = TextEditingController();
     final _newPasswordController = TextEditingController();
     final _confirmPasswordController = TextEditingController();
@@ -297,22 +299,65 @@ class SecurityView extends StatelessWidget {
           onPressed: () => NavigationUtils.pop(context),
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
-          onPressed: () {
-            // TODO: Implement password change logic
-            NavigationUtils.pop(context);
-            NavigationUtils.showSuccessSnackBar(
-              context,
-              message: 'Password changed successfully',
-            );
-          },
-          child: const Text('Change Password'),
-        ),
+        Obx(() => ElevatedButton(
+              onPressed: profileService.isLoading.value
+                  ? null
+                  : () async {
+                      try {
+                        if (_currentPasswordController.text.isEmpty ||
+                            _newPasswordController.text.isEmpty ||
+                            _confirmPasswordController.text.isEmpty) {
+                          NavigationUtils.showErrorSnackBar(
+                            context,
+                            message: 'Please fill all fields',
+                          );
+                          return;
+                        }
+
+                        if (_newPasswordController.text !=
+                            _confirmPasswordController.text) {
+                          NavigationUtils.showErrorSnackBar(
+                            context,
+                            message: 'Passwords do not match',
+                          );
+                          return;
+                        }
+
+                        await profileService.changePassword(
+                          currentPassword: _currentPasswordController.text,
+                          newPassword: _newPasswordController.text,
+                        );
+
+                        NavigationUtils.pop(context);
+                        NavigationUtils.showSuccessSnackBar(
+                          context,
+                          message: 'Password changed successfully',
+                        );
+                      } catch (e) {
+                        NavigationUtils.showErrorSnackBar(
+                          context,
+                          message: e.toString(),
+                        );
+                      }
+                    },
+              child: profileService.isLoading.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : const Text('Change Password'),
+            )),
       ],
     );
   }
 
   void _showDeleteAccountDialog(BuildContext context) {
+    final profileService = Get.find<ProfileService>();
+
     NavigationUtils.showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -325,13 +370,35 @@ class SecurityView extends StatelessWidget {
             onPressed: () => NavigationUtils.pop(context),
             child: const Text('Cancel'),
           ),
-          TextButton(
-            onPressed: () {
-              // TODO: Implement account deletion
-              NavigationUtils.pop(context);
-            },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
-          ),
+          Obx(() => TextButton(
+                onPressed: profileService.isLoading.value
+                    ? null
+                    : () async {
+                        try {
+                          await profileService.deleteAccount();
+                          NavigationUtils.pop(context);
+                          NavigationUtils.showSuccessSnackBar(
+                            context,
+                            message: 'Account deleted successfully',
+                          );
+                        } catch (e) {
+                          NavigationUtils.showErrorSnackBar(
+                            context,
+                            message: e.toString(),
+                          );
+                        }
+                      },
+                child: profileService.isLoading.value
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.red,
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : const Text('Delete', style: TextStyle(color: Colors.red)),
+              )),
         ],
       ),
     );

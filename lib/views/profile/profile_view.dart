@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 import '../../controllers/auth_controller.dart';
 import '../../controllers/theme_controller.dart';
 import '../../services/navigation_service.dart';
+import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 import '../../widgets/logout_widget.dart';
 import 'edit_profile_view.dart';
@@ -16,8 +19,9 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Get the auth controller
+    // Get the auth controller and profile service
     final authController = Get.find<AuthController>();
+    final profileService = Get.put(ProfileService());
 
     // Get theme colors from context
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -51,7 +55,7 @@ class ProfileView extends StatelessWidget {
         ),
         actions: [
           Obx(
-            () => authController.isLoading
+            () => profileService.isLoading.value
                 ? Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16.0),
                     width: 20,
@@ -63,7 +67,7 @@ class ProfileView extends StatelessWidget {
                   )
                 : IconButton(
                     icon: Icon(Icons.refresh, color: iconColor),
-                    onPressed: () => authController.refreshUserData(),
+                    onPressed: () => profileService.refreshProfile(),
                     tooltip: 'Refresh Profile Data',
                   ),
           ),
@@ -75,65 +79,48 @@ class ProfileView extends StatelessWidget {
               child: Column(
                 children: [
                   // Profile picture - show actual photo if available
-                  (authController.userData.containsKey('photoURL') &&
-                          authController.userData['photoURL'] != null)
-                      ? Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 50,
-                              backgroundColor:
-                                  isDark ? Colors.grey[700] : Colors.grey[300],
-                              backgroundImage: NetworkImage(
-                                  authController.userData['photoURL']),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(Icons.camera_alt,
-                                      color: Colors.white, size: 20),
-                                  onPressed: () {
-                                    // TODO: Implement image picker
-                                  },
-                                ),
+                  Obx(() => Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 50,
+                            backgroundColor:
+                                isDark ? Colors.grey[700] : Colors.grey[300],
+                            backgroundImage: (profileService
+                                    .profileImageUrl.value.isNotEmpty)
+                                ? profileService.profileImageUrl.value
+                                        .startsWith('data:')
+                                    ? MemoryImage(_decodeBase64Image(
+                                        profileService.profileImageUrl.value))
+                                    : NetworkImage(profileService
+                                        .profileImageUrl.value) as ImageProvider
+                                : null,
+                            child: (profileService
+                                    .profileImageUrl.value.isEmpty)
+                                ? Icon(Icons.person,
+                                    size: 50,
+                                    color: isDark ? Colors.black : Colors.white)
+                                : null,
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).primaryColor,
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                icon: const Icon(Icons.camera_alt,
+                                    color: Colors.white, size: 20),
+                                onPressed: () {
+                                  profileService
+                                      .showImagePickerOptions(context);
+                                },
                               ),
                             ),
-                          ],
-                        )
-                      : Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 50,
-                              backgroundColor:
-                                  isDark ? Colors.grey[700] : Colors.grey[300],
-                              child: Icon(Icons.person,
-                                  size: 50,
-                                  color: isDark ? Colors.black : Colors.white),
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(Icons.camera_alt,
-                                      color: Colors.white, size: 20),
-                                  onPressed: () {
-                                    // TODO: Implement image picker
-                                  },
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      )),
                   const SizedBox(height: 16),
                   // User's name - using displayName or name from Firestore
                   Text(
@@ -285,6 +272,13 @@ class ProfileView extends StatelessWidget {
             ),
           )),
     );
+  }
+
+  // Helper method to decode base64 images
+  Uint8List _decodeBase64Image(String base64String) {
+    // Remove the data URL prefix if present
+    final base64Data = base64String.split(',').last;
+    return base64Decode(base64Data);
   }
 
   Widget _buildProfileItem(

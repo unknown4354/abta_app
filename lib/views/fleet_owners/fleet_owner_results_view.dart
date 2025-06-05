@@ -1,126 +1,212 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'fleet_owner_detail_view.dart';
+import '../../controllers/theme_service.dart';
+import '../../services/search_filter_service.dart';
+import '../../services/user_database_service.dart';
+import '../../widgets/search_filter_widgets.dart';
+import '../../widgets/user_database_tile.dart';
+import '../../models/user_type.dart';
+import '../../mixins/searchable_mixin.dart';
+
+class FleetOwnerResultsController extends GetxController with SearchableMixin {
+  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  final RxBool isLoading = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Initialize searchable functionality for fleet owners
+    initializeSearchable([], type: UserType.fleetOwner);
+    _loadFleetOwners();
+  }
+
+  Future<void> _loadFleetOwners() async {
+    isLoading.value = true;
+    try {
+      final users = await _userService.searchUsers(
+        '',
+        userType: UserType.fleetOwner,
+      );
+      updateData(users);
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Failed to load fleet owners: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withValues(alpha: 0.8),
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> refreshFleetOwners() async {
+    await _loadFleetOwners();
+  }
+
+  void navigateToFleetOwnerDetail(Map<String, dynamic> fleetOwnerData) {
+    // Convert references to required format
+    final references = <Map<String, String>>[];
+    if (fleetOwnerData['references'] is List) {
+      for (var ref in fleetOwnerData['references']) {
+        if (ref is Map) {
+          references.add({
+            'name': ref['name']?.toString() ?? 'Unknown',
+            'phone': ref['phone']?.toString() ?? 'N/A',
+          });
+        }
+      }
+    }
+
+    Get.to(() => FleetOwnerDetailView(
+          name: fleetOwnerData['name'] ?? 'Unknown Fleet Owner',
+          phone: fleetOwnerData['phone'] ?? 'N/A',
+          fleetSize: fleetOwnerData['fleetSize'] ?? 0,
+          homeLocation: fleetOwnerData['location'] ?? 'N/A',
+          languagesSpoken: fleetOwnerData['languagesSpoken'] ?? 'N/A',
+          yearsOfExperience: fleetOwnerData['experience'] ?? 0,
+          preferredRoutes: fleetOwnerData['preferredRoutes'] ??
+              fleetOwnerData['operatingAreas'] ??
+              'N/A',
+          references: references,
+          imageUrl: fleetOwnerData['imageUrl'] ?? '',
+        ));
+  }
+}
 
 class FleetOwnerResultsView extends StatelessWidget {
   const FleetOwnerResultsView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Ensure dependencies are available
+    if (!Get.isRegistered<SearchFilterService>()) {
+      Get.put<SearchFilterService>(SearchFilterService(), permanent: true);
+    }
+
+    final controller = Get.put(FleetOwnerResultsController());
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Results for Verified Fleet Owners',
+        title: Text(
+          'Verified Fleet Owners',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: ThemeService.textColor,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: ThemeService.cardColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
           onPressed: () => Get.back(),
         ),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16.0),
-        children: [
-          GestureDetector(
-            onTap: () {
-              Get.to(
-                () => FleetOwnerDetailView(
-                  name: 'Ravi Transport Co.',
-                  phone: '+91 98765 11111',
-                  fleetSize: 25,
-                  homeLocation: 'Delhi',
-                  languagesSpoken: 'Hindi, English',
-                  yearsOfExperience: 12,
-                  preferredRoutes: 'Delhi – Mumbai',
-                  references: [
-                    {'name': 'Sharma Logistics', 'phone': '+91 98770 12345'},
-                    {'name': 'Verma Carriers', 'phone': '+91 98761 54321'},
-                  ],
-                  imageUrl: '',
-                ),
-              );
-            },
-            child: _buildFleetOwnerCard('Ravi Transport Co.', 'Delhi', 25, 4.8),
-          ),
-          const SizedBox(height: 20),
-          GestureDetector(
-            onTap: () {
-              Get.to(
-                () => FleetOwnerDetailView(
-                  name: 'Singh Fleet Services',
-                  phone: '+91 91234 22222',
-                  fleetSize: 40,
-                  homeLocation: 'Ludhiana',
-                  languagesSpoken: 'Punjabi, Hindi',
-                  yearsOfExperience: 15,
-                  preferredRoutes: 'Punjab – All India',
-                  references: [
-                    {'name': 'Bhatia Logistics', 'phone': '+91 98765 33333'},
-                    {'name': 'Kumar Transport', 'phone': '+91 98765 44444'},
-                  ],
-                  imageUrl: '',
-                ),
-              );
-            },
-            child: _buildFleetOwnerCard(
-              'Singh Fleet Services',
-              'Ludhiana',
-              40,
-              4.5,
-            ),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+            onPressed: controller.refreshFleetOwners,
+            tooltip: 'Refresh',
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildFleetOwnerCard(
-    String name,
-    String location,
-    int fleetSize,
-    double rating,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
+      backgroundColor: ThemeService.backgroundColor,
+      body: Column(
         children: [
-          CircleAvatar(radius: 32, child: Icon(Icons.business, size: 32)),
-          const SizedBox(width: 16),
-          Expanded(
+          // Search and Filter Section
+          Container(
+            color: ThemeService.cardColor,
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                // Search Bar
+                CompactSearchBar(
+                  hintText: 'Search fleet owners...',
+                  onFilterTap: () => AdvancedFilterSheet.show(
+                    context,
+                    userType: UserType.fleetOwner,
                   ),
                 ),
-                Text(location, style: TextStyle(color: Colors.grey.shade700)),
-                Text('Fleet Size: $fleetSize'),
-                Row(
-                  children: [
-                    Text(
-                      rating.toString(),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.star, color: Colors.amber, size: 18),
-                  ],
+
+                // Filter Chips
+                FilterChipsRow(
+                  userType: UserType.fleetOwner,
+                  showSortOption: true,
                 ),
+
+                const SizedBox(height: 8),
               ],
             ),
+          ),
+
+          // Results Summary
+          Obx(() => SearchResultSummary(
+                totalResults: controller.originalDataCount,
+                filteredResults: controller.filteredDataCount,
+              )),
+
+          // Results List
+          Expanded(
+            child: Obx(() {
+              if (controller.isLoading.value &&
+                  controller.originalData.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(),
+                );
+              }
+
+              if (controller.filteredData.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.business_outlined,
+                        size: 64,
+                        color: Colors.grey[400],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        controller.originalData.isEmpty
+                            ? 'No fleet owners found'
+                            : 'No fleet owners match your search',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      if (controller.isDataFiltered) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          'Try adjusting your filters',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                onRefresh: controller.refreshFleetOwners,
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  itemCount: controller.filteredData.length,
+                  itemBuilder: (context, index) {
+                    final fleetOwner = controller.filteredData[index];
+                    return UserDatabaseTile(
+                      userData: fleetOwner,
+                      onTap: () =>
+                          controller.navigateToFleetOwnerDetail(fleetOwner),
+                    );
+                  },
+                ),
+              );
+            }),
           ),
         ],
       ),

@@ -9,6 +9,10 @@ import 'services/msg91_service.dart';
 import 'services/auth_service_msg91.dart';
 import 'services/logout_service.dart';
 import 'services/search_filter_service.dart';
+import 'services/user_database_service.dart';
+import 'services/test_data_manager.dart';
+import 'services/profile_service.dart';
+import 'services/settings_service.dart';
 import 'controllers/theme_controller.dart';
 import 'controllers/auth_controller_msg91.dart';
 import 'routes/app_routes.dart';
@@ -36,7 +40,7 @@ class AppCacheManager {
 // Safe debug print function that only prints in debug mode
 void appPrint(String message) {
   if (kDebugMode) {
-    debugPrint(message);
+    debugPrint('[ABTA] $message');
   }
 }
 
@@ -44,11 +48,13 @@ void appPrint(String message) {
 void handleError(dynamic error, [StackTrace? stackTrace]) {
   final errorMessage = error?.toString() ?? 'Unknown error';
   if (kDebugMode) {
-    debugPrint('ERROR: $errorMessage');
+    debugPrint('[ABTA ERROR] $errorMessage');
     if (stackTrace != null) {
-      debugPrint('STACK TRACE: $stackTrace');
+      debugPrint('[ABTA STACK] $stackTrace');
     }
   }
+  // In production, you might want to send this to a crash reporting service
+  // FirebaseCrashlytics.instance.recordError(error, stackTrace);
 }
 
 Future<void> main() async {
@@ -77,6 +83,18 @@ Future<void> main() async {
 
     // Initialize search and filter service
     Get.put(SearchFilterService(), permanent: true);
+
+    // Initialize user database service
+    Get.put(UserDatabaseService(), permanent: true);
+
+    // Initialize test data manager
+    Get.put(TestDataManager(), permanent: true);
+
+    // Initialize profile service
+    Get.put(ProfileService(), permanent: true);
+
+    // Initialize settings service
+    Get.put(SettingsService(), permanent: true);
 
     // Initialize controllers
     Get.put(ThemeController(), permanent: true);

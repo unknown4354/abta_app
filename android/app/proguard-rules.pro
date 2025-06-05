@@ -1,4 +1,6 @@
-# Flutter specific ProGuard rules
+# Production optimized ProGuard rules for ABTA App
+
+# Flutter specific rules
 -keep class io.flutter.app.** { *; }
 -keep class io.flutter.plugin.** { *; }
 -keep class io.flutter.util.** { *; }
@@ -8,12 +10,21 @@
 
 # Firebase rules
 -keep class com.google.firebase.** { *; }
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.firebase.**
 
-# GetX rules
+# GetX rules  
 -keep class com.getkeepsafe.relinker.** { *; }
+-keepnames class * extends androidx.lifecycle.ViewModel
+
+# HTTP and networking
+-keep class okhttp3.** { *; }
+-keep class retrofit2.** { *; }
+-dontwarn okhttp3.**
+-dontwarn retrofit2.**
 
 # Keep the BuildConfig
--keep class com.example.abta_app.BuildConfig { *; }
+-keep class com.abta.transport.BuildConfig { *; }
 
 # Keep native methods
 -keepclasseswithmembernames class * {
@@ -23,6 +34,11 @@
 # Keep custom view constructors
 -keepclasseswithmembers class * {
     public <init>(android.content.Context, android.util.AttributeSet);
+}
+
+# Keep custom view constructors with style
+-keepclasseswithmembers class * {
+    public <init>(android.content.Context, android.util.AttributeSet, int);
 }
 
 # Keep Parcelable implementations
@@ -40,5 +56,41 @@
     java.lang.Object readResolve();
 }
 
-# Keep serializable native library
--keep class androidx.sqlite.** { *; } 
+# Keep enum classes
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# Keep data models (adjust package names as needed)
+-keep class com.abta.transport.models.** { *; }
+-keep class com.abta.transport.data.** { *; }
+
+# Crashlytics and Analytics
+-keepattributes SourceFile,LineNumberTable
+-keep public class * extends java.lang.Exception
+
+# Keep SQLite and database related
+-keep class androidx.sqlite.** { *; }
+-keep class android.database.** { *; }
+
+# Optimization rules
+-optimizations !code/simplification/arithmetic
+-optimizationpasses 5
+-allowaccessmodification
+-dontpreverify
+-repackageclasses ''
+-keepattributes *Annotation*
+-keepattributes Signature
+-keepattributes InnerClasses
+-keepattributes EnclosingMethod
+
+# Remove logging in production
+-assumenosideeffects class android.util.Log {
+    public static boolean isLoggable(java.lang.String, int);
+    public static int v(...);
+    public static int i(...);
+    public static int w(...);
+    public static int d(...);
+    public static int e(...);
+} 

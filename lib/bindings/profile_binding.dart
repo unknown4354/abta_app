@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import '../viewmodels/profile_viewmodel.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/auth_controller_msg91.dart';
+import '../services/profile_service.dart';
 
 class ProfileBinding implements Bindings {
   @override
@@ -14,6 +15,11 @@ class ProfileBinding implements Bindings {
     // Register the legacy AuthController for backward compatibility
     if (!Get.isRegistered<AuthController>()) {
       Get.put<AuthController>(AuthController(), permanent: true);
+    }
+
+    // Register ProfileService if not already registered
+    if (!Get.isRegistered<ProfileService>()) {
+      Get.put<ProfileService>(ProfileService(), permanent: true);
     }
 
     Get.lazyPut<ProfileViewModel>(() => ProfileViewModel());

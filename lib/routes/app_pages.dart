@@ -12,6 +12,7 @@ import '../views/splash/splash_view.dart';
 import '../views/language/language_view.dart';
 import '../views/directory/directory_view.dart';
 import '../views/directory/unified_search_view.dart';
+import '../views/directory/user_database_view.dart';
 import '../views/settings/settings_view.dart';
 import '../views/help/help_view.dart';
 import '../views/brokers/verified_brokers_view.dart';
@@ -341,6 +342,16 @@ class AppPages {
     GetPage(
       name: AppRoutes.UNIFIED_SEARCH,
       page: () => const UnifiedSearchView(),
+      binding: SearchBinding(),
+      middlewares: [
+        AuthGuard(),
+        ErrorHandlingMiddleware(),
+      ],
+    ),
+
+    GetPage(
+      name: AppRoutes.USER_DATABASE,
+      page: () => const UserDatabaseView(),
       binding: SearchBinding(),
       middlewares: [
         AuthGuard(),

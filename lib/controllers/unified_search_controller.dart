@@ -4,10 +4,12 @@ import 'package:flutter/scheduler.dart';
 import '../models/user_type.dart';
 import '../services/navigation_service.dart';
 import '../services/demo_data_service.dart';
+import '../services/user_database_service.dart';
 import '../mixins/searchable_mixin.dart';
 
 class UnifiedSearchController extends GetxController with SearchableMixin {
   final NavigationService _navigationService = Get.find<NavigationService>();
+  late final UserDatabaseService _userDatabaseService;
 
   // Reactive variables
   final Rx<UserType?> currentUserType = UserType.truckOwner.obs;
@@ -23,6 +25,14 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
   @override
   void onInit() {
     super.onInit();
+
+    // Initialize UserDatabaseService
+    try {
+      _userDatabaseService = Get.find<UserDatabaseService>();
+    } catch (e) {
+      debugPrint('UserDatabaseService not found, creating new instance');
+      _userDatabaseService = Get.put(UserDatabaseService());
+    }
 
     // Get user type from arguments if provided
     final args = Get.arguments as Map<String, dynamic>?;
@@ -89,29 +99,88 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
   Future<void> searchUsers() async {
     if (currentUserType.value == null) return;
 
+    debugPrint('Starting search for ${currentUserType.value?.displayName}');
     isLoading.value = true;
     hasSearched.value = true;
 
     try {
-      // Simulate API call delay
-      await Future.delayed(const Duration(milliseconds: 800));
+      List<Map<String, dynamic>> results;
 
-      // Generate realistic demo data based on user type
-      final results = DemoDataService.getDataForUserType(
+      // Check if there's a search query
+      if (searchQuery.value.isNotEmpty) {
+        debugPrint('Searching with query: ${searchQuery.value}');
+        // Search users by query and user type
+        results = await _userDatabaseService.searchUsers(
+          searchQuery.value,
+          userType: currentUserType.value,
+        );
+      } else {
+        debugPrint('Getting all users by type: ${currentUserType.value}');
+        // Get all users by type
+        results =
+            await _userDatabaseService.getUsersByType(currentUserType.value!);
+      }
+
+      debugPrint('Raw results from Firebase: ${results.length} users');
+
+      // Transform the data for display
+      final transformedResults = results.map((userData) {
+        return _userDatabaseService.transformUserForDisplay(userData);
+      }).toList();
+
+      debugPrint('Transformed results: ${transformedResults.length} users');
+
+      // If no real data found, fall back to demo data for development
+      if (transformedResults.isEmpty) {
+        debugPrint('No Firebase data found, using demo data');
+        final demoResults = DemoDataService.getDataForUserType(
+          currentUserType.value!,
+          count: 10,
+        );
+
+        Get.snackbar(
+          'Notice',
+          'No users found in database. Showing demo data.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.orange.withValues(alpha: 0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+
+        updateData(demoResults);
+      } else {
+        debugPrint('Using Firebase data: ${transformedResults.length} users');
+        // Update original data which will trigger filtering
+        updateData(transformedResults);
+
+        Get.snackbar(
+          'Success',
+          'Found ${transformedResults.length} ${currentUserType.value?.displayName}(s) from database',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.withValues(alpha: 0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 2),
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Error in searchUsers: $e');
+      debugPrint('Stack trace: $stackTrace');
+
+      // Handle error - fall back to demo data
+      final demoResults = DemoDataService.getDataForUserType(
         currentUserType.value!,
-        count: 25,
+        count: 10,
       );
 
-      // Update original data which will trigger filtering
-      updateData(results);
-    } catch (e) {
-      // Handle error
+      updateData(demoResults);
+
       Get.snackbar(
         'Error',
-        'Failed to search users. Please try again.',
+        'Failed to fetch users from database. Showing demo data: ${e.toString()}',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red.withValues(alpha: 0.8),
         colorText: Colors.white,
+        duration: const Duration(seconds: 5),
       );
     } finally {
       isLoading.value = false;

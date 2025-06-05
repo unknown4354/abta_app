@@ -384,16 +384,29 @@ class DemoDataService {
   /// Get data for specific user type
   static List<Map<String, dynamic>> getDataForUserType(UserType userType,
       {int count = 20}) {
+    List<Map<String, dynamic>> data;
+
     switch (userType) {
       case UserType.truckOwner:
-        return generateDrivers(count);
+        data = generateDrivers(count);
+        break;
       case UserType.fleetOwner:
-        return generateFleetOwners(count);
+        data = generateFleetOwners(count);
+        break;
       case UserType.broker:
-        return generateBrokers(count);
+        data = generateBrokers(count);
+        break;
       case UserType.transporter:
-        return generateTransporters(count);
+        data = generateTransporters(count);
+        break;
     }
+
+    // Ensure all generated data has proper userType fields
+    return data.map((item) {
+      item['userType'] = userType.toString();
+      item['userTypeDisplay'] = userType.displayName;
+      return item;
+    }).toList();
   }
 
   // Helper methods

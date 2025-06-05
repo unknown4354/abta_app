@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller.dart';
 import '../../services/navigation_service.dart';
+import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 
 class ChangePasswordView extends StatefulWidget {
@@ -23,6 +24,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   bool _isLoading = false;
 
   final authController = Get.find<AuthController>();
+  final profileService = Get.find<ProfileService>();
 
   @override
   void dispose() {
@@ -42,8 +44,10 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     });
 
     try {
-      // TODO: Implement password change logic
-      await Future.delayed(const Duration(seconds: 2)); // Simulate API call
+      await profileService.changePassword(
+        currentPassword: _currentPasswordController.text,
+        newPassword: _newPasswordController.text,
+      );
 
       NavigationUtils.showSuccessSnackBar(
         context,
@@ -54,7 +58,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
     } catch (e) {
       NavigationUtils.showErrorSnackBar(
         context,
-        message: 'Failed to change password. Please try again.',
+        message: e.toString(),
       );
     } finally {
       setState(() {
@@ -121,12 +125,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your current password';
-                  }
-                  return null;
-                },
+                validator: profileService.validatePassword,
               ),
 
               const SizedBox(height: 16),
@@ -157,15 +156,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter a new password';
-                  }
-                  if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
-                  }
-                  return null;
-                },
+                validator: profileService.validatePassword,
               ),
 
               const SizedBox(height: 16),

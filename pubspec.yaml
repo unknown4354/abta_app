@@ -1,5 +1,5 @@
 name: abta_app
-description: "A new Flutter project."
+description: "ABTA - All Bharatiya Transport Association App - A comprehensive platform for India's transport industry"
 publish_to: "none"
 version: 1.0.0+1
 
@@ -26,6 +26,11 @@ dependencies:
   cloud_firestore: ^5.6.7
   # Security and cryptography
   crypto: ^3.0.3
+  # Image picker for profile photos
+  image_picker: ^1.0.4
+  # Device and package info
+  device_info_plus: ^9.1.1
+  package_info_plus: ^4.2.0
 
 dev_dependencies:
   flutter_test:
@@ -36,8 +41,17 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
+
+  # Optimized asset configuration
   assets:
     - assets/images/
+
+  # Font optimization
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: packages/flutter/material_design_icons.ttf
 
 # Configuration for flutter launcher icons
 flutter_launcher_icons:
@@ -46,6 +60,8 @@ flutter_launcher_icons:
   image_path: "assets/images/icon.png"
   min_sdk_android: 21
   remove_alpha_ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/icon.png"
 
 # Configuration for flutter native splash
 flutter_native_splash:
@@ -53,6 +69,9 @@ flutter_native_splash:
   image: assets/images/splash.png
   color_dark: "#121212"
   image_dark: assets/images/splash.png
+  android_gravity: center
+  ios_content_mode: center
+  web_image_mode: center
   android_12:
     image: assets/images/splash.png
     icon_background_color: "#FFFFFF"

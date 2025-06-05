@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'dart:convert';
+import 'dart:typed_data';
 import '../../controllers/auth_controller.dart';
+import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 
 class EditProfileView extends StatelessWidget {
@@ -14,6 +17,7 @@ class EditProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
+    final profileService = Get.find<ProfileService>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
 
@@ -47,47 +51,55 @@ class EditProfileView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 50,
-                        backgroundColor:
-                            isDark ? Colors.grey[700] : Colors.grey[300],
-                        child: Icon(Icons.person,
-                            size: 50,
-                            color: isDark ? Colors.black : Colors.white),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor,
-                            shape: BoxShape.circle,
+                  child: Obx(() => Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 50,
+                            backgroundColor:
+                                isDark ? Colors.grey[700] : Colors.grey[300],
+                            backgroundImage: (profileService
+                                    .profileImageUrl.value.isNotEmpty)
+                                ? profileService.profileImageUrl.value
+                                        .startsWith('data:')
+                                    ? MemoryImage(_decodeBase64Image(
+                                        profileService.profileImageUrl.value))
+                                    : NetworkImage(profileService
+                                        .profileImageUrl.value) as ImageProvider
+                                : null,
+                            child: (profileService
+                                    .profileImageUrl.value.isEmpty)
+                                ? Icon(Icons.person,
+                                    size: 50,
+                                    color: isDark ? Colors.black : Colors.white)
+                                : null,
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.camera_alt,
-                                color: Colors.white, size: 20),
-                            onPressed: () {
-                              // TODO: Implement image picker
-                            },
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Theme.of(context).primaryColor,
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                icon: const Icon(Icons.camera_alt,
+                                    color: Colors.white, size: 20),
+                                onPressed: () {
+                                  profileService
+                                      .showImagePickerOptions(context);
+                                },
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ),
+                        ],
+                      )),
                 ),
                 const SizedBox(height: 32),
                 _buildTextField(
                   controller: _nameController,
                   label: 'Full Name',
                   icon: Icons.person_outline,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your name';
-                    }
-                    return null;
-                  },
+                  validator: profileService.validateName,
                 ),
                 const SizedBox(height: 16),
                 _buildTextField(
@@ -95,15 +107,7 @@ class EditProfileView extends StatelessWidget {
                   label: 'Email',
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!GetUtils.isEmail(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  validator: profileService.validateEmail,
                 ),
                 const SizedBox(height: 16),
                 _buildTextField(
@@ -111,60 +115,63 @@ class EditProfileView extends StatelessWidget {
                   label: 'Phone Number',
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your phone number';
-                    }
-                    return null;
-                  },
+                  validator: profileService.validatePhone,
                 ),
                 const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
                   height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        try {
-                          // Update user data
-                          authController.userData['name'] =
-                              _nameController.text;
-                          authController.userData['email'] =
-                              _emailController.text;
-                          authController.userData['phone'] =
-                              _phoneController.text;
+                  child: Obx(() => ElevatedButton(
+                        onPressed: profileService.isLoading.value
+                            ? null
+                            : () async {
+                                if (_formKey.currentState!.validate()) {
+                                  try {
+                                    await profileService.updateProfile(
+                                      name: _nameController.text,
+                                      email: _emailController.text,
+                                      phone: _phoneController.text,
+                                    );
 
-                          // Show success message
-                          NavigationUtils.showSuccessSnackBar(
-                            context,
-                            message: 'Profile updated successfully',
-                          );
+                                    // Show success message
+                                    NavigationUtils.showSuccessSnackBar(
+                                      context,
+                                      message: 'Profile updated successfully',
+                                    );
 
-                          // Navigate back
-                          NavigationUtils.pop(context);
-                        } catch (e) {
-                          debugPrint('Error updating profile: $e');
-                          NavigationUtils.showErrorSnackBar(
-                            context,
-                            message:
-                                'Failed to update profile. Please try again.',
-                          );
-                        }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text(
-                      'Save Changes',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
+                                    // Navigate back
+                                    NavigationUtils.pop(context);
+                                  } catch (e) {
+                                    debugPrint('Error updating profile: $e');
+                                    NavigationUtils.showErrorSnackBar(
+                                      context,
+                                      message: e.toString(),
+                                    );
+                                  }
+                                }
+                              },
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: profileService.isLoading.value
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text(
+                                'Save Changes',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                      )),
                 ),
               ],
             ),
@@ -172,6 +179,13 @@ class EditProfileView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // Helper method to decode base64 images
+  Uint8List _decodeBase64Image(String base64String) {
+    // Remove the data URL prefix if present
+    final base64Data = base64String.split(',').last;
+    return base64Decode(base64Data);
   }
 
   Widget _buildTextField({

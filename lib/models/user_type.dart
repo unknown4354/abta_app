@@ -23,18 +23,38 @@ enum UserType {
         return [
           'Vehicle Registration Number',
           'License Number',
-          'Vehicle Type'
+          'Vehicle Type',
+          'Years of Experience',
+          'Preferred Routes',
+          'Languages Spoken'
         ];
       case UserType.fleetOwner:
-        return ['Company Name', 'Fleet Size', 'Business Registration Number'];
+        return [
+          'Company Name',
+          'Fleet Size',
+          'Business Registration Number',
+          'Years of Experience',
+          'Operating Areas',
+          'Vehicle Types Available'
+        ];
       case UserType.broker:
         return [
           'Broker License Number',
           'Areas of Operation',
-          'Years of Experience'
+          'Years of Experience',
+          'Specialization',
+          'Languages Spoken'
         ];
       case UserType.transporter:
-        return ['Company Name', 'Transport License Number', 'Service Areas'];
+        return [
+          'Company Name',
+          'Transport License Number',
+          'Service Areas',
+          'Service Type',
+          'Transport Type',
+          'Vehicle Capacity',
+          'Years of Experience'
+        ];
     }
   }
 }
