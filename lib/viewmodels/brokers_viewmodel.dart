@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../services/navigation_service.dart';
+import '../routes/app_routes.dart';
 
 class BrokersViewModel extends GetxController {
   final NavigationService _navigationService = Get.find<NavigationService>();
@@ -102,8 +103,7 @@ class BrokersViewModel extends GetxController {
     );
 
     if (broker.isNotEmpty) {
-      _navigationService
-          .navigateTo('/broker-details', arguments: {'broker': broker});
+      _navigationService.toBrokerDetails(broker);
     }
   }
 

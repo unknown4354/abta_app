@@ -2,27 +2,103 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
-class LanguageController extends GetxController {
-  static const String _prefsKey = 'language';
-  static const String _defaultLanguage = 'English';
+class LanguageModel {
+  final String name;
+  final String nativeName;
+  final String code;
+  final Locale locale;
 
-  final RxString _currentLanguage = _defaultLanguage.obs;
-  final List<String> _supportedLanguages = [
-    'English',
-    'Hindi',
-    'Bengali',
-    'Telugu',
-    'Marathi',
-    'Tamil',
-    'Gujarati',
-    'Kannada',
-    'Malayalam',
-    'Punjabi',
+  LanguageModel({
+    required this.name,
+    required this.nativeName,
+    required this.code,
+    required this.locale,
+  });
+}
+
+class LanguageController extends GetxController {
+  static const String _prefsKey = 'language_locale';
+  static const String _defaultLanguageCode = 'en_US';
+
+  final RxString _currentLanguageCode = _defaultLanguageCode.obs;
+
+  // 10 most popular languages in India
+  final List<LanguageModel> _supportedLanguages = [
+    LanguageModel(
+      name: 'English',
+      nativeName: 'English',
+      code: 'en_US',
+      locale: const Locale('en', 'US'),
+    ),
+    LanguageModel(
+      name: 'Hindi',
+      nativeName: 'हिन्दी',
+      code: 'hi_IN',
+      locale: const Locale('hi', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Bengali',
+      nativeName: 'বাংলা',
+      code: 'bn_IN',
+      locale: const Locale('bn', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Telugu',
+      nativeName: 'తెలుగు',
+      code: 'te_IN',
+      locale: const Locale('te', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Marathi',
+      nativeName: 'मराठी',
+      code: 'mr_IN',
+      locale: const Locale('mr', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Tamil',
+      nativeName: 'தமிழ்',
+      code: 'ta_IN',
+      locale: const Locale('ta', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Gujarati',
+      nativeName: 'ગુજરાતી',
+      code: 'gu_IN',
+      locale: const Locale('gu', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Kannada',
+      nativeName: 'ಕನ್ನಡ',
+      code: 'kn_IN',
+      locale: const Locale('kn', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Malayalam',
+      nativeName: 'മലയാളം',
+      code: 'ml_IN',
+      locale: const Locale('ml', 'IN'),
+    ),
+    LanguageModel(
+      name: 'Punjabi',
+      nativeName: 'ਪੰਜਾਬੀ',
+      code: 'pa_IN',
+      locale: const Locale('pa', 'IN'),
+    ),
   ];
 
   // Getters
-  RxString get currentLanguage => _currentLanguage;
-  List<String> get supportedLanguages => _supportedLanguages;
+  RxString get currentLanguageCode => _currentLanguageCode;
+  List<LanguageModel> get supportedLanguages => _supportedLanguages;
+
+  LanguageModel get currentLanguage {
+    return _supportedLanguages.firstWhere(
+      (lang) => lang.code == _currentLanguageCode.value,
+      orElse: () => _supportedLanguages.first,
+    );
+  }
+
+  String get currentLanguageName => currentLanguage.name;
+  String get currentLanguageNativeName => currentLanguage.nativeName;
 
   @override
   void onInit() {
@@ -33,57 +109,60 @@ class LanguageController extends GetxController {
   Future<void> _loadSavedLanguage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedLanguage = prefs.getString(_prefsKey);
-      if (savedLanguage != null &&
-          _supportedLanguages.contains(savedLanguage)) {
-        _currentLanguage.value = savedLanguage;
+      final savedLanguageCode = prefs.getString(_prefsKey);
+      if (savedLanguageCode != null &&
+          _supportedLanguages.any((lang) => lang.code == savedLanguageCode)) {
+        _currentLanguageCode.value = savedLanguageCode;
+        final language = _supportedLanguages
+            .firstWhere((lang) => lang.code == savedLanguageCode);
+        Get.updateLocale(language.locale);
       }
     } catch (e) {
-      print('Error loading saved language: $e');
+      debugPrint('Error loading saved language: $e');
     }
   }
 
-  Future<void> changeLanguage(String language) async {
-    if (!_supportedLanguages.contains(language)) {
-      print('Unsupported language: $language');
+  Future<void> changeLanguage(String languageCode) async {
+    final language = _supportedLanguages.firstWhereOrNull(
+      (lang) => lang.code == languageCode,
+    );
+
+    if (language == null) {
+      debugPrint('Unsupported language code: $languageCode');
+      Get.snackbar(
+        'Error',
+        'Unsupported language selected',
+        snackPosition: SnackPosition.BOTTOM,
+      );
       return;
     }
 
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey, language);
-      _currentLanguage.value = language;
+      await prefs.setString(_prefsKey, languageCode);
+      _currentLanguageCode.value = languageCode;
 
       // Update app locale
-      final locale = _getLocaleForLanguage(language);
-      Get.updateLocale(locale);
+      Get.updateLocale(language.locale);
+
+      // Show success message
+      Get.snackbar(
+        'language_changed'.tr,
+        'language_updated_to'.trParams({'language': language.nativeName}),
+        snackPosition: SnackPosition.BOTTOM,
+        duration: const Duration(seconds: 2),
+      );
     } catch (e) {
-      print('Error changing language: $e');
+      debugPrint('Error changing language: $e');
+      Get.snackbar(
+        'Error',
+        'Failed to change language. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
 
-  Locale _getLocaleForLanguage(String language) {
-    switch (language) {
-      case 'Hindi':
-        return const Locale('hi', 'IN');
-      case 'Bengali':
-        return const Locale('bn', 'IN');
-      case 'Telugu':
-        return const Locale('te', 'IN');
-      case 'Marathi':
-        return const Locale('mr', 'IN');
-      case 'Tamil':
-        return const Locale('ta', 'IN');
-      case 'Gujarati':
-        return const Locale('gu', 'IN');
-      case 'Kannada':
-        return const Locale('kn', 'IN');
-      case 'Malayalam':
-        return const Locale('ml', 'IN');
-      case 'Punjabi':
-        return const Locale('pa', 'IN');
-      default:
-        return const Locale('en', 'US');
-    }
+  Future<void> changeLanguageByModel(LanguageModel language) async {
+    await changeLanguage(language.code);
   }
 }

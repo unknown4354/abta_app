@@ -1,186 +1,95 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:async';
-import 'dart:io';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_msg91.dart';
+import '../services/auth_service_msg91.dart';
 
-/// LogoutService provides additional utilities for robust logout functionality
-/// This service handles background tasks, cleanup operations, and logout scheduling
+/// LogoutService handles secure logout operations
+///
+/// This service manages the logout process, including clearing user data,
+/// invalidating sessions, and providing logout-related functionality.
 class LogoutService extends GetxService {
-  static LogoutService get to => Get.find();
+  // Observable for tracking logout operations
+  final RxBool _isLoggingOut = false.obs;
+  final RxString _logoutReason = ''.obs;
 
-  Timer? _sessionTimer;
-  Timer? _inactivityTimer;
-  DateTime? _lastActivityTime;
+  // Session timeout management
+  final RxInt _sessionTimeRemaining = 0.obs;
 
-  // Configuration
-  static const Duration _sessionTimeout = Duration(hours: 8);
-  static const Duration _inactivityTimeout = Duration(minutes: 30);
-  static const Duration _cleanupInterval = Duration(minutes: 5);
-
-  // Observable state
-  final RxBool isLoggingOut = false.obs;
-  final RxString logoutReason = ''.obs;
-  final RxInt sessionTimeRemaining = 0.obs;
+  // Getters
+  bool get isLoggingOut => _isLoggingOut.value;
+  String get logoutReason => _logoutReason.value;
+  RxInt get sessionTimeRemaining => _sessionTimeRemaining;
 
   @override
   void onInit() {
     super.onInit();
-    _initializeService();
+    debugPrint('LogoutService initialized');
   }
 
-  @override
-  void onClose() {
-    _cleanupTimers();
-    super.onClose();
-  }
-
-  /// Initialize the logout service
-  void _initializeService() {
-    _startSessionMonitoring();
-    _startInactivityMonitoring();
-    _updateLastActivityTime();
-  }
-
-  /// Start monitoring session duration
-  void _startSessionMonitoring() {
-    _sessionTimer?.cancel();
-    _sessionTimer = Timer.periodic(Duration(minutes: 1), (timer) {
-      _checkSessionExpiry();
-    });
-  }
-
-  /// Start monitoring user inactivity
-  void _startInactivityMonitoring() {
-    _inactivityTimer?.cancel();
-    _inactivityTimer = Timer.periodic(Duration(minutes: 1), (timer) {
-      _checkInactivity();
-    });
-  }
-
-  /// Check if session has expired
-  void _checkSessionExpiry() {
+  /// Perform a standard logout
+  Future<void> logout({String reason = 'user_initiated'}) async {
     try {
-      final authController = Get.find<AuthController>();
-      authController.checkSessionExpiry();
-    } catch (e) {
-      debugPrint('Error checking session expiry: $e');
-    }
-  }
+      _isLoggingOut.value = true;
+      _logoutReason.value = reason;
 
-  /// Check for user inactivity
-  void _checkInactivity() {
-    if (_lastActivityTime == null) return;
+      // Get the auth controller
+      final authController = Get.find<AuthControllerMSG91>();
 
-    final timeSinceLastActivity = DateTime.now().difference(_lastActivityTime!);
+      // Perform the logout
+      await authController.signOut();
 
-    if (timeSinceLastActivity > _inactivityTimeout) {
-      _handleInactivityTimeout();
-    } else {
-      // Update session time remaining
-      final remaining = _inactivityTimeout - timeSinceLastActivity;
-      sessionTimeRemaining.value = remaining.inMinutes;
-    }
-  }
-
-  /// Handle inactivity timeout
-  Future<void> _handleInactivityTimeout() async {
-    try {
-      final authController = Get.find<AuthController>();
-      await authController.autoLogout(reason: 'inactivity_timeout');
-    } catch (e) {
-      debugPrint('Error handling inactivity timeout: $e');
-    }
-  }
-
-  /// Update last activity time (call this on user interactions)
-  void updateLastActivityTime() {
-    _lastActivityTime = DateTime.now();
-  }
-
-  /// Schedule logout after specified duration
-  void scheduleLogout(Duration delay, {String? reason}) {
-    Timer(delay, () async {
-      try {
-        final authController = Get.find<AuthController>();
-        await authController.logout(
-            forceLogout: true, reason: reason ?? 'scheduled_logout');
-      } catch (e) {
-        debugPrint('Error in scheduled logout: $e');
-      }
-    });
-  }
-
-  /// Perform emergency logout (for security reasons)
-  Future<void> emergencyLogout({required String reason}) async {
-    try {
-      isLoggingOut.value = true;
-      logoutReason.value = reason;
-
-      final authController = Get.find<AuthController>();
-      await authController.logout(
-          forceLogout: true, reason: 'emergency_$reason');
-    } catch (e) {
-      debugPrint('Error in emergency logout: $e');
-    } finally {
-      isLoggingOut.value = false;
-    }
-  }
-
-  /// Clear all application caches and temporary files
-  Future<void> clearApplicationCaches() async {
-    try {
-      // Clear image cache
-      await _clearImageCache();
-
-      // Clear temporary files
-      await _clearTempFiles();
-
-      // Clear SharedPreferences (except essential ones)
+      // Clear any additional data
       await _clearNonEssentialPreferences();
 
-      debugPrint('Application caches cleared successfully');
+      debugPrint('Logout completed successfully: $reason');
     } catch (e) {
-      debugPrint('Error clearing application caches: $e');
+      debugPrint('Error during logout: $e');
+      rethrow;
+    } finally {
+      _isLoggingOut.value = false;
     }
   }
 
-  /// Clear image cache
-  Future<void> _clearImageCache() async {
+  /// Emergency logout for security reasons
+  Future<void> emergencyLogout({required String reason}) async {
     try {
-      // If using cached_network_image package
-      // await DefaultCacheManager().emptyCache();
+      _logoutReason.value = reason;
 
-      // Custom image cache clearing logic
-      debugPrint('Image cache cleared');
+      // Force clear all data immediately
+      await _clearAllUserData();
+
+      // Navigate to login immediately
+      Get.offAllNamed('/login');
+
+      debugPrint('Emergency logout performed: $reason');
     } catch (e) {
-      debugPrint('Error clearing image cache: $e');
+      debugPrint('Error during emergency logout: $e');
+      // Even if there's an error, navigate to login for security
+      Get.offAllNamed('/login');
     }
   }
 
-  /// Clear temporary files
-  Future<void> _clearTempFiles() async {
-    try {
-      // Clear temporary directory
-      if (Platform.isAndroid || Platform.isIOS) {
-        // Implement platform-specific temp file clearing
-        debugPrint('Temp files cleared');
-      }
-    } catch (e) {
-      debugPrint('Error clearing temp files: $e');
-    }
+  /// Update last activity time (for session management)
+  void updateLastActivityTime() {
+    // This could be used for auto-logout based on inactivity
+    // Implementation depends on your specific requirements
   }
 
-  /// Clear non-essential SharedPreferences
+  /// Schedule a logout after a certain duration
+  void scheduleLogout(Duration delay, {String reason = 'scheduled'}) {
+    Future.delayed(delay, () {
+      logout(reason: reason);
+    });
+  }
+
+  /// Clear non-essential preferences (keep app settings)
   Future<void> _clearNonEssentialPreferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // Get all keys
-      final keys = prefs.getKeys();
-
-      // Essential keys that should not be cleared
+      // List of essential keys to keep
       const essentialKeys = [
         'app_language',
         'theme_mode',
@@ -188,118 +97,65 @@ class LogoutService extends GetxService {
         'app_version',
       ];
 
-      // Clear non-essential preferences
-      for (String key in keys) {
+      // Get all keys
+      final allKeys = prefs.getKeys();
+
+      // Remove non-essential keys
+      for (String key in allKeys) {
         if (!essentialKeys.contains(key)) {
           await prefs.remove(key);
         }
       }
-
-      debugPrint('Non-essential preferences cleared');
     } catch (e) {
-      debugPrint('Error clearing preferences: $e');
+      debugPrint('Error clearing non-essential preferences: $e');
     }
   }
 
-  /// Validate logout prerequisites
-  Future<bool> validateLogoutPrerequisites() async {
+  /// Clear all user data (for emergency logout)
+  Future<void> _clearAllUserData() async {
     try {
-      // Check for ongoing operations
-      if (await _hasOngoingOperations()) {
-        return false;
-      }
+      final prefs = await SharedPreferences.getInstance();
 
-      // Check for unsaved data
-      if (await _hasUnsavedData()) {
-        return false;
-      }
+      // Clear auth-related data
+      await prefs.remove('user_id');
+      await prefs.remove('session_valid');
+      await prefs.remove('session_timestamp');
+      await prefs.remove('isAuthenticated');
+      await prefs.remove('lastLoginTimestamp');
 
-      return true;
+      // Clear any cached user data
+      final authService = Get.find<AuthServiceMSG91>();
+      await authService.signOut();
     } catch (e) {
-      debugPrint('Error validating logout prerequisites: $e');
-      return true; // Allow logout if validation fails
+      debugPrint('Error clearing all user data: $e');
     }
   }
 
-  /// Check for ongoing operations that should prevent logout
-  Future<bool> _hasOngoingOperations() async {
-    try {
-      // Check for file uploads, downloads, or other critical operations
-      // This is app-specific logic
-      return false;
-    } catch (e) {
-      debugPrint('Error checking ongoing operations: $e');
-      return false;
-    }
+  /// Check if logout is safe (no pending operations)
+  bool canLogoutSafely() {
+    // Check if there are any critical operations in progress
+    // This is a placeholder - implement based on your app's needs
+    return !_isLoggingOut.value;
   }
 
-  /// Check for unsaved data
-  Future<bool> _hasUnsavedData() async {
-    try {
-      // Check for unsaved forms, drafts, etc.
-      // This is app-specific logic
-      return false;
-    } catch (e) {
-      debugPrint('Error checking unsaved data: $e');
-      return false;
-    }
-  }
-
-  /// Generate logout report for debugging
-  Map<String, dynamic> generateLogoutReport() {
-    return {
-      'timestamp': DateTime.now().toIso8601String(),
-      'session_duration': _calculateSessionDuration(),
-      'last_activity': _lastActivityTime?.toIso8601String(),
-      'logout_reason': logoutReason.value,
-      'app_version': '1.0.0', // Get from package info
-      'platform': Platform.operatingSystem,
-      'memory_usage': _getMemoryUsage(),
-    };
-  }
-
-  /// Calculate current session duration
-  String _calculateSessionDuration() {
-    try {
-      // This would typically get the login time from AuthController
-      final now = DateTime.now();
-      // Placeholder calculation
-      return '30 minutes';
-    } catch (e) {
-      return 'unknown';
-    }
-  }
-
-  /// Get current memory usage (placeholder)
-  String _getMemoryUsage() {
-    try {
-      // Platform-specific memory usage calculation
-      return 'normal';
-    } catch (e) {
-      return 'unknown';
-    }
-  }
-
-  /// Clean up timers
-  void _cleanupTimers() {
-    _sessionTimer?.cancel();
-    _inactivityTimer?.cancel();
-    _sessionTimer = null;
-    _inactivityTimer = null;
-  }
-
-  /// Update last activity time private method
-  void _updateLastActivityTime() {
-    _lastActivityTime = DateTime.now();
-  }
-
-  /// Reset service state
-  void reset() {
-    _cleanupTimers();
-    _lastActivityTime = null;
-    isLoggingOut.value = false;
-    logoutReason.value = '';
-    sessionTimeRemaining.value = 0;
-    _initializeService();
+  /// Show logout confirmation dialog
+  Future<bool> showLogoutConfirmation() async {
+    return await Get.dialog<bool>(
+          AlertDialog(
+            title: const Text('Confirm Logout'),
+            content: const Text('Are you sure you want to logout?'),
+            actions: [
+              TextButton(
+                onPressed: () => Get.back(result: false),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: () => Get.back(result: true),
+                child: const Text('Logout'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
   }
 }

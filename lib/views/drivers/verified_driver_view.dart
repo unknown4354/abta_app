@@ -73,7 +73,7 @@ class VerifiedDriverView extends StatelessWidget {
                       colorText: Colors.orange[800],
                     );
                   },
-                  child: const Text('EXPLORE FEATURES'),
+                  child: Text('explore_features'.tr),
                 ),
               ],
             ),

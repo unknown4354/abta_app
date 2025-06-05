@@ -4,13 +4,24 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/unified_search_controller.dart';
 import '../../models/user_type.dart';
+import '../../services/navigation_service.dart';
+import '../../widgets/search_filter_widgets.dart';
+import '../../services/search_filter_service.dart';
 
 class UnifiedSearchView extends StatelessWidget {
   const UnifiedSearchView({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(UnifiedSearchController());
+    // Ensure SearchFilterService is available first
+    if (!Get.isRegistered<SearchFilterService>()) {
+      Get.put<SearchFilterService>(SearchFilterService(), permanent: true);
+    }
+
+    // Get or create the controller with fallback
+    final controller = Get.isRegistered<UnifiedSearchController>()
+        ? Get.find<UnifiedSearchController>()
+        : Get.put(UnifiedSearchController());
 
     return Scaffold(
       appBar: AppBar(
@@ -28,391 +39,371 @@ class UnifiedSearchView extends StatelessWidget {
       backgroundColor: ThemeService.backgroundColor,
       body: Obx(() => Padding(
             padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                // Search Bar
-                Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(color: ThemeService.dividerColor),
-                    borderRadius: BorderRadius.circular(50),
-                    color: ThemeService.cardColor,
-                  ),
-                  child: TextField(
-                    controller: controller.searchController,
-                    decoration: InputDecoration(
-                      hintText:
-                          _getSearchHint(controller.currentUserType.value),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: ThemeService.isDarkMode
-                            ? Colors.grey[400]
-                            : Colors.grey[600],
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 15),
-                      hintStyle: TextStyle(
-                        color: ThemeService.isDarkMode
-                            ? Colors.grey[400]
-                            : Colors.grey[600],
-                      ),
-                    ),
-                    style: TextStyle(color: ThemeService.textColor),
-                    onChanged: controller.updateSearchQuery,
-                  ),
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: MediaQuery.of(context).size.height -
+                      AppBar().preferredSize.height -
+                      MediaQuery.of(context).padding.top -
+                      MediaQuery.of(context).padding.bottom -
+                      32, // Account for padding
                 ),
-                const SizedBox(height: 20),
-
-                // User Type Selector
-                Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: ThemeService.cardColor,
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: ThemeService.dividerColor),
-                  ),
-                  child: Row(
-                    children: UserType.values.map((type) {
-                      final isSelected =
-                          controller.currentUserType.value == type;
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () => controller.setUserType(type),
-                          child: Container(
-                            margin: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? _getUserTypeColor(type).withOpacity(0.2)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(20),
-                              border: isSelected
-                                  ? Border.all(color: _getUserTypeColor(type))
-                                  : null,
-                            ),
-                            child: Center(
-                              child: Text(
-                                _getShortUserTypeName(type),
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? _getUserTypeColor(type)
-                                      : ThemeService.textColor.withOpacity(0.7),
-                                  fontWeight: isSelected
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  fontSize: 12,
+                child: IntrinsicHeight(
+                  child: Column(
+                    children: [
+                      // Compact Search Bar
+                      Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: ThemeService.isDarkMode
+                              ? Colors.grey[850]
+                              : Colors.grey[50],
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: ThemeService.isDarkMode
+                                ? Colors.grey[700]!
+                                : Colors.grey[300]!,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: controller.searchController,
+                                decoration: InputDecoration(
+                                  hintText: _getSearchHint(
+                                      controller.currentUserType.value),
+                                  hintStyle: TextStyle(
+                                    color: ThemeService.isDarkMode
+                                        ? Colors.grey[500]
+                                        : Colors.grey[600],
+                                    fontSize: 15,
+                                  ),
+                                  prefixIcon: Icon(
+                                    Icons.search,
+                                    color: ThemeService.isDarkMode
+                                        ? Colors.grey[400]
+                                        : Colors.grey[600],
+                                    size: 20,
+                                  ),
+                                  border: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 12,
+                                  ),
                                 ),
+                                style: TextStyle(
+                                  color: ThemeService.textColor,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              margin: const EdgeInsets.only(right: 6),
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: ThemeService.isDarkMode
+                                    ? Colors.grey[700]
+                                    : Colors.grey[300],
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: IconButton(
+                                onPressed: () => _showAdvancedFilters(
+                                    context, controller.currentUserType.value),
+                                padding: EdgeInsets.zero,
+                                icon: Icon(
+                                  Icons.tune,
+                                  color: ThemeService.isDarkMode
+                                      ? Colors.grey[300]
+                                      : Colors.grey[700],
+                                  size: 18,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Search Result Summary
+                      Obx(() => SearchResultSummary(
+                            totalResults: controller.originalDataCount,
+                            filteredResults: controller.filteredDataCount,
+                          )),
+
+                      const SizedBox(height: 12),
+
+                      // Compact User Type Selector
+                      Container(
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: ThemeService.isDarkMode
+                              ? Colors.grey[850]
+                              : Colors.grey[100],
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                            color: ThemeService.isDarkMode
+                                ? Colors.grey[700]!
+                                : Colors.grey[300]!,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: UserType.values.map((type) {
+                            final isSelected =
+                                controller.currentUserType.value == type;
+                            return Expanded(
+                              child: GestureDetector(
+                                onTap: () => controller.setUserType(type),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  margin: const EdgeInsets.all(4),
+                                  decoration: BoxDecoration(
+                                    color: isSelected
+                                        ? _getUserTypeColor(type)
+                                        : Colors.transparent,
+                                    borderRadius: BorderRadius.circular(22),
+                                    boxShadow: isSelected
+                                        ? [
+                                            BoxShadow(
+                                              color: _getUserTypeColor(type)
+                                                  .withValues(alpha: 0.3),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ]
+                                        : null,
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      _getShortUserTypeName(type),
+                                      style: TextStyle(
+                                        color: isSelected
+                                            ? Colors.white
+                                            : ThemeService.isDarkMode
+                                                ? Colors.grey[400]
+                                                : Colors.grey[600],
+                                        fontWeight: isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Show truck owner button for the interface shown
+                      Container(
+                        width: double.infinity,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.orange,
+                          borderRadius: BorderRadius.circular(24),
+                        ),
+                        child: TextButton.icon(
+                          onPressed: () {
+                            // Show truck owner functionality
+                            Get.snackbar(
+                              'Feature',
+                              'Show Truck Owner functionality is enabled',
+                              snackPosition: SnackPosition.BOTTOM,
+                              backgroundColor:
+                                  Colors.green.withValues(alpha: 0.8),
+                              colorText: Colors.white,
+                            );
+                          },
+                          icon: const Icon(Icons.group, color: Colors.white),
+                          label: const Text(
+                            'Show Truck Owner',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Quick Access Filters Section
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: ThemeService.isDarkMode
+                              ? Colors.grey[850]
+                              : Colors.grey[50],
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: ThemeService.isDarkMode
+                                ? Colors.grey[700]!
+                                : Colors.grey[200]!,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.tune,
+                                  color: ThemeService.isDarkMode
+                                      ? Colors.grey[400]
+                                      : Colors.grey[600],
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Quick Filters',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: ThemeService.textColor,
+                                  ),
+                                ),
+                                const Spacer(),
+                                TextButton(
+                                  onPressed: () => _showAdvancedFilters(context,
+                                      controller.currentUserType.value),
+                                  child: const Text('Advanced'),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: _buildQuickFilterChips(
+                                  controller.currentUserType.value),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Filter chips
+                      FilterChipsRow(
+                        userType: controller.currentUserType.value,
+                        showSortOption: true,
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // Loading state
+                      if (controller.isLoading.value)
+                        const Expanded(
+                          child: Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        )
+                      else if (controller.hasSearched.value &&
+                          controller.searchResults.isEmpty)
+                        Expanded(
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.search_off,
+                                  size: 64,
+                                  color: Colors.grey[400],
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'No results found',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.grey[600],
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Try adjusting your search or filters',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey[500],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      else if (controller.searchResults.isNotEmpty)
+                        // Search Results
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: controller.searchResults.length,
+                            itemBuilder: (context, index) {
+                              final result = controller.searchResults[index];
+                              return _buildSearchResultCard(result);
+                            },
+                          ),
+                        )
+                      else
+                        const Expanded(
+                          child: Center(
+                            child: Text(
+                              'Select search criteria to get started',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
                               ),
                             ),
                           ),
                         ),
-                      );
-                    }).toList(),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
-
-                // Filter Options
-                _buildFilterSection(controller),
-
-                const SizedBox(height: 20),
-
-                // Show Results Button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: controller.isLoading.value
-                        ? null
-                        : controller.searchUsers,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _getUserTypeColor(
-                          controller.currentUserType.value ??
-                              UserType.truckOwner),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(50),
-                      ),
-                    ),
-                    child: controller.isLoading.value
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(Colors.white),
-                            ),
-                          )
-                        : Text(
-                            'Show ${controller.currentUserType.value?.displayName ?? 'Results'}',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                  ),
-                ),
-
-                const SizedBox(height: 20),
-
-                // Results Section
-                Expanded(
-                  child: _buildResultsSection(controller),
-                ),
-              ],
+              ),
             ),
           )),
     );
   }
 
-  Widget _buildFilterSection(UnifiedSearchController controller) {
-    final userType = controller.currentUserType.value ?? UserType.truckOwner;
-    final filters = _getFiltersForUserType(userType);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Filters',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            color: ThemeService.textColor,
-          ),
-        ),
-        const SizedBox(height: 12),
-
-        // First row of filters
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: filters
-                .take(3)
-                .map((filter) =>
-                    _buildFilterChip(filter['icon'], filter['label']))
-                .toList(),
-          ),
-        ),
-
-        if (filters.length > 3) ...[
-          const SizedBox(height: 10),
-          // Second row of filters
-          SizedBox(
-            width: double.infinity,
-            child: Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: filters
-                  .skip(3)
-                  .take(3)
-                  .map((filter) =>
-                      _buildFilterChip(filter['icon'], filter['label']))
-                  .toList(),
-            ),
-          ),
-        ],
-
-        const SizedBox(height: 10),
-        // ABTA Verified filter (always available)
-        SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            spacing: 10,
-            children: [
-              _buildFilterChip(Icons.check_circle, 'ABTA Verified',
-                  isWide: true),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFilterChip(IconData icon, String label,
-      {bool isWide = false, double? iconSize}) {
-    return Container(
-      width: isWide ? double.infinity : null,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: ThemeService.dividerColor),
-        borderRadius: BorderRadius.circular(25),
-        color: ThemeService.cardColor,
-      ),
-      child: Row(
-        mainAxisSize: isWide ? MainAxisSize.max : MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            size: iconSize ?? 18,
-            color:
-                ThemeService.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: ThemeService.textColor,
-              fontSize: 14,
-            ),
-          ),
-          if (isWide) const Spacer(),
-          if (isWide)
-            Icon(
-              Icons.keyboard_arrow_down,
-              color:
-                  ThemeService.isDarkMode ? Colors.grey[400] : Colors.grey[600],
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildResultsSection(UnifiedSearchController controller) {
-    if (controller.isLoading.value) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
-    }
-
-    if (controller.searchResults.isEmpty && controller.hasSearched.value) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: Colors.grey[400],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'No ${controller.currentUserType.value?.displayName.toLowerCase() ?? 'results'} found',
-              style: TextStyle(
-                fontSize: 18,
-                color: Colors.grey[600],
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Try adjusting your search criteria',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey[500],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    if (controller.searchResults.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              _getUserTypeIcon(
-                  controller.currentUserType.value ?? UserType.truckOwner),
-              size: 64,
-              color: _getUserTypeColor(
-                      controller.currentUserType.value ?? UserType.truckOwner)
-                  .withOpacity(0.5),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Search for ${controller.currentUserType.value?.displayName ?? 'Users'}',
-              style: TextStyle(
-                fontSize: 18,
-                color: ThemeService.textColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Use the search bar and filters above',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.grey[500],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.builder(
-      itemCount: controller.searchResults.length,
-      itemBuilder: (context, index) {
-        final result = controller.searchResults[index];
-        return _buildResultCard(
-            result, controller.currentUserType.value ?? UserType.truckOwner);
-      },
-    );
-  }
-
-  Widget _buildResultCard(Map<String, dynamic> result, UserType userType) {
+  Widget _buildSearchResultCard(Map<String, dynamic> result) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      elevation: 0,
-      color: ThemeService.cardColor,
+      elevation: 2,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: ThemeService.dividerColor),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header row with name and verification
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: _getUserTypeColor(userType).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    _getUserTypeIcon(userType),
-                    color: _getUserTypeColor(userType),
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        result['name'] ?? 'Unknown',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: ThemeService.textColor,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        result['location'] ?? 'Location not specified',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey[600],
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    result['name'] ?? 'Unknown',
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 if (result['verified'] == true)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.green.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
                     ),
-                    child: Row(
+                    decoration: BoxDecoration(
+                      color: Colors.green.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.green),
+                    ),
+                    child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
@@ -420,13 +411,13 @@ class UnifiedSearchView extends StatelessWidget {
                           color: Colors.green,
                           size: 16,
                         ),
-                        const SizedBox(width: 4),
+                        SizedBox(width: 4),
                         Text(
-                          'ABTA',
+                          'Verified',
                           style: TextStyle(
                             color: Colors.green,
                             fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ],
@@ -434,33 +425,169 @@ class UnifiedSearchView extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
+
+            // Location
             Row(
               children: [
-                if (result['rating'] != null) ...[
-                  Icon(Icons.star, color: Colors.amber, size: 16),
-                  const SizedBox(width: 4),
+                const Icon(
+                  Icons.location_on,
+                  color: Colors.grey,
+                  size: 16,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  result['location'] ?? 'Location not specified',
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Rating and Experience
+            Row(
+              children: [
+                // Rating
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.star,
+                      color: Colors.amber,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${result['rating'] ?? 0.0}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(width: 16),
+
+                // Experience
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.work,
+                      color: Colors.grey,
+                      size: 16,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${result['experience'] ?? 0} years',
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+            // Additional info based on user type
+            if (result['vehicleType'] != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    FontAwesomeIcons.truck,
+                    color: Colors.grey,
+                    size: 14,
+                  ),
+                  const SizedBox(width: 6),
                   Text(
-                    result['rating'].toString(),
-                    style: TextStyle(
+                    result['vehicleType'],
+                    style: const TextStyle(
+                      color: Colors.grey,
                       fontSize: 14,
-                      color: ThemeService.textColor,
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(width: 16),
                 ],
-                if (result['experience'] != null) ...[
-                  Icon(Icons.work, color: Colors.grey[600], size: 16),
+              ),
+            ],
+
+            if (result['fleetSize'] != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.business,
+                    color: Colors.grey,
+                    size: 16,
+                  ),
                   const SizedBox(width: 4),
                   Text(
-                    '${result['experience']} years',
-                    style: TextStyle(
+                    'Fleet Size: ${result['fleetSize']} vehicles',
+                    style: const TextStyle(
+                      color: Colors.grey,
                       fontSize: 14,
-                      color: Colors.grey[600],
                     ),
                   ),
                 ],
+              ),
+            ],
+
+            if (result['specialization'] != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.business_center,
+                    color: Colors.grey,
+                    size: 16,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    result['specialization'],
+                    style: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+
+            const SizedBox(height: 12),
+
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      // View details action
+                      Get.snackbar(
+                        'Info',
+                        'View details for ${result['name']}',
+                        snackPosition: SnackPosition.BOTTOM,
+                      );
+                    },
+                    child: const Text('View Details'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Contact action
+                      Get.snackbar(
+                        'Contact',
+                        'Contacting ${result['name']}',
+                        snackPosition: SnackPosition.BOTTOM,
+                        backgroundColor: Colors.green.withValues(alpha: 0.8),
+                        colorText: Colors.white,
+                      );
+                    },
+                    child: const Text('Contact'),
+                  ),
+                ),
               ],
             ),
           ],
@@ -497,6 +624,198 @@ class UnifiedSearchView extends StatelessWidget {
     }
   }
 
+  void _showAdvancedFilters(BuildContext context, UserType? userType) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: ThemeService.backgroundColor,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Advanced Filters',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: ThemeService.onSurfaceColor,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Get.back(),
+                  icon: Icon(Icons.close, color: ThemeService.onSurfaceColor),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+
+            // Location Filter
+            _buildFilterSection(
+              'Location',
+              Icons.location_on,
+              ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Pune', 'Kolkata'],
+            ),
+
+            // Rating Filter
+            _buildFilterSection(
+              'Rating',
+              Icons.star,
+              ['5 Stars', '4+ Stars', '3+ Stars', 'Any Rating'],
+            ),
+
+            // Experience Filter
+            _buildFilterSection(
+              'Experience',
+              Icons.work,
+              ['1+ Years', '3+ Years', '5+ Years', '10+ Years'],
+            ),
+
+            // User type specific filters
+            if (userType != null) ..._buildUserTypeSpecificFilters(userType),
+
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      Get.find<SearchFilterService>().clearAllFilters();
+                      Get.back();
+                    },
+                    child: const Text('Clear All'),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Get.back(),
+                    child: const Text('Apply'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterSection(
+      String title, IconData icon, List<String> options) {
+    final filterService = Get.find<SearchFilterService>();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: ThemeService.onSurfaceVariant),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: ThemeService.onSurfaceColor,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: options.map((option) {
+            return Obx(() {
+              final isSelected =
+                  filterService.activeFilters[title.toLowerCase()] == option;
+              return FilterChip(
+                label: Text(option, style: const TextStyle(fontSize: 12)),
+                selected: isSelected,
+                onSelected: (selected) {
+                  if (selected) {
+                    filterService.setFilter(title.toLowerCase(), option);
+                  } else {
+                    filterService.removeFilter(title.toLowerCase());
+                  }
+                },
+                selectedColor: ThemeService.primaryColor.withValues(alpha: 0.2),
+                checkmarkColor: ThemeService.primaryColor,
+              );
+            });
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  List<Widget> _buildUserTypeSpecificFilters(UserType userType) {
+    switch (userType) {
+      case UserType.truckOwner:
+        return [
+          _buildFilterSection(
+            'Vehicle Type',
+            FontAwesomeIcons.truck,
+            [
+              'Heavy Truck',
+              'Medium Truck',
+              'Light Truck',
+              'Container',
+              'Trailer'
+            ],
+          ),
+        ];
+      case UserType.fleetOwner:
+        return [
+          _buildFilterSection(
+            'Fleet Size',
+            Icons.business,
+            ['1-5 Vehicles', '6-15 Vehicles', '16-50 Vehicles', '50+ Vehicles'],
+          ),
+        ];
+      case UserType.broker:
+        return [
+          _buildFilterSection(
+            'Specialization',
+            Icons.business_center,
+            [
+              'International',
+              'Domestic',
+              'Heavy Machinery',
+              'Perishables',
+              'Chemicals'
+            ],
+          ),
+        ];
+      case UserType.transporter:
+        return [
+          _buildFilterSection(
+            'Service Type',
+            Icons.local_shipping,
+            [
+              'Door-to-Door',
+              'Warehouse to Warehouse',
+              'Express Delivery',
+              'Bulk Transport'
+            ],
+          ),
+        ];
+    }
+  }
+
   Color _getUserTypeColor(UserType userType) {
     switch (userType) {
       case UserType.truckOwner:
@@ -521,6 +840,95 @@ class UnifiedSearchView extends StatelessWidget {
       case UserType.transporter:
         return Icons.local_shipping;
     }
+  }
+
+  List<Widget> _buildQuickFilterChips(UserType? userType) {
+    if (userType == null) return [];
+
+    final filterService = Get.find<SearchFilterService>();
+
+    List<Map<String, String>> filters = [];
+
+    switch (userType) {
+      case UserType.truckOwner:
+        filters = [
+          {'key': 'location', 'label': 'Mumbai'},
+          {'key': 'location', 'label': 'Delhi'},
+          {'key': 'vehicle', 'label': 'Heavy Truck'},
+          {'key': 'experience', 'label': '5+ Years'},
+          {'key': 'rating', 'label': '4+ Rating'},
+          {'key': 'verified', 'label': 'Verified'},
+        ];
+        break;
+      case UserType.fleetOwner:
+        filters = [
+          {'key': 'location', 'label': 'Mumbai'},
+          {'key': 'location', 'label': 'Bangalore'},
+          {'key': 'fleet', 'label': '10+ Vehicles'},
+          {'key': 'experience', 'label': '5+ Years'},
+          {'key': 'rating', 'label': '4+ Rating'},
+          {'key': 'verified', 'label': 'Verified'},
+        ];
+        break;
+      case UserType.broker:
+        filters = [
+          {'key': 'location', 'label': 'Mumbai'},
+          {'key': 'location', 'label': 'Chennai'},
+          {'key': 'specialization', 'label': 'International'},
+          {'key': 'experience', 'label': '3+ Years'},
+          {'key': 'rating', 'label': '4+ Rating'},
+          {'key': 'verified', 'label': 'Verified'},
+        ];
+        break;
+      case UserType.transporter:
+        filters = [
+          {'key': 'location', 'label': 'Mumbai'},
+          {'key': 'location', 'label': 'Pune'},
+          {'key': 'service', 'label': 'Door-to-Door'},
+          {'key': 'experience', 'label': '5+ Years'},
+          {'key': 'rating', 'label': '4+ Rating'},
+          {'key': 'verified', 'label': 'Verified'},
+        ];
+        break;
+    }
+
+    return filters.map((filter) {
+      return Obx(() {
+        final isActive =
+            filterService.activeFilters.containsKey(filter['key']) &&
+                filterService.activeFilters[filter['key']] == filter['label'];
+
+        return FilterChip(
+          label: Text(
+            filter['label']!,
+            style: TextStyle(
+              fontSize: 12,
+              color: isActive
+                  ? Colors.white
+                  : ThemeService.isDarkMode
+                      ? Colors.grey[300]
+                      : Colors.grey[700],
+            ),
+          ),
+          selected: isActive,
+          onSelected: (selected) {
+            if (selected) {
+              filterService.setFilter(filter['key']!, filter['label']!);
+            } else {
+              filterService.removeFilter(filter['key']!);
+            }
+          },
+          backgroundColor:
+              ThemeService.isDarkMode ? Colors.grey[800] : Colors.grey[200],
+          selectedColor: _getUserTypeColor(userType),
+          checkmarkColor: Colors.white,
+          side: BorderSide(
+            color: isActive ? _getUserTypeColor(userType) : Colors.transparent,
+            width: 1,
+          ),
+        );
+      });
+    }).toList();
   }
 
   List<Map<String, dynamic>> _getFiltersForUserType(UserType userType) {

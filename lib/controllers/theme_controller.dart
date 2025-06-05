@@ -209,7 +209,22 @@ class ThemeController extends GetxController {
 
       final customColorValue = _storage.read(_customSeedColorKey);
       if (customColorValue != null) {
-        _customSeedColor.value = Color(customColorValue);
+        try {
+          // Ensure we're working with an integer value
+          int colorInt;
+          if (customColorValue is int) {
+            colorInt = customColorValue;
+          } else if (customColorValue is String) {
+            colorInt = int.parse(customColorValue);
+          } else {
+            // Fallback to default color if invalid type
+            colorInt = Colors.blue.value;
+          }
+          _customSeedColor.value = Color(colorInt);
+        } catch (e) {
+          debugPrint('Error parsing custom seed color: $e');
+          _customSeedColor.value = Colors.blue;
+        }
       }
 
       // Update system dark mode status

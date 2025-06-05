@@ -1,9 +1,10 @@
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import '../../controllers/language_controller.dart';
 
 class LanguageViewModel extends GetxController {
-  final RxString _selectedLanguage = ''.obs;
-  final List<String> _languages = [];
+  final RxString _selectedLanguageCode = ''.obs;
+  final List<LanguageModel> _languages = [];
   bool _isInitialized = false;
 
   @override
@@ -15,41 +16,56 @@ class LanguageViewModel extends GetxController {
   Future<void> _initialize() async {
     try {
       final languageController = Get.find<LanguageController>();
-      _selectedLanguage.value = languageController.currentLanguage.value;
+      _selectedLanguageCode.value =
+          languageController.currentLanguageCode.value;
       _languages.addAll(languageController.supportedLanguages);
       _isInitialized = true;
     } catch (e) {
-      print('Error initializing LanguageViewModel: $e');
+      debugPrint('Error initializing LanguageViewModel: $e');
     }
   }
 
   // Getters
-  List<String> get languages => _languages;
-  RxString get selectedLanguage => _selectedLanguage;
+  List<LanguageModel> get languages => _languages;
+  RxString get selectedLanguageCode => _selectedLanguageCode;
 
-  void selectLanguage(String lang) {
+  LanguageModel? get selectedLanguage {
+    return _languages.firstWhereOrNull(
+      (lang) => lang.code == _selectedLanguageCode.value,
+    );
+  }
+
+  void selectLanguage(String languageCode) {
     if (!_isInitialized) return;
 
     try {
-      final languageController = Get.find<LanguageController>();
-      languageController.changeLanguage(lang);
-      _selectedLanguage.value = lang;
+      final language =
+          _languages.firstWhereOrNull((lang) => lang.code == languageCode);
+      if (language != null) {
+        final languageController = Get.find<LanguageController>();
+        languageController.changeLanguage(languageCode);
+        _selectedLanguageCode.value = languageCode;
+      }
     } catch (e) {
-      print('Error selecting language: $e');
+      debugPrint('Error selecting language: $e');
     }
+  }
+
+  void selectLanguageByModel(LanguageModel language) {
+    selectLanguage(language.code);
   }
 
   Future<void> onContinue() async {
     if (!_isInitialized) {
-      Get.snackbar('Error', 'Please wait while the app initializes');
+      Get.snackbar('error'.tr, 'please_wait_app_initializing'.tr);
       return;
     }
 
-    if (_selectedLanguage.value.isNotEmpty) {
+    if (_selectedLanguageCode.value.isNotEmpty) {
       // Navigate to login screen
       Get.offAllNamed('/login');
     } else {
-      Get.snackbar('Error', 'Please select a language');
+      Get.snackbar('error'.tr, 'please_select_language'.tr);
     }
   }
 }

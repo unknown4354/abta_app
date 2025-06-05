@@ -1,9 +1,9 @@
 import 'package:get/get.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_msg91.dart';
 import '../services/navigation_service.dart';
 
 class HomeViewModel extends GetxController {
-  final AuthController _authController = Get.find<AuthController>();
+  final AuthControllerMSG91 _authController = Get.find<AuthControllerMSG91>();
   final NavigationService _navigationService = Get.find<NavigationService>();
 
   // Reactive variables

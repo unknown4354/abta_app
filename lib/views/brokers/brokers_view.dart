@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class BrokersView extends StatelessWidget {
   const BrokersView({Key? key}) : super(key: key);
@@ -7,10 +8,10 @@ class BrokersView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Brokers'),
+        title: Text('brokers'.tr),
       ),
-      body: const Center(
-        child: Text('Brokers View - Coming Soon'),
+      body: Center(
+        child: Text('brokers_coming_soon'.tr),
       ),
     );
   }

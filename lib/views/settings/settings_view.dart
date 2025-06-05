@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/theme_controller.dart';
 import '../../controllers/theme_service.dart';
+import '../../controllers/language_controller.dart';
 import '../../routes/app_routes.dart';
 
 class SettingsView extends StatelessWidget {
@@ -11,9 +12,9 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+        title: Text(
+          'settings'.tr,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
         elevation: 0,
@@ -84,11 +85,6 @@ class SettingsView extends StatelessWidget {
 
             // Theme Transition Toggle
             _buildThemeTransitionCard(context, themeController),
-
-            const SizedBox(height: 16),
-
-            // Theme Demo Button
-            _buildThemeDemoCard(context),
           ],
         );
       },
@@ -238,6 +234,7 @@ class SettingsView extends StatelessWidget {
                   'Select dark theme start time',
                 ),
               )),
+          const Divider(height: 1),
           Obx(() => ListTile(
                 leading: Icon(
                   Icons.light_mode,
@@ -304,39 +301,6 @@ class SettingsView extends StatelessWidget {
     );
   }
 
-  Widget _buildThemeDemoCard(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ThemeService.cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ThemeService.dividerColor),
-      ),
-      child: ListTile(
-        leading: Icon(
-          Icons.palette,
-          color: ThemeService.primaryColor,
-        ),
-        title: Text(
-          'Theme Demo',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: ThemeService.onSurfaceColor,
-          ),
-        ),
-        subtitle: Text(
-          'Explore theme features and components',
-          style: TextStyle(
-            fontSize: 13,
-            color: ThemeService.onSurfaceVariant,
-          ),
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => Get.toNamed(Routes.THEME_DEMO),
-      ),
-    );
-  }
-
   Widget _buildAccountSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +317,7 @@ class SettingsView extends StatelessWidget {
         _buildSettingsItem(Icons.person_outline, 'Account Information'),
         _buildSettingsItem(Icons.lock_outline, 'Privacy & Security'),
         _buildSettingsItem(Icons.notifications_outlined, 'Notifications'),
-        _buildSettingsItem(Icons.language, 'Language'),
+        _buildLanguageSettingItem(),
       ],
     );
   }
@@ -380,6 +344,44 @@ class SettingsView extends StatelessWidget {
 
   Widget _buildLogoutSection(BuildContext context) {
     return _buildSettingsItem(Icons.logout, 'Logout', isLogout: true);
+  }
+
+  Widget _buildLanguageSettingItem() {
+    return GetBuilder<LanguageController>(
+      builder: (controller) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: ThemeService.cardColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: ThemeService.dividerColor),
+          ),
+          child: ListTile(
+            leading: Icon(
+              Icons.language,
+              color: ThemeService.iconColor,
+            ),
+            title: Text(
+              'language'.tr,
+              style: TextStyle(
+                color: ThemeService.onSurfaceColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            subtitle: Obx(() => Text(
+                  controller.currentLanguageNativeName,
+                  style: TextStyle(
+                    color: ThemeService.primaryColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                )),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _showLanguageSelectionDialog(),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildSettingsItem(
@@ -441,6 +443,132 @@ class SettingsView extends StatelessWidget {
     if (pickedTime != null) {
       onTimeSelected(pickedTime);
     }
+  }
+
+  void _showLanguageSelectionDialog() {
+    final languageController = Get.find<LanguageController>();
+
+    Get.dialog(
+      AlertDialog(
+        title: Text(
+          'select_language'.tr,
+          style: TextStyle(
+            color: ThemeService.onSurfaceColor,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'choose_your_language'.tr,
+                style: TextStyle(
+                  color: ThemeService.onSurfaceVariant,
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 400),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children:
+                        languageController.supportedLanguages.map((language) {
+                      return Obx(() {
+                        final isSelected =
+                            languageController.currentLanguageCode.value ==
+                                language.code;
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 8),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? ThemeService.primaryColor.withOpacity(0.1)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: isSelected
+                                  ? ThemeService.primaryColor
+                                  : ThemeService.dividerColor,
+                            ),
+                          ),
+                          child: ListTile(
+                            dense: true,
+                            leading: CircleAvatar(
+                              backgroundColor: isSelected
+                                  ? ThemeService.primaryColor
+                                  : ThemeService.surfaceVariant,
+                              radius: 16,
+                              child: Text(
+                                language.name.substring(0, 1).toUpperCase(),
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? Colors.white
+                                      : ThemeService.onSurfaceVariant,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            title: Text(
+                              language.name,
+                              style: TextStyle(
+                                color: isSelected
+                                    ? ThemeService.primaryColor
+                                    : ThemeService.onSurfaceColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              ),
+                            ),
+                            subtitle: Text(
+                              language.nativeName,
+                              style: TextStyle(
+                                color: ThemeService.onSurfaceVariant,
+                                fontSize: 12,
+                              ),
+                            ),
+                            trailing: isSelected
+                                ? Icon(
+                                    Icons.check_circle,
+                                    color: ThemeService.primaryColor,
+                                    size: 20,
+                                  )
+                                : null,
+                            onTap: () {
+                              if (!isSelected) {
+                                languageController
+                                    .changeLanguageByModel(language);
+                                Get.back();
+                              }
+                            },
+                          ),
+                        );
+                      });
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        backgroundColor: ThemeService.surfaceColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: Text(
+              'cancel'.tr,
+              style: TextStyle(color: ThemeService.onSurfaceVariant),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showLogoutDialog() {

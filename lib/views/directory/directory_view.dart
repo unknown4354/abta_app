@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class DirectoryView extends StatelessWidget {
   const DirectoryView({Key? key}) : super(key: key);
@@ -7,10 +8,10 @@ class DirectoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Directory'),
+        title: Text('directory'.tr),
       ),
-      body: const Center(
-        child: Text('Directory View - Coming Soon'),
+      body: Center(
+        child: Text('directory_coming_soon'.tr),
       ),
     );
   }

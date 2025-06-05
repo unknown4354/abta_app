@@ -1,11 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../services/navigation_service.dart';
-import '../../routes/app_routes.dart';
 import '../../models/user_type.dart';
 
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({Key? key}) : super(key: key);
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  /// Safe navigation to unified search with user type
+  void _navigateToSearch(UserType userType, String logMessage) {
+    debugPrint(logMessage);
+    try {
+      // Use Get.toNamed for more reliable navigation
+      Get.toNamed('/search', arguments: {'userType': userType});
+    } catch (e) {
+      debugPrint('Navigation error: $e');
+      // Fallback navigation
+      try {
+        final navigationService = Get.find<NavigationService>();
+        navigationService.toUnifiedSearch(arguments: {'userType': userType});
+      } catch (fallbackError) {
+        debugPrint('Fallback navigation error: $fallbackError');
+      }
+    }
+  }
+
+  /// Safe navigation for bottom nav
+  void _navigateToRoute(Future<dynamic> Function() navigationFunction) {
+    try {
+      navigationFunction();
+    } catch (e) {
+      debugPrint('Navigation error: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +52,8 @@ class HomeView extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.search),
             onPressed: () {
-              // TODO: Implement search functionality
+              // Navigate to unified search without specific user type
+              Get.toNamed('/search');
             },
           ),
         ],
@@ -41,64 +73,32 @@ class HomeView extends StatelessWidget {
                     icon: Icons.engineering,
                     backgroundColor: const Color(0xFFFFF3E0),
                     iconColor: Colors.orange,
-                    onTap: () {
-                      print(
-                          'Truck Drivers tile tapped - navigating to unified search');
-                      try {
-                        NavigationService.to.toUnifiedSearch(
-                            arguments: {'userType': UserType.truckOwner});
-                      } catch (e) {
-                        print('Navigation error: $e');
-                      }
-                    },
+                    onTap: () => _navigateToSearch(UserType.truckOwner,
+                        'Truck Drivers tile tapped - navigating to unified search'),
                   ),
                   _buildRoleCard(
                     title: 'Fleet Owners',
                     icon: Icons.business,
                     backgroundColor: const Color(0xFFE3F2FD),
                     iconColor: Colors.blue,
-                    onTap: () {
-                      print(
-                          'Fleet Owners tile tapped - navigating to unified search');
-                      try {
-                        NavigationService.to.toUnifiedSearch(
-                            arguments: {'userType': UserType.fleetOwner});
-                      } catch (e) {
-                        print('Navigation error: $e');
-                      }
-                    },
+                    onTap: () => _navigateToSearch(UserType.fleetOwner,
+                        'Fleet Owners tile tapped - navigating to unified search'),
                   ),
                   _buildRoleCard(
                     title: 'Brokers',
                     icon: Icons.badge,
                     backgroundColor: const Color(0xFFE0F2F1),
                     iconColor: Colors.teal,
-                    onTap: () {
-                      print(
-                          'Brokers tile tapped - navigating to unified search');
-                      try {
-                        NavigationService.to.toUnifiedSearch(
-                            arguments: {'userType': UserType.broker});
-                      } catch (e) {
-                        print('Navigation error: $e');
-                      }
-                    },
+                    onTap: () => _navigateToSearch(UserType.broker,
+                        'Brokers tile tapped - navigating to unified search'),
                   ),
                   _buildRoleCard(
                     title: 'Transporters',
                     icon: Icons.local_shipping,
                     backgroundColor: const Color(0xFFFFFDE7),
                     iconColor: Colors.amber,
-                    onTap: () {
-                      print(
-                          'Transporters tile tapped - navigating to unified search');
-                      try {
-                        NavigationService.to.toUnifiedSearch(
-                            arguments: {'userType': UserType.transporter});
-                      } catch (e) {
-                        print('Navigation error: $e');
-                      }
-                    },
+                    onTap: () => _navigateToSearch(UserType.transporter,
+                        'Transporters tile tapped - navigating to unified search'),
                   ),
                 ],
               ),
@@ -173,23 +173,27 @@ class HomeView extends StatelessWidget {
             _buildNavItem(
               icon: Icons.person_outline,
               label: 'Profile',
-              onTap: () => NavigationService.to.toProfile(),
+              onTap: () =>
+                  _navigateToRoute(() => NavigationService.to.toProfile()),
             ),
             _buildNavItem(
               icon: Icons.menu_book_outlined,
               label: 'Directory',
-              onTap: () => NavigationService.to.toDirectory(),
+              onTap: () =>
+                  _navigateToRoute(() => NavigationService.to.toDirectory()),
               isSelected: true,
             ),
             _buildNavItem(
               icon: Icons.settings_outlined,
               label: 'Settings',
-              onTap: () => NavigationService.to.toSettings(),
+              onTap: () =>
+                  _navigateToRoute(() => NavigationService.to.toSettings()),
             ),
             _buildNavItem(
               icon: Icons.help_outline,
               label: 'Help',
-              onTap: () => NavigationService.to.toHelp(),
+              onTap: () =>
+                  _navigateToRoute(() => NavigationService.to.toHelp()),
             ),
           ],
         ),
@@ -203,21 +207,23 @@ class HomeView extends StatelessWidget {
     required VoidCallback onTap,
     bool isSelected = false,
   }) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
             icon,
-            color: isSelected ? Colors.blue : Colors.grey,
+            color: isSelected ? Colors.orange : Colors.grey,
+            size: 24,
           ),
           const SizedBox(height: 4),
           Text(
             label,
             style: TextStyle(
+              color: isSelected ? Colors.orange : Colors.grey,
               fontSize: 12,
-              color: isSelected ? Colors.blue : Colors.grey,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
         ],

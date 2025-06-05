@@ -1,6 +1,51 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../routes/app_routes.dart';
+
+/// Custom Navigation Observer for tracking route changes
+class AppNavigationObserver extends NavigatorObserver {
+  final NavigationService navigationService;
+
+  AppNavigationObserver(this.navigationService);
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPush(route, previousRoute);
+
+    if (route.settings.name != null) {
+      navigationService._onRouteChanged(route.settings.name!);
+    }
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didPop(route, previousRoute);
+
+    if (previousRoute?.settings.name != null) {
+      navigationService._onRoutePop(previousRoute!.settings.name!);
+    }
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+
+    if (newRoute?.settings.name != null) {
+      navigationService._onRouteReplaced(newRoute!.settings.name!);
+    }
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    super.didRemove(route, previousRoute);
+
+    if (route.settings.name != null) {
+      navigationService._onRouteRemoved(route.settings.name!);
+    }
+  }
+}
 
 /// Enhanced Navigation Service
 ///
@@ -13,7 +58,19 @@ class NavigationService extends GetxService {
   // Navigation state tracking
   final RxList<String> _navigationHistory = <String>[].obs;
   final RxString _currentRoute = ''.obs;
+  final RxMap<String, dynamic> _currentArguments = <String, dynamic>{}.obs;
   final RxBool _isNavigating = false.obs;
+
+  // Enhanced tracking for duplicate prevention
+  final RxString _lastNavigationRequest = ''.obs;
+  final RxInt _lastNavigationTimestamp = 0.obs;
+  final int _duplicatePreventionDelayMs = 300; // Prevent rapid duplicate taps
+
+  // Route observer to track GetX navigation
+  late final NavigatorObserver _routeObserver;
+
+  // Timer for periodic route checking
+  Timer? _routeCheckTimer;
 
   // Getters
   List<String> get navigationHistory => _navigationHistory.toList();
@@ -24,18 +81,113 @@ class NavigationService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    _setupRouteObserver();
+    _initializeRouteObserver();
+    _setupRouteTracking();
+    _initializeCurrentRoute();
   }
 
-  /// Setup route observer to track navigation
-  void _setupRouteObserver() {
-    ever(_currentRoute, (String route) {
-      if (route.isNotEmpty &&
-          (_navigationHistory.isEmpty || _navigationHistory.last != route)) {
-        _navigationHistory.add(route);
-        _logNavigation('Route changed to: $route');
+  /// Initialize route observer for proper navigation tracking
+  void _initializeRouteObserver() {
+    _routeObserver = AppNavigationObserver(this);
+  }
+
+  /// Get route observer instance for app-wide usage
+  NavigatorObserver get routeObserver => _routeObserver;
+
+  /// Initialize current route tracking
+  void _initializeCurrentRoute() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      try {
+        final currentRouteName = Get.currentRoute;
+        if (currentRouteName.isNotEmpty) {
+          _updateCurrentRoute(currentRouteName);
+          _logNavigation('Initialized current route: $currentRouteName');
+        }
+      } catch (e) {
+        _logError('Failed to initialize current route: $e');
       }
     });
+  }
+
+  /// Setup route tracking with proper GetX integration
+  void _setupRouteTracking() {
+    // Setup reactive route observer
+    ever(_currentRoute, (String route) {
+      if (route.isNotEmpty) {
+        _addToNavigationHistory(route);
+      }
+    });
+
+    // Set up periodic route checking to catch GetX navigation changes
+    _setupPeriodicRouteCheck();
+  }
+
+  /// Setup periodic route checking to sync with GetX navigation
+  void _setupPeriodicRouteCheck() {
+    // Check route changes every 500ms to stay synced with GetX (reduced frequency)
+    _routeCheckTimer =
+        Timer.periodic(const Duration(milliseconds: 500), (timer) {
+      try {
+        final currentRoute = Get.currentRoute;
+        if (currentRoute.isNotEmpty && currentRoute != _currentRoute.value) {
+          _updateCurrentRoute(currentRoute);
+        }
+      } catch (e) {
+        // Silently handle errors to avoid spam
+      }
+    });
+  }
+
+  @override
+  void onClose() {
+    _routeCheckTimer?.cancel();
+    super.onClose();
+  }
+
+  /// Update current route and sync navigation state
+  void _updateCurrentRoute(String routeName) {
+    if (routeName != _currentRoute.value) {
+      _currentRoute.value = routeName;
+      _logNavigation('Route changed to: $routeName');
+    }
+  }
+
+  /// Add route to navigation history if not duplicate
+  void _addToNavigationHistory(String route) {
+    if (_navigationHistory.isEmpty || _navigationHistory.last != route) {
+      _navigationHistory.add(route);
+      _logNavigation(
+          'Added to navigation history: $route (total: ${_navigationHistory.length})');
+    }
+  }
+
+  /// Route observer callbacks for proper navigation tracking
+  void _onRouteChanged(String routeName) {
+    _logNavigation('Route observer: Route changed to $routeName');
+    _updateCurrentRoute(routeName);
+  }
+
+  void _onRoutePop(String routeName) {
+    _logNavigation('Route observer: Route popped to $routeName');
+    if (_navigationHistory.isNotEmpty) {
+      _navigationHistory.removeLast();
+    }
+    _updateCurrentRoute(routeName);
+  }
+
+  void _onRouteReplaced(String routeName) {
+    _logNavigation('Route observer: Route replaced with $routeName');
+    if (_navigationHistory.isNotEmpty) {
+      _navigationHistory.removeLast();
+    }
+    _updateCurrentRoute(routeName);
+  }
+
+  void _onRouteRemoved(String routeName) {
+    _logNavigation('Route observer: Route removed $routeName');
+    if (_navigationHistory.isNotEmpty && _navigationHistory.last == routeName) {
+      _navigationHistory.removeLast();
+    }
   }
 
   /// Enhanced navigation with error handling and validation
@@ -52,26 +204,54 @@ class NavigationService extends GetxService {
         return _handleInvalidRoute<T>();
       }
 
-      // Prevent duplicate navigation
-      if (preventDuplicates && _currentRoute.value == routeName) {
-        _logNavigation('Preventing duplicate navigation to: $routeName');
+      // Create navigation request identifier
+      final navigationRequest =
+          _createNavigationRequestId(routeName, arguments);
+
+      // Prevent rapid duplicate navigation requests
+      if (preventDuplicates && _isDuplicateRequest(navigationRequest)) {
+        _logNavigation(
+            'Preventing duplicate/rapid navigation request: $routeName');
         return null;
       }
+
+      // Enhanced duplicate prevention logic
+      if (preventDuplicates &&
+          _shouldPreventDuplicateNavigation(routeName, arguments)) {
+        // Silently prevent duplicate navigation
+        return null;
+      }
+
+      // Record navigation request
+      _lastNavigationRequest.value = navigationRequest;
+      _lastNavigationTimestamp.value = DateTime.now().millisecondsSinceEpoch;
 
       // Set navigation state
       _isNavigating.value = true;
       _logNavigation('Navigating to: $routeName');
+
+      // Add current route to history before navigating (if not clearing stack)
+      if (!clearStack) {
+        final currentRoute = Get.currentRoute;
+        if (currentRoute.isNotEmpty &&
+            (_navigationHistory.isEmpty ||
+                _navigationHistory.last != currentRoute)) {
+          _addToNavigationHistory(currentRoute);
+        }
+      }
 
       dynamic result;
 
       if (clearStack) {
         result = await Get.offAllNamed(routeName, arguments: arguments);
         _navigationHistory.clear();
+        _addToNavigationHistory(routeName);
       } else {
         result = await Get.toNamed(routeName, arguments: arguments);
       }
 
-      _currentRoute.value = routeName;
+      // Update current state after successful navigation
+      _updateNavigationState(routeName, arguments);
       return result as T?;
     } catch (e) {
       _logError('Navigation error to $routeName: $e');
@@ -92,16 +272,30 @@ class NavigationService extends GetxService {
         return _handleInvalidRoute<T>();
       }
 
+      // Create navigation request identifier
+      final navigationRequest =
+          _createNavigationRequestId(routeName, arguments);
+
+      // Prevent rapid duplicate navigation requests
+      if (_isDuplicateRequest(navigationRequest)) {
+        _logNavigation(
+            'Preventing duplicate/rapid replace navigation: $routeName');
+        return null;
+      }
+
       _isNavigating.value = true;
       _logNavigation('Replacing current route with: $routeName');
 
       final result = await Get.offNamed(routeName, arguments: arguments);
 
-      // Update navigation history
+      // Update navigation history for replacement
       if (_navigationHistory.isNotEmpty) {
         _navigationHistory.removeLast();
       }
-      _currentRoute.value = routeName;
+
+      _updateNavigationState(routeName, arguments);
+      _lastNavigationRequest.value = navigationRequest;
+      _lastNavigationTimestamp.value = DateTime.now().millisecondsSinceEpoch;
 
       return result as T?;
     } catch (e) {
@@ -127,35 +321,49 @@ class NavigationService extends GetxService {
   /// Enhanced back navigation with validation
   void goBack<T>({T? result, String? fallbackRoute}) {
     try {
-      if (!canGoBack) {
-        _logNavigation('Cannot go back - navigation history is empty');
+      _logNavigation(
+          'Attempting to go back. History length: ${_navigationHistory.length}');
+      _logNavigation('Current route: ${_currentRoute.value}');
+      _logNavigation('Navigation history: $_navigationHistory');
 
-        if (fallbackRoute != null && _isValidRoute(fallbackRoute)) {
-          _logNavigation('Using fallback route: $fallbackRoute');
-          navigateTo(fallbackRoute);
+      // Check if we can actually go back using GetX
+      if (Get.context == null || !Navigator.of(Get.context!).canPop()) {
+        _logNavigation('Cannot go back - no routes to pop or no context');
+
+        // Use fallback route or navigate to home
+        final fallback = fallbackRoute ?? AppRoutes.HOME;
+        if (_isValidRoute(fallback)) {
+          _logNavigation('Using fallback route: $fallback');
+          navigateTo(fallback);
         } else {
-          _logNavigation('No fallback route - staying on current page');
+          _logNavigation('Invalid fallback route - staying on current page');
         }
         return;
       }
 
       _logNavigation('Going back from: ${_currentRoute.value}');
 
-      // Update navigation history
-      if (_navigationHistory.isNotEmpty) {
-        _navigationHistory.removeLast();
-        if (_navigationHistory.isNotEmpty) {
-          _currentRoute.value = _navigationHistory.last;
-        }
-      }
+      // Clear arguments when going back as they may not be relevant
+      _currentArguments.clear();
 
+      // Perform the actual back navigation
+      // The route observer will handle updating the navigation history
       Get.back(result: result);
     } catch (e) {
       _logError('Error going back: $e');
 
-      // Fallback handling
-      if (fallbackRoute != null && _isValidRoute(fallbackRoute)) {
-        navigateTo(fallbackRoute);
+      // Enhanced fallback handling
+      try {
+        final fallback = fallbackRoute ?? AppRoutes.HOME;
+        if (_isValidRoute(fallback)) {
+          _logNavigation('Error fallback: navigating to $fallback');
+          navigateTo(fallback);
+        } else {
+          _logNavigation('Error fallback: navigating to home');
+          navigateTo(AppRoutes.HOME);
+        }
+      } catch (fallbackError) {
+        _logError('Fallback navigation also failed: $fallbackError');
       }
     }
   }
@@ -166,10 +374,37 @@ class NavigationService extends GetxService {
     String? routeName,
     bool fullscreenDialog = false,
     Duration? transitionDuration,
+    bool preventDuplicates = true,
   }) async {
     try {
+      final pageTypeName = page.runtimeType.toString();
+
+      // Use a proper route name for page navigation
+      final effectiveRouteName = routeName ?? '/page/$pageTypeName';
+
+      // Prevent duplicate page navigation
+      if (preventDuplicates &&
+          _lastNavigationRequest.value.contains(pageTypeName)) {
+        final timeSinceLastNavigation = DateTime.now().millisecondsSinceEpoch -
+            _lastNavigationTimestamp.value;
+        if (timeSinceLastNavigation < _duplicatePreventionDelayMs) {
+          _logNavigation(
+              'Preventing duplicate page navigation to: $pageTypeName');
+          return null;
+        }
+      }
+
       _isNavigating.value = true;
-      _logNavigation('Navigating to page widget: ${page.runtimeType}');
+      _logNavigation(
+          'Navigating to page widget: $pageTypeName -> $effectiveRouteName');
+
+      // Add current route to navigation history before navigating
+      final currentRoute = Get.currentRoute;
+      if (currentRoute.isNotEmpty &&
+          (_navigationHistory.isEmpty ||
+              _navigationHistory.last != currentRoute)) {
+        _addToNavigationHistory(currentRoute);
+      }
 
       final result = await Get.to<T>(
         () => page,
@@ -178,9 +413,12 @@ class NavigationService extends GetxService {
         duration: transitionDuration ?? const Duration(milliseconds: 300),
       );
 
-      if (routeName != null) {
-        _currentRoute.value = routeName;
-      }
+      // Update navigation state with the effective route name
+      _updateNavigationState(effectiveRouteName, {});
+
+      // Record page navigation
+      _lastNavigationRequest.value = 'page_$pageTypeName';
+      _lastNavigationTimestamp.value = DateTime.now().millisecondsSinceEpoch;
 
       return result;
     } catch (e) {
@@ -264,9 +502,13 @@ class NavigationService extends GetxService {
     bool isDismissible = true,
   }) {
     try {
-      // Close any existing snackbar
+      // Close any existing snackbar safely
       if (Get.isSnackbarOpen) {
-        Get.back();
+        try {
+          Get.back();
+        } catch (e) {
+          _logError('Error closing existing snackbar: $e');
+        }
       }
 
       final colorScheme = _getSnackBarColors(type);
@@ -288,7 +530,13 @@ class NavigationService extends GetxService {
         onTap: onTap != null ? (_) => onTap() : null,
         mainButton: isDismissible
             ? TextButton(
-                onPressed: () => Get.back(),
+                onPressed: () {
+                  try {
+                    Get.back();
+                  } catch (e) {
+                    _logError('Error dismissing snackbar: $e');
+                  }
+                },
                 child: const Text('Dismiss'),
               )
             : null,
@@ -344,6 +592,9 @@ class NavigationService extends GetxService {
     try {
       _logNavigation('Logging out - clearing navigation stack');
       _navigationHistory.clear();
+      _currentArguments.clear();
+      _lastNavigationRequest.value = '';
+      _lastNavigationTimestamp.value = 0;
       await navigateToAndClearStack(AppRoutes.LOGIN);
     } catch (e) {
       _logError('Error during logout navigation: $e');
@@ -356,7 +607,112 @@ class NavigationService extends GetxService {
     _logNavigation('Navigation history cleared');
   }
 
+  /// Reset navigation state completely
+  void resetNavigationState() {
+    _navigationHistory.clear();
+    _currentRoute.value = '';
+    _currentArguments.clear();
+    _lastNavigationRequest.value = '';
+    _lastNavigationTimestamp.value = 0;
+    _isNavigating.value = false;
+    _logNavigation('Navigation state reset');
+  }
+
   /// Private helper methods
+
+  /// Create a unique identifier for navigation requests
+  String _createNavigationRequestId(
+      String routeName, Map<String, dynamic>? arguments) {
+    final argumentsHash = arguments?.toString() ?? '';
+    return '$routeName|$argumentsHash';
+  }
+
+  /// Check if this is a duplicate navigation request (considering timing)
+  bool _isDuplicateRequest(String navigationRequest) {
+    if (_lastNavigationRequest.value != navigationRequest) {
+      return false;
+    }
+
+    final timeSinceLastNavigation =
+        DateTime.now().millisecondsSinceEpoch - _lastNavigationTimestamp.value;
+    return timeSinceLastNavigation < _duplicatePreventionDelayMs;
+  }
+
+  /// Enhanced duplicate navigation prevention logic
+  bool _shouldPreventDuplicateNavigation(
+      String routeName, Map<String, dynamic>? arguments) {
+    // If we're not on the same route, allow navigation
+    if (_currentRoute.value != routeName) {
+      return false;
+    }
+
+    // If both current and new arguments are empty/null, prevent duplicate
+    if ((arguments == null || arguments.isEmpty) && _currentArguments.isEmpty) {
+      // Silently prevent duplicate navigation (reduced logging for UX)
+      return true;
+    }
+
+    // If one has arguments and the other doesn't, allow navigation
+    if ((arguments == null || arguments.isEmpty) != _currentArguments.isEmpty) {
+      _logNavigation(
+          'Different argument state - allowing navigation to: $routeName');
+      return false;
+    }
+
+    // If both have arguments, check if they're the same
+    if (arguments != null &&
+        arguments.isNotEmpty &&
+        _currentArguments.isNotEmpty) {
+      bool argumentsMatch = _areArgumentsEqual(_currentArguments, arguments);
+      if (argumentsMatch) {
+        _logNavigation(
+            'Preventing duplicate navigation to: $routeName with same arguments');
+        return true;
+      } else {
+        _logNavigation(
+            'Same route but different arguments - allowing navigation to: $routeName');
+        return false;
+      }
+    }
+
+    return false;
+  }
+
+  /// Update navigation state after successful navigation
+  void _updateNavigationState(
+      String routeName, Map<String, dynamic>? arguments) {
+    _currentRoute.value = routeName;
+    _currentArguments.value = arguments ?? {};
+  }
+
+  /// Compare two argument maps for equality (deep comparison)
+  bool _areArgumentsEqual(
+      Map<String, dynamic> args1, Map<String, dynamic> args2) {
+    if (args1.length != args2.length) return false;
+
+    for (String key in args1.keys) {
+      if (!args2.containsKey(key)) return false;
+
+      // Handle nested maps and lists for deep comparison
+      final value1 = args1[key];
+      final value2 = args2[key];
+
+      if (value1 is Map && value2 is Map) {
+        if (!_areArgumentsEqual(Map<String, dynamic>.from(value1),
+            Map<String, dynamic>.from(value2))) {
+          return false;
+        }
+      } else if (value1 is List && value2 is List) {
+        if (value1.length != value2.length) return false;
+        for (int i = 0; i < value1.length; i++) {
+          if (value1[i] != value2[i]) return false;
+        }
+      } else if (value1 != value2) {
+        return false;
+      }
+    }
+    return true;
+  }
 
   bool _isValidRoute(String route) {
     final allRoutes = [
@@ -440,7 +796,10 @@ class NavigationService extends GetxService {
   }
 
   void _logNavigation(String message) {
-    debugPrint('🧭 NavigationService: $message');
+    // Only log in debug mode to reduce production noise
+    if (kDebugMode) {
+      debugPrint('🧭 NavigationService: $message');
+    }
   }
 
   void _logError(String message) {

@@ -73,7 +73,7 @@ class VerifiedBrokerView extends StatelessWidget {
                       colorText: Colors.teal[800],
                     );
                   },
-                  child: const Text('EXPLORE FEATURES'),
+                  child: Text('explore_features'.tr),
                 ),
               ],
             ),
