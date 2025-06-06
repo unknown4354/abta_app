@@ -29,8 +29,8 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace = "com.abta.transport"
-    compileSdkVersion 34
+    namespace = "com.example.abta_app"
+    compileSdkVersion 35
     ndkVersion = "27.0.12077973"
 
     compileOptions {
@@ -47,17 +47,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.abta.transport"
+        applicationId = "com.example.abta_app"
         minSdkVersion 24 // Updated for Firebase and SafetyNet
-        targetSdkVersion 34
+        targetSdkVersion 35
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
         multiDexEnabled true
-        
-        // Proguard optimization
-        ndk {
-            abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64'
-        }
     }
 
     buildTypes {
@@ -98,7 +93,7 @@ android {
             enable true
             reset()
             include 'armeabi-v7a', 'arm64-v8a', 'x86_64'
-            universalApk false
+            universalApk true
         }
     }
     

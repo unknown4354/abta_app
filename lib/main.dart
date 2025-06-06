@@ -93,13 +93,13 @@ Future<void> main() async {
     // Initialize profile service
     Get.put(ProfileService(), permanent: true);
 
-    // Initialize settings service
-    Get.put(SettingsService(), permanent: true);
-
-    // Initialize controllers
+    // Initialize controllers first (dependencies for services)
     Get.put(ThemeController(), permanent: true);
-    Get.put(AuthControllerMSG91(), permanent: true);
     Get.put(LanguageController(), permanent: true);
+    Get.put(AuthControllerMSG91(), permanent: true);
+
+    // Initialize settings service (depends on controllers)
+    Get.put(SettingsService(), permanent: true);
 
     runApp(const ABTAApp());
   } catch (e, stackTrace) {

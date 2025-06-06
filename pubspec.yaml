@@ -46,34 +46,27 @@ flutter:
   # Optimized asset configuration
   assets:
     - assets/images/
-
-  # Font optimization
-  fonts:
-    - family: Roboto
-      fonts:
-        - asset: packages/flutter/material_design_icons.ttf
-
 # Configuration for flutter launcher icons
-flutter_launcher_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path: "assets/images/icon.png"
-  min_sdk_android: 21
-  remove_alpha_ios: true
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/icon.png"
+# flutter_launcher_icons:
+#   android: "launcher_icon"
+#   ios: true
+#   image_path: "assets/images/icon.png"
+#   min_sdk_android: 21
+#   remove_alpha_ios: true
+#   adaptive_icon_background: "#FFFFFF"
+#   adaptive_icon_foreground: "assets/images/icon.png"
 
 # Configuration for flutter native splash
-flutter_native_splash:
-  color: "#FFFFFF"
-  image: assets/images/splash.png
-  color_dark: "#121212"
-  image_dark: assets/images/splash.png
-  android_gravity: center
-  ios_content_mode: center
-  web_image_mode: center
-  android_12:
-    image: assets/images/splash.png
-    icon_background_color: "#FFFFFF"
-    image_dark: assets/images/splash.png
-    icon_background_color_dark: "#121212"
+# flutter_native_splash:
+#   color: "#FFFFFF"
+#   image: assets/images/splash.png
+#   color_dark: "#121212"
+#   image_dark: assets/images/splash.png
+#   android_gravity: center
+#   ios_content_mode: center
+#   web_image_mode: center
+#   android_12:
+#     image: assets/images/splash.png
+#     icon_background_color: "#FFFFFF"
+#     image_dark: assets/images/splash.png
+#     icon_background_color_dark: "#121212"
