@@ -15,10 +15,11 @@ import '../utils/navigation_utils.dart';
 class SettingsService extends GetxController {
   static SettingsService get to => Get.find();
 
-  final ThemeController _themeController = Get.find<ThemeController>();
-  final LanguageController _languageController = Get.find<LanguageController>();
-  final AuthControllerMSG91 _authController = Get.find<AuthControllerMSG91>();
-  final LogoutService _logoutService = Get.find<LogoutService>();
+  // Use lazy loading for controllers to avoid initialization order issues
+  ThemeController get _themeController => Get.find<ThemeController>();
+  LanguageController get _languageController => Get.find<LanguageController>();
+  AuthControllerMSG91 get _authController => Get.find<AuthControllerMSG91>();
+  LogoutService get _logoutService => Get.find<LogoutService>();
 
   // Observable variables
   final RxBool isLoading = false.obs;
