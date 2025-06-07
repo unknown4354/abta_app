@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'fleet_owner_results_view.dart';
 import '../../controllers/theme_service.dart';
 
@@ -12,7 +11,7 @@ class VerifiedFleetOwnersView extends StatelessWidget {
     return Obx(() => Scaffold(
           appBar: AppBar(
             title: Text(
-              'Verified Fleet Owners',
+              'Fleet Owners',
               style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.bold,
@@ -29,7 +28,60 @@ class VerifiedFleetOwnersView extends StatelessWidget {
           body: Padding(
             padding: const EdgeInsets.all(16.0),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Hero Section
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        ThemeService.primaryColor.withValues(alpha: 0.1),
+                        ThemeService.primaryColor.withValues(alpha: 0.05),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: ThemeService.primaryColor.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.business,
+                        size: 48,
+                        color: ThemeService.primaryColor,
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Find Verified Fleet Owners',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: ThemeService.textColor,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Browse through our verified fleet owners and find the perfect match for your transportation needs.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: ThemeService.textColor.withValues(alpha: 0.7),
+                          height: 1.4,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 32),
+
                 // Search Bar
                 Container(
                   decoration: BoxDecoration(
@@ -55,119 +107,77 @@ class VerifiedFleetOwnersView extends StatelessWidget {
                     style: TextStyle(color: ThemeService.textColor),
                   ),
                 ),
-                const SizedBox(height: 20),
 
-                // Filter options in Column instead of Row
-                // First row
-                SizedBox(
+                const SizedBox(height: 24),
+
+                // Info Card
+                Container(
                   width: double.infinity,
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: ThemeService.cardColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: ThemeService.dividerColor),
+                  ),
+                  child: Row(
                     children: [
-                      _buildFilterOption(Icons.location_on, 'Location'),
-                      _buildFilterOption(
-                        FontAwesomeIcons.truck,
-                        'Fleet Size',
-                        iconSize: 16,
+                      Icon(
+                        Icons.info_outline,
+                        color: ThemeService.primaryColor,
+                        size: 24,
                       ),
-                      _buildFilterOption(Icons.route, 'Routes'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Second row
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: [
-                      _buildFilterOption(Icons.star, 'Rating'),
-                      _buildFilterOption(Icons.language, 'Language'),
-                      _buildFilterOption(Icons.access_time, 'Experience'),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // ABTA Verified filter
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    spacing: 10,
-                    children: [
-                      _buildFilterOption(
-                        Icons.check_circle,
-                        'ABTA Verified',
-                        isWide: true,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'You can search and filter results on the next page with advanced options like location, fleet size, rating, and more.',
+                          style: TextStyle(
+                            color:
+                                ThemeService.textColor.withValues(alpha: 0.8),
+                            fontSize: 14,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
 
-                Divider(
-                  height: 40,
-                  color: ThemeService.dividerColor,
-                ),
+                const Spacer(),
 
-                // Show Results button
+                // Show Fleet Owners button
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
+                  height: 56,
+                  child: ElevatedButton.icon(
                     onPressed: () {
                       Get.to(() => const FleetOwnerResultsView());
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: ThemeService.primaryColor,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25),
+                        borderRadius: BorderRadius.circular(28),
                       ),
+                      elevation: 2,
                     ),
-                    child: const Text(
-                      'Show Results',
-                      style: TextStyle(fontSize: 18, color: Colors.white),
+                    icon: const Icon(
+                      Icons.business,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    label: const Text(
+                      'Show Fleet Owners',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
+
+                const SizedBox(height: 16),
               ],
             ),
           ),
         ));
-  }
-
-  Widget _buildFilterOption(
-    IconData icon,
-    String label, {
-    bool isWide = false,
-    MainAxisAlignment alignment = MainAxisAlignment.start,
-    double iconSize = 20,
-  }) {
-    return Container(
-      width: isWide ? 170 : null,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-      decoration: BoxDecoration(
-        border: Border.all(color: ThemeService.dividerColor),
-        borderRadius: BorderRadius.circular(50),
-        color: ThemeService.cardColor,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: alignment,
-        children: [
-          Icon(icon, color: ThemeService.iconColor, size: iconSize),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w500,
-              color: ThemeService.textColor,
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

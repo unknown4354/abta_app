@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:47827372615:android:8745c1269b8f371369ff62",
+        "mobilesdk_app_id": "1:47827372615:android:4654989b3bdae70a69ff62",
         "android_client_info": {
-          "package_name": "com.example.abta_app"
+          "package_name": "com.abtaindia.app"
         }
       },
       "oauth_client": [],

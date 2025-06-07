@@ -40,13 +40,16 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
       currentUserType.value = args['userType'] as UserType;
     }
 
-    // Initialize searchable functionality
+    // Initialize searchable functionality with isolated state
     initializeSearchable([], type: currentUserType.value);
 
-    // Listen for search query changes
+    // Listen for search query changes with debouncing
     searchController.addListener(() {
       searchQuery.value = searchController.text;
-      searchService.setSearchQuery(searchController.text);
+      // Only update search service if this controller is active
+      if (Get.currentRoute.contains('unified_search')) {
+        searchService.setSearchQuery(searchController.text);
+      }
     });
 
     // Listen for filtered data changes
@@ -62,8 +65,25 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
 
   @override
   void onClose() {
+    // Reset search service state when closing
+    try {
+      searchService.reset();
+    } catch (e) {
+      debugPrint('Error resetting search service: $e');
+    }
     searchController.dispose();
     super.onClose();
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    // Ensure search service is in clean state
+    try {
+      searchService.reset();
+    } catch (e) {
+      debugPrint('Error resetting search service on ready: $e');
+    }
   }
 
   /// Set the current user type and clear search results
@@ -78,7 +98,10 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
   /// Update search query
   void updateSearchQuery(String query) {
     searchQuery.value = query;
-    searchService.setSearchQuery(query);
+    // Only update search service if this controller is active
+    if (Get.currentRoute.contains('unified_search')) {
+      searchService.setSearchQuery(query);
+    }
   }
 
   /// Clear search results and query
@@ -87,7 +110,14 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
     hasSearched.value = false;
     searchController.clear();
     searchQuery.value = '';
-    searchService.reset();
+    // Only reset search service if this controller is active
+    if (Get.currentRoute.contains('unified_search')) {
+      try {
+        searchService.reset();
+      } catch (e) {
+        debugPrint('Error resetting search service: $e');
+      }
+    }
   }
 
   /// Load initial data to show users immediately
@@ -189,6 +219,13 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
 
   /// Navigate to user details
   void navigateToUserDetails(Map<String, dynamic> userData) {
+    // Clear search state before navigation
+    try {
+      searchService.reset();
+    } catch (e) {
+      debugPrint('Error resetting search service before navigation: $e');
+    }
+
     switch (currentUserType.value) {
       case UserType.truckOwner:
         _navigationService.toDriverDetails(userData);
@@ -201,6 +238,33 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
         break;
       case UserType.transporter:
         _navigationService.toTransporterDetails(userData);
+        break;
+      default:
+        break;
+    }
+  }
+
+  /// Navigate to user type specific results view
+  void navigateToResultsView() {
+    // Clear search state before navigation
+    try {
+      searchService.reset();
+    } catch (e) {
+      debugPrint('Error resetting search service before navigation: $e');
+    }
+
+    switch (currentUserType.value) {
+      case UserType.truckOwner:
+        _navigationService.navigateTo('/drivers');
+        break;
+      case UserType.fleetOwner:
+        _navigationService.navigateTo('/fleet-owners');
+        break;
+      case UserType.broker:
+        _navigationService.navigateTo('/brokers');
+        break;
+      case UserType.transporter:
+        _navigationService.navigateTo('/transporters');
         break;
       default:
         break;

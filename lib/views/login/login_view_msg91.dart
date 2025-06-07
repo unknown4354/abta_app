@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller_msg91.dart';
 import '../../controllers/theme_controller.dart';
@@ -582,7 +583,7 @@ class _LoginViewMSG91State extends State<LoginViewMSG91> {
                 SizedBox(height: MediaQuery.of(context).size.height * 0.02),
 
               // Test Mode Notice (only in debug mode)
-              if (true) // Change to kDebugMode in production
+              if (kDebugMode) // Production ready - only shows in debug
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),

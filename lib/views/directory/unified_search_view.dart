@@ -27,9 +27,6 @@ class UnifiedSearchView extends StatelessWidget {
         ? Get.find<UnifiedSearchController>()
         : Get.put(UnifiedSearchController());
 
-    // Add reactive variable for collapsible filters
-    final RxBool isFiltersExpanded = true.obs;
-
     return Scaffold(
       appBar: AppBar(
         title: Obx(() => Text(
@@ -226,92 +223,6 @@ class UnifiedSearchView extends StatelessWidget {
                     ),
                   )),
 
-              const SizedBox(height: 12),
-
-              // Collapsible Quick Access Filters Section
-              Obx(() => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: ThemeService.isDarkMode
-                            ? Colors.grey[850]
-                            : Colors.grey[50],
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: ThemeService.isDarkMode
-                              ? Colors.grey[700]!
-                              : Colors.grey[200]!,
-                        ),
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          GestureDetector(
-                            onTap: () => isFiltersExpanded.toggle(),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.tune,
-                                  color: ThemeService.isDarkMode
-                                      ? Colors.grey[400]
-                                      : Colors.grey[600],
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Quick Filters',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: ThemeService.textColor,
-                                  ),
-                                ),
-                                const Spacer(),
-                                if (isFiltersExpanded.value)
-                                  TextButton(
-                                    onPressed: () => _showAdvancedFilters(
-                                        context,
-                                        controller.currentUserType.value),
-                                    child: const Text('Advanced'),
-                                  ),
-                                AnimatedRotation(
-                                  turns: isFiltersExpanded.value ? 0.5 : 0,
-                                  duration: const Duration(milliseconds: 300),
-                                  child: Icon(
-                                    Icons.keyboard_arrow_up,
-                                    color: ThemeService.isDarkMode
-                                        ? Colors.grey[400]
-                                        : Colors.grey[600],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isFiltersExpanded.value) ...[
-                            const SizedBox(height: 12),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: _buildQuickFilterChips(
-                                  controller.currentUserType.value),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  )),
-
-              const SizedBox(height: 12),
-
-              // Filter chips - make more compact when filters are collapsed
-              Obx(() => FilterChipsRow(
-                    userType: controller.currentUserType.value,
-                    showSortOption: isFiltersExpanded.value,
-                  )),
-
               const SizedBox(height: 16),
 
               // Loading state and Results
@@ -351,14 +262,6 @@ class UnifiedSearchView extends StatelessWidget {
                             color: Colors.grey[500],
                           ),
                         ),
-                        if (!isFiltersExpanded.value) ...[
-                          const SizedBox(height: 16),
-                          TextButton.icon(
-                            onPressed: () => isFiltersExpanded.toggle(),
-                            icon: const Icon(Icons.tune),
-                            label: const Text('Show Filters'),
-                          ),
-                        ],
                       ],
                     ),
                   ),
@@ -400,14 +303,6 @@ class UnifiedSearchView extends StatelessWidget {
                             color: Colors.grey[600],
                           ),
                         ),
-                        if (!isFiltersExpanded.value) ...[
-                          const SizedBox(height: 16),
-                          TextButton.icon(
-                            onPressed: () => isFiltersExpanded.toggle(),
-                            icon: const Icon(Icons.tune),
-                            label: const Text('Show Filters'),
-                          ),
-                        ],
                       ],
                     ),
                   ),

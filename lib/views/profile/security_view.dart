@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import '../../controllers/auth_controller.dart';
 import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
+import 'login_activity_view.dart';
+import 'connected_devices_view.dart';
 
 class SecurityView extends StatelessWidget {
   SecurityView({Key? key}) : super(key: key);
@@ -129,7 +131,7 @@ class SecurityView extends StatelessWidget {
                 iconColor: iconColor,
                 dividerColor: dividerColor,
                 onTap: () {
-                  // TODO: Navigate to login activity screen
+                  Get.to(() => const LoginActivityView());
                 },
               ),
               _buildSecurityItem(
@@ -142,7 +144,7 @@ class SecurityView extends StatelessWidget {
                 iconColor: iconColor,
                 dividerColor: dividerColor,
                 onTap: () {
-                  // TODO: Navigate to connected devices screen
+                  Get.to(() => const ConnectedDevicesView());
                 },
               ),
               const SizedBox(height: 24),
