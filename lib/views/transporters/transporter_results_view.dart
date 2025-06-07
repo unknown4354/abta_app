@@ -123,7 +123,7 @@ class TransporterResultsView extends StatelessWidget {
               color: ThemeService.cardColor,
               child: Column(
                 children: [
-                  // Search Bar
+                  // Search Bar with Filter Icon
                   CompactSearchBar(
                     hintText: 'Search transporters...',
                     onFilterTap: () => AdvancedFilterSheet.show(
@@ -131,13 +131,6 @@ class TransporterResultsView extends StatelessWidget {
                       userType: UserType.transporter,
                     ),
                   ),
-
-                  // Filter Chips
-                  FilterChipsRow(
-                    userType: UserType.transporter,
-                    showSortOption: true,
-                  ),
-
                   const SizedBox(height: 8),
                 ],
               ),

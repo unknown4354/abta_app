@@ -48,17 +48,17 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyC1ZI1qv1P4iiQqZiJQR2yE9vMlgfkyBZk',
-    appId: '1:47827372615:web:28c8e9ff99ef2b0669ff62',
+    appId: '1:47827372615:web:8cb037fb66c1186569ff62',
     messagingSenderId: '47827372615',
     projectId: 'abta-4ccf9',
     authDomain: 'abta-4ccf9.firebaseapp.com',
     storageBucket: 'abta-4ccf9.firebasestorage.app',
-    measurementId: 'G-DHXL7ZQMRH',
+    measurementId: 'G-Y6EPVJSPJ0',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyDmTEIrBSK_EvjB728LjfPKCEKWNcfrbfI',
-    appId: '1:47827372615:android:8745c1269b8f371369ff62',
+    appId: '1:47827372615:android:4654989b3bdae70a69ff62',
     messagingSenderId: '47827372615',
     projectId: 'abta-4ccf9',
     storageBucket: 'abta-4ccf9.firebasestorage.app',
@@ -66,10 +66,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyB4oOo-qIXBOcUUumyYpxznnV9VRj2906M',
-    appId: '1:47827372615:ios:2328d271a5532a6369ff62',
+    appId: '1:47827372615:ios:4e246ea6efbd023e69ff62',
     messagingSenderId: '47827372615',
     projectId: 'abta-4ccf9',
     storageBucket: 'abta-4ccf9.firebasestorage.app',
-    iosBundleId: 'com.example.abtaApp',
+    iosBundleId: 'com.abtaindia.app',
   );
+
 }

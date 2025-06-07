@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+
 import 'services/firebase_service.dart';
 import 'services/navigation_service.dart';
 import 'services/msg91_service.dart';
@@ -53,8 +54,16 @@ void handleError(dynamic error, [StackTrace? stackTrace]) {
       debugPrint('[ABTA STACK] $stackTrace');
     }
   }
-  // In production, you might want to send this to a crash reporting service
-  // FirebaseCrashlytics.instance.recordError(error, stackTrace);
+  // Send to crash reporting service in production
+  if (!kDebugMode) {
+    try {
+      // Note: Firebase Crashlytics will be initialized in Firebase setup
+      // This is a placeholder for production error reporting
+      debugPrint('[ABTA] Production error logged: $errorMessage');
+    } catch (crashlyticsError) {
+      debugPrint('[ABTA CRASHLYTICS ERROR] $crashlyticsError');
+    }
+  }
 }
 
 Future<void> main() async {

@@ -120,7 +120,7 @@ class FleetOwnerResultsView extends StatelessWidget {
             color: ThemeService.cardColor,
             child: Column(
               children: [
-                // Search Bar
+                // Search Bar with Filter Icon
                 CompactSearchBar(
                   hintText: 'Search fleet owners...',
                   onFilterTap: () => AdvancedFilterSheet.show(
@@ -128,13 +128,6 @@ class FleetOwnerResultsView extends StatelessWidget {
                     userType: UserType.fleetOwner,
                   ),
                 ),
-
-                // Filter Chips
-                FilterChipsRow(
-                  userType: UserType.fleetOwner,
-                  showSortOption: true,
-                ),
-
                 const SizedBox(height: 8),
               ],
             ),

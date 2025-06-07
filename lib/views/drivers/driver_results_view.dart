@@ -122,7 +122,7 @@ class DriverResultsView extends StatelessWidget {
               color: ThemeService.cardColor,
               child: Column(
                 children: [
-                  // Search Bar
+                  // Search Bar with Filter Icon
                   CompactSearchBar(
                     hintText: 'Search drivers...',
                     onFilterTap: () => AdvancedFilterSheet.show(
@@ -130,13 +130,6 @@ class DriverResultsView extends StatelessWidget {
                       userType: UserType.truckOwner,
                     ),
                   ),
-
-                  // Filter Chips
-                  FilterChipsRow(
-                    userType: UserType.truckOwner,
-                    showSortOption: true,
-                  ),
-
                   const SizedBox(height: 8),
                 ],
               ),

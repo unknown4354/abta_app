@@ -124,7 +124,7 @@ class BrokerResultsView extends StatelessWidget {
               color: ThemeService.cardColor,
               child: Column(
                 children: [
-                  // Search Bar
+                  // Search Bar with Filter Icon
                   CompactSearchBar(
                     hintText: 'Search brokers...',
                     onFilterTap: () => AdvancedFilterSheet.show(
@@ -132,13 +132,6 @@ class BrokerResultsView extends StatelessWidget {
                       userType: UserType.broker,
                     ),
                   ),
-
-                  // Filter Chips
-                  FilterChipsRow(
-                    userType: UserType.broker,
-                    showSortOption: true,
-                  ),
-
                   const SizedBox(height: 8),
                 ],
               ),
