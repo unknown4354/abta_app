@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/auth_controller.dart';
+import '../../controllers/auth_controller_firebase.dart';
 import '../../utils/navigation_utils.dart';
 
 class LogoutConfirmationView extends StatelessWidget {
@@ -8,7 +8,7 @@ class LogoutConfirmationView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authController = Get.find<AuthController>();
+    final authController = Get.find<AuthControllerFirebase>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
 

@@ -4,14 +4,14 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_service.dart';
-import 'auth_service_msg91.dart';
+import 'firebase_auth_service.dart';
 import '../utils/navigation_utils.dart';
 
 class ProfileService extends GetxController {
   static ProfileService get to => Get.find();
 
   final FirebaseService _firebaseService = Get.find<FirebaseService>();
-  final AuthServiceMSG91 _authService = Get.find<AuthServiceMSG91>();
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
   final ImagePicker _imagePicker = ImagePicker();
 
   // Observable variables
@@ -85,8 +85,14 @@ class ProfileService extends GetxController {
         updatedData['userType'] = userType;
       }
 
-      // Update in Firebase/database
-      await _authService.updateUserProfile(updatedData);
+      // Update in Firestore directly
+      final user = _authService.currentUser;
+      if (user != null) {
+        await _firebaseService.updateUserData(
+          user.uid,
+          updatedData,
+        );
+      }
 
       // Update local data
       profileData.value = {...profileData.value, ...updatedData};
@@ -115,9 +121,9 @@ class ProfileService extends GetxController {
       isLoading.value = true;
 
       // Get current user ID
-      final userId = _authService.currentUserData['uid'] ??
-          _authService.currentUserData['id'] ??
-          DateTime.now().millisecondsSinceEpoch.toString();
+      final user = _authService.currentUser;
+      final userId =
+          user?.uid ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Upload using Firebase service
       final imageUrl = await _firebaseService.uploadFile(
@@ -160,9 +166,9 @@ class ProfileService extends GetxController {
       isLoading.value = true;
 
       // Get current user ID
-      final userId = _authService.currentUserData['uid'] ??
-          _authService.currentUserData['id'] ??
-          DateTime.now().millisecondsSinceEpoch.toString();
+      final user = _authService.currentUser;
+      final userId =
+          user?.uid ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Upload using Firebase service
       final imageUrl = await _firebaseService.uploadFile(
@@ -325,7 +331,7 @@ class ProfileService extends GetxController {
             children: [
               ListTile(
                 leading: const Icon(Icons.photo_library),
-                title: const Text('Choose from Gallery'),
+                title: Text('choose_from_gallery'.tr),
                 onTap: () async {
                   Navigator.of(context).pop();
                   try {
@@ -346,7 +352,7 @@ class ProfileService extends GetxController {
               ),
               ListTile(
                 leading: const Icon(Icons.photo_camera),
-                title: const Text('Take Photo'),
+                title: Text('take_photo'.tr),
                 onTap: () async {
                   Navigator.of(context).pop();
                   try {
@@ -368,7 +374,7 @@ class ProfileService extends GetxController {
               if (profileImageUrl.value.isNotEmpty)
                 ListTile(
                   leading: const Icon(Icons.delete, color: Colors.red),
-                  title: const Text('Remove Photo',
+                  title: Text('remove_photo'.tr,
                       style: TextStyle(color: Colors.red)),
                   onTap: () async {
                     Navigator.of(context).pop();

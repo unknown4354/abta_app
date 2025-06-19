@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
@@ -26,6 +27,8 @@ class ThemeController extends GetxController {
   static const String _customSeedColorKey = 'custom_seed_color';
 
   late final GetStorage _storage;
+  Timer? _autoThemeTimer;
+  Timer? _debounceTimer;
 
   // Reactive variables - Core theme state
   final RxBool _isDarkMode = false.obs;
@@ -44,7 +47,7 @@ class ThemeController extends GetxController {
   final RxDouble _textScaleFactor = 1.0.obs;
   final RxBool _reducedMotionEnabled = false.obs;
   final RxBool _dynamicColorEnabled = false.obs;
-  final Rx<Color> _customSeedColor = Colors.blue.obs;
+  final Rx<Color> _customSeedColor = const Color(0xFF2196F3).obs;
 
   // Performance and state tracking
   final RxBool _isInitialized = false.obs;
@@ -77,7 +80,8 @@ class ThemeController extends GetxController {
 
   // Quick access to theme data with dynamic color support
   ThemeData get lightTheme {
-    if (_dynamicColorEnabled.value && _customSeedColor.value != Colors.blue) {
+    if (_dynamicColorEnabled.value &&
+        _customSeedColor.value != const Color(0xFF2196F3)) {
       final dynamicColorScheme = AppTheme.createDynamicColorScheme(
         seedColor: _customSeedColor.value,
         brightness: Brightness.light,
@@ -88,7 +92,8 @@ class ThemeController extends GetxController {
   }
 
   ThemeData get darkTheme {
-    if (_dynamicColorEnabled.value && _customSeedColor.value != Colors.blue) {
+    if (_dynamicColorEnabled.value &&
+        _customSeedColor.value != const Color(0xFF2196F3)) {
       final dynamicColorScheme = AppTheme.createDynamicColorScheme(
         seedColor: _customSeedColor.value,
         brightness: Brightness.dark,
@@ -134,7 +139,10 @@ class ThemeController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _initializeStorage();
+    // Initialize asynchronously to avoid blocking the main thread
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeStorage();
+    });
   }
 
   Future<void> _initializeStorage() async {
@@ -142,12 +150,15 @@ class ThemeController extends GetxController {
       _storage = GetStorage();
       await _loadThemePreferences();
 
-      // Listen to system theme changes
-      ever(_followSystemTheme, (_) => _updateThemeMode());
-      ever(_isDarkMode, (_) => _updateThemeMode());
-      ever(_appThemeMode, (_) => _handleAppThemeModeChange());
-      ever(_dynamicColorEnabled, (_) => _updateThemeMode());
-      ever(_customSeedColor, (_) => _updateThemeMode());
+      // Listen to system theme changes with debouncing to prevent rapid updates
+      ever(
+          _followSystemTheme, (_) => _debounceUpdate(() => _updateThemeMode()));
+      ever(_isDarkMode, (_) => _debounceUpdate(() => _updateThemeMode()));
+      ever(_appThemeMode,
+          (_) => _debounceUpdate(() => _handleAppThemeModeChange()));
+      ever(_dynamicColorEnabled,
+          (_) => _debounceUpdate(() => _updateThemeMode()));
+      ever(_customSeedColor, (_) => _debounceUpdate(() => _updateThemeMode()));
 
       // Listen to system brightness changes
       WidgetsBinding.instance.platformDispatcher.onPlatformBrightnessChanged =
@@ -218,12 +229,12 @@ class ThemeController extends GetxController {
             colorInt = int.parse(customColorValue);
           } else {
             // Fallback to default color if invalid type
-            colorInt = Colors.blue.value;
+            colorInt = const Color(0xFF2196F3).value;
           }
           _customSeedColor.value = Color(colorInt);
         } catch (e) {
           debugPrint('Error parsing custom seed color: $e');
-          _customSeedColor.value = Colors.blue;
+          _customSeedColor.value = const Color(0xFF2196F3);
         }
       }
 
@@ -439,7 +450,7 @@ class ThemeController extends GetxController {
       _textScaleFactor.value = 1.0;
       _reducedMotionEnabled.value = false;
       _dynamicColorEnabled.value = false;
-      _customSeedColor.value = Colors.blue;
+      _customSeedColor.value = const Color(0xFF2196F3);
 
       await _saveThemePreferences();
       _updateThemeMode(reason: 'reset_to_defaults');
@@ -452,29 +463,29 @@ class ThemeController extends GetxController {
   List<Map<String, dynamic>> get themeOptions => [
         {
           'mode': AppThemeMode.light,
-          'title': 'Light',
-          'subtitle': 'Always use light theme',
+          'title': 'light'.tr,
+          'subtitle': 'always_use_light_theme'.tr,
           'icon': Icons.light_mode,
           'isSelected': _appThemeMode.value == AppThemeMode.light,
         },
         {
           'mode': AppThemeMode.dark,
-          'title': 'Dark',
-          'subtitle': 'Always use dark theme',
+          'title': 'dark'.tr,
+          'subtitle': 'always_use_dark_theme'.tr,
           'icon': Icons.dark_mode,
           'isSelected': _appThemeMode.value == AppThemeMode.dark,
         },
         {
           'mode': AppThemeMode.system,
-          'title': 'System',
-          'subtitle': 'Follow system settings',
+          'title': 'system'.tr,
+          'subtitle': 'follow_system_settings'.tr,
           'icon': Icons.brightness_auto,
           'isSelected': _appThemeMode.value == AppThemeMode.system,
         },
         {
           'mode': AppThemeMode.auto,
-          'title': 'Automatic',
-          'subtitle': 'Based on time of day',
+          'title': 'automatic'.tr,
+          'subtitle': 'based_on_time_of_day'.tr,
           'icon': Icons.schedule,
           'isSelected': _appThemeMode.value == AppThemeMode.auto,
         },
@@ -574,14 +585,20 @@ class ThemeController extends GetxController {
   }
 
   void _setupAutoThemeTimer() {
+    // Cancel existing timer if any
+    _autoThemeTimer?.cancel();
+
     // Calculate if it should be dark based on current time
     _updateAutoTheme();
 
-    // Set up periodic timer to check for time changes
-    Future.delayed(const Duration(minutes: 1), () {
+    // Set up periodic timer to check for time changes every minute
+    _autoThemeTimer = Timer.periodic(const Duration(minutes: 1), (timer) {
       if (_appThemeMode.value == AppThemeMode.auto) {
         _updateAutoTheme();
-        _setupAutoThemeTimer(); // Recursive call for continuous checking
+      } else {
+        // Cancel timer if no longer in auto mode
+        timer.cancel();
+        _autoThemeTimer = null;
       }
     });
   }
@@ -751,9 +768,19 @@ class ThemeController extends GetxController {
     }
   }
 
+  /// Debounce rapid updates to prevent performance issues
+  void _debounceUpdate(VoidCallback callback) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 50), callback);
+  }
+
   @override
   void onClose() {
-    // Clean up if needed
+    // Clean up timers
+    _autoThemeTimer?.cancel();
+    _autoThemeTimer = null;
+    _debounceTimer?.cancel();
+    _debounceTimer = null;
     super.onClose();
   }
 }

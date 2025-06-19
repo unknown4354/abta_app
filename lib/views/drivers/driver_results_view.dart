@@ -12,23 +12,29 @@ import '../../models/user_type.dart';
 import '../../mixins/searchable_mixin.dart';
 
 class DriverResultsController extends GetxController with SearchableMixin {
-  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  UserDatabaseService? _userService;
+
+  UserDatabaseService get userService {
+    _userService ??= Get.find<UserDatabaseService>();
+    return _userService!;
+  }
+
   final RxBool isLoading = false.obs;
 
   @override
   void onInit() {
     super.onInit();
     // Initialize searchable functionality for drivers
-    initializeSearchable([], type: UserType.truckOwner);
+    initializeSearchable([], type: UserType.driver);
     _loadDrivers();
   }
 
   Future<void> _loadDrivers() async {
     isLoading.value = true;
     try {
-      final users = await _userService.searchUsers(
+      final users = await userService.searchUsers(
         '',
-        userType: UserType.truckOwner,
+        userType: UserType.driver,
       );
       updateData(users);
     } catch (e) {
@@ -127,7 +133,7 @@ class DriverResultsView extends StatelessWidget {
                     hintText: 'Search drivers...',
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
-                      userType: UserType.truckOwner,
+                      userType: UserType.driver,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -191,11 +197,19 @@ class DriverResultsView extends StatelessWidget {
                   child: ListView.builder(
                     padding: const EdgeInsets.only(bottom: 16),
                     itemCount: controller.filteredData.length,
+                    cacheExtent: 250.0, // Optimize cache extent
+                    addRepaintBoundaries: true, // Prevent unnecessary repaints
+                    addAutomaticKeepAlives: false, // Improve memory usage
                     itemBuilder: (context, index) {
                       final driver = controller.filteredData[index];
-                      return UserDatabaseTile(
-                        userData: driver,
-                        onTap: () => controller.navigateToDriverDetail(driver),
+                      // Wrap each item in RepaintBoundary for performance
+                      return RepaintBoundary(
+                        key: ValueKey('driver_${driver['id'] ?? index}'),
+                        child: UserDatabaseTile(
+                          userData: driver,
+                          onTap: () =>
+                              controller.navigateToDriverDetail(driver),
+                        ),
                       );
                     },
                   ),

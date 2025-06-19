@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/auth_controller.dart';
-import '../../services/navigation_service.dart';
+import '../../controllers/auth_controller_firebase.dart';
+
 import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 
@@ -23,7 +23,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
   bool _obscureConfirmPassword = true;
   bool _isLoading = false;
 
-  final authController = Get.find<AuthController>();
+  final authController = Get.find<AuthControllerFirebase>();
   final profileService = Get.find<ProfileService>();
 
   @override

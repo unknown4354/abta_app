@@ -9,6 +9,33 @@ import '../../routes/app_routes.dart';
 class SettingsView extends StatelessWidget {
   const SettingsView({Key? key}) : super(key: key);
 
+  // Helper function to get translated text for all supported languages
+  String _getTranslatedText(Map<String, String> translations) {
+    final currentLocale = Get.locale?.languageCode ?? 'en';
+    final currentCountry = Get.locale?.countryCode ?? '';
+    final languageCode = '${currentLocale}_${currentCountry}';
+
+    // First try the full language code (e.g., 'hi_IN')
+    if (translations.containsKey(languageCode)) {
+      return translations[languageCode]!;
+    }
+
+    // Then try just the language code (e.g., 'hi')
+    if (translations.containsKey(currentLocale)) {
+      return translations[currentLocale]!;
+    }
+
+    // Fall back to English if available
+    if (translations.containsKey('en') || translations.containsKey('en_US')) {
+      return translations['en'] ??
+          translations['en_US'] ??
+          translations.values.first;
+    }
+
+    // Return the first available translation as last resort
+    return translations.values.first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final settingsService = Get.put(SettingsService());
@@ -16,7 +43,8 @@ class SettingsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'settings'.tr,
+          _getTranslatedText(
+              {'hi': 'सेटिंग्स', 'bn': 'সেটিংস', 'en': 'Settings'}),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
         ),
         backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
@@ -78,7 +106,18 @@ class SettingsView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Appearance',
+              _getTranslatedText({
+                'hi': 'दिखावट',
+                'bn': 'চেহারা',
+                'te': 'రూపం',
+                'mr': 'दिखावा',
+                'ta': 'தோற்றம்',
+                'gu': 'દેખાવ',
+                'kn': 'ನೋಟ',
+                'ml': 'കാഴ്ച',
+                'pa': 'ਦਿੱਖ',
+                'en': 'Appearance'
+              }),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -119,14 +158,25 @@ class SettingsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'App Preferences',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: ThemeService.onSurfaceColor,
-          ),
-        ),
+                    Text(
+              _getTranslatedText({
+                'hi': 'ऐप प्राथमिकताएं',
+                'bn': 'অ্যাপ পছন্দ',
+                'te': 'యాప్ ప్రాధాన్యతలు',
+                'mr': 'अॅप प्राधान्ये',
+                'ta': 'பயன்பாட்டு விருப்பங்கள்',
+                'gu': 'એપ પસંદગીઓ',
+                'kn': 'ಅಪ್ಲಿಕೇಶನ್ ಆದ್ಯತೆಗಳು',
+                'ml': 'ആപ്പ് മുൻഗണനകൾ',
+                'pa': 'ਐਪ ਤਰਜੀਹਾਂ',
+                'en': 'App Preferences'
+              }),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: ThemeService.onSurfaceColor,
+              ),
+            ),
         const SizedBox(height: 16),
 
         // Sound Effects Toggle
@@ -143,7 +193,8 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Sound Effects',
+                  _getTranslatedText(
+                      {'hi': 'ध्वनि प्रभाव', 'en': 'Sound Effects'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -151,7 +202,10 @@ class SettingsView extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  'Play sounds for button taps and interactions',
+                  _getTranslatedText({
+                    'hi': 'बटन टैप और इंटरैक्शन के लिए ध्वनि बजाएं',
+                    'en': 'Play sounds for button taps and interactions'
+                  }),
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.onSurfaceVariant,
@@ -179,7 +233,8 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Haptic Feedback',
+                  _getTranslatedText(
+                      {'hi': 'हैप्टिक फीडबैक', 'en': 'Haptic Feedback'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -187,7 +242,10 @@ class SettingsView extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  'Feel vibrations for button taps',
+                  _getTranslatedText({
+                    'hi': 'बटन टैप के लिए कंपन महसूस करें',
+                    'en': 'Feel vibrations for button taps'
+                  }),
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.onSurfaceVariant,
@@ -215,7 +273,7 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Auto Update',
+                  _getTranslatedText({'hi': 'ऑटो अपडेट', 'en': 'Auto Update'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -223,7 +281,10 @@ class SettingsView extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  'Automatically download app updates',
+                  _getTranslatedText({
+                    'hi': 'ऐप अपडेट स्वचालित रूप से डाउनलोड करें',
+                    'en': 'Automatically download app updates'
+                  }),
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.onSurfaceVariant,
@@ -251,7 +312,8 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Background Refresh',
+                  _getTranslatedText(
+                      {'hi': 'बैकग्राउंड रिफ्रेश', 'en': 'Background Refresh'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -259,7 +321,10 @@ class SettingsView extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  'Refresh content when app is in background',
+                  _getTranslatedText({
+                    'hi': 'ऐप बैकग्राउंड में होने पर कंटेंट रिफ्रेश करें',
+                    'en': 'Refresh content when app is in background'
+                  }),
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.onSurfaceVariant,
@@ -286,7 +351,7 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Data Usage',
+                  _getTranslatedText({'hi': 'डेटा उपयोग', 'en': 'Data Usage'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -295,10 +360,17 @@ class SettingsView extends StatelessWidget {
                 ),
                 subtitle: Text(
                   settingsService.dataUsageMode.value == 'smart'
-                      ? 'Smart mode (recommended)'
+                      ? (_getTranslatedText({
+                          'hi': 'स्मार्ट मोड (अनुशंसित)',
+                          'en': 'Smart mode (recommended)'
+                        }))
                       : settingsService.dataUsageMode.value == 'wifi_only'
-                          ? 'Wi-Fi only'
-                          : 'Always allow',
+                          ? (_getTranslatedText(
+                              {'hi': 'केवल Wi-Fi', 'en': 'Wi-Fi only'}))
+                          : (_getTranslatedText({
+                              'hi': 'हमेशा अनुमति दें',
+                              'en': 'Always allow'
+                            })),
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.primaryColor,
@@ -320,7 +392,7 @@ class SettingsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Storage & Data',
+          _getTranslatedText({'hi': 'भंडारण और डेटा', 'en': 'Storage & Data'}),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -350,7 +422,8 @@ class SettingsView extends StatelessWidget {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'Storage Usage',
+                      _getTranslatedText(
+                          {'hi': 'भंडारण उपयोग', 'en': 'Storage Usage'}),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -396,7 +469,8 @@ class SettingsView extends StatelessWidget {
                   color: ThemeService.primaryColor,
                 ),
                 title: Text(
-                  'Clear Cache',
+                  _getTranslatedText(
+                      {'hi': 'कैश साफ़ करें', 'en': 'Clear Cache'}),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
@@ -404,7 +478,10 @@ class SettingsView extends StatelessWidget {
                   ),
                 ),
                 subtitle: Text(
-                  'Cache size: ${settingsService.cacheSizeString}',
+                  '${_getTranslatedText({
+                        'hi': 'कैश का आकार',
+                        'en': 'Cache size'
+                      })} ${settingsService.cacheSizeString}',
                   style: TextStyle(
                     fontSize: 13,
                     color: ThemeService.onSurfaceVariant,
@@ -436,7 +513,8 @@ class SettingsView extends StatelessWidget {
               color: Colors.orange.shade700,
             ),
             title: Text(
-              'Clear All Data',
+              _getTranslatedText(
+                  {'hi': 'सभी डेटा साफ़ करें', 'en': 'Clear All Data'}),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -444,7 +522,10 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             subtitle: Text(
-              'Reset app to default state',
+              _getTranslatedText({
+                'hi': 'ऐप को डिफ़ॉल्ट स्थिति में रीसेट करें',
+                'en': 'Reset app to default state'
+              }),
               style: TextStyle(
                 fontSize: 13,
                 color: ThemeService.onSurfaceVariant,
@@ -482,7 +563,7 @@ class SettingsView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Theme',
+                      _getTranslatedText({'hi': 'थीम', 'en': 'Theme'}),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -561,7 +642,8 @@ class SettingsView extends StatelessWidget {
               color: ThemeService.primaryColor,
             ),
             title: Text(
-              'Auto Theme Schedule',
+              _getTranslatedText(
+                  {'hi': 'ऑटो थीम शेड्यूल', 'en': 'Auto Theme Schedule'}),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -569,7 +651,10 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             subtitle: Text(
-              'Set when dark theme should be active',
+              _getTranslatedText({
+                'hi': 'सेट करें कि गहरा थीम कब सक्रिय होना चाहिए',
+                'en': 'Set when dark theme should be active'
+              }),
               style: TextStyle(
                 fontSize: 13,
                 color: ThemeService.onSurfaceVariant,
@@ -582,7 +667,9 @@ class SettingsView extends StatelessWidget {
                   Icons.dark_mode,
                   color: ThemeService.onSurfaceVariant,
                 ),
-                title: const Text('Dark theme starts'),
+                title: Text(Get.locale?.languageCode == 'hi'
+                    ? 'गहरा थीम शुरू होता है'
+                    : 'Dark theme starts'),
                 subtitle: Text(
                   _formatTime(themeController.autoThemeStartTime),
                   style: TextStyle(
@@ -607,7 +694,9 @@ class SettingsView extends StatelessWidget {
                   Icons.light_mode,
                   color: ThemeService.onSurfaceVariant,
                 ),
-                title: const Text('Light theme starts'),
+                title: Text(Get.locale?.languageCode == 'hi'
+                    ? 'हल्का थीम शुरू होता है'
+                    : 'Light theme starts'),
                 subtitle: Text(
                   _formatTime(themeController.autoThemeEndTime),
                   style: TextStyle(
@@ -645,7 +734,8 @@ class SettingsView extends StatelessWidget {
               color: ThemeService.primaryColor,
             ),
             title: Text(
-              'Smooth Transitions',
+              _getTranslatedText(
+                  {'hi': 'स्मूथ ट्रांज़िशन', 'en': 'Smooth Transitions'}),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -653,7 +743,10 @@ class SettingsView extends StatelessWidget {
               ),
             ),
             subtitle: Text(
-              'Animate theme changes',
+              _getTranslatedText({
+                'hi': 'थीम बदलाव को एनिमेट करें',
+                'en': 'Animate theme changes'
+              }),
               style: TextStyle(
                 fontSize: 13,
                 color: ThemeService.onSurfaceVariant,
@@ -675,7 +768,7 @@ class SettingsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Account Settings',
+          _getTranslatedText({'hi': 'खाता सेटिंग्स', 'en': 'Account Settings'}),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -685,17 +778,19 @@ class SettingsView extends StatelessWidget {
         const SizedBox(height: 16),
         _buildSettingsItem(
           Icons.person_outline,
-          'Account Information',
+          _getTranslatedText(
+              {'hi': 'खाता जानकारी', 'en': 'Account Information'}),
           onTap: () => settingsService.navigateToProfile(),
         ),
         _buildSettingsItem(
           Icons.lock_outline,
-          'Privacy & Security',
+          _getTranslatedText(
+              {'hi': 'गोपनीयता और सुरक्षा', 'en': 'Privacy & Security'}),
           onTap: () => settingsService.navigateToProfile(),
         ),
         _buildSettingsItem(
           Icons.notifications_outlined,
-          'Notifications',
+          _getTranslatedText({'hi': 'अधिसूचनाएं', 'en': 'Notifications'}),
           onTap: () => settingsService.navigateToProfile(),
         ),
         _buildLanguageSettingItem(),
@@ -710,7 +805,7 @@ class SettingsView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'App Settings',
+          _getTranslatedText({'hi': 'ऐप सेटिंग्स', 'en': 'App Settings'}),
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
@@ -720,32 +815,33 @@ class SettingsView extends StatelessWidget {
         const SizedBox(height: 16),
         _buildSettingsItem(
           Icons.help_outline,
-          'Help & Support',
+          _getTranslatedText(
+              {'hi': 'सहायता और समर्थन', 'en': 'Help & Support'}),
           onTap: () => settingsService.navigateToHelp(),
         ),
         _buildSettingsItem(
           Icons.info_outline,
-          'About',
+          _getTranslatedText({'hi': 'जानकारी', 'en': 'About'}),
           onTap: () => settingsService.navigateToAbout(),
         ),
         _buildSettingsItem(
           Icons.feedback_outlined,
-          'Send Feedback',
+          _getTranslatedText({'hi': 'फीडबैक भेजें', 'en': 'Send Feedback'}),
           onTap: () => settingsService.sendFeedback(),
         ),
         _buildSettingsItem(
           Icons.star_outline,
-          'Rate App',
+          _getTranslatedText({'hi': 'ऐप को रेट करें', 'en': 'Rate App'}),
           onTap: () => settingsService.rateApp(),
         ),
         _buildSettingsItem(
           Icons.share_outlined,
-          'Share App',
+          _getTranslatedText({'hi': 'ऐप साझा करें', 'en': 'Share App'}),
           onTap: () => settingsService.shareApp(),
         ),
         _buildSettingsItem(
           Icons.system_update,
-          'Check for Updates',
+          _getTranslatedText({'hi': 'अपडेट जांचें', 'en': 'Check for Updates'}),
           onTap: () => settingsService.checkForUpdates(),
         ),
       ],
@@ -756,7 +852,7 @@ class SettingsView extends StatelessWidget {
     final settingsService = Get.find<SettingsService>();
     return _buildSettingsItem(
       Icons.logout,
-      'Logout',
+      _getTranslatedText({'hi': 'लॉगआउट', 'en': 'Logout'}),
       isLogout: true,
       onTap: () => _showLogoutDialog(settingsService),
     );
@@ -778,7 +874,7 @@ class SettingsView extends StatelessWidget {
               color: ThemeService.iconColor,
             ),
             title: Text(
-              'language'.tr,
+              _getTranslatedText({'hi': 'भाषा', 'en': 'Language'}),
               style: TextStyle(
                 color: ThemeService.onSurfaceColor,
                 fontWeight: FontWeight.w500,
@@ -838,15 +934,21 @@ class SettingsView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         title: Text(
-          'Data Usage Mode',
+          _getTranslatedText({'hi': 'डेटा उपयोग मोड', 'en': 'Data Usage Mode'}),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Obx(() => RadioListTile<String>(
-                  title: const Text('Smart (Recommended)'),
-                  subtitle: const Text('Optimize data usage automatically'),
+                  title: Text(_getTranslatedText({
+                    'hi': 'स्मार्ट (अनुशंसित)',
+                    'en': 'Smart (recommended)'
+                  })),
+                  subtitle: Text(_getTranslatedText({
+                    'hi': 'डेटा उपयोग को स्वचालित रूप से अनुकूलित करें',
+                    'en': 'Optimize data usage automatically'
+                  })),
                   value: 'smart',
                   groupValue: settingsService.dataUsageMode.value,
                   onChanged: (value) {
@@ -857,8 +959,12 @@ class SettingsView extends StatelessWidget {
                   },
                 )),
             Obx(() => RadioListTile<String>(
-                  title: const Text('Wi-Fi Only'),
-                  subtitle: const Text('Use data only on Wi-Fi'),
+                  title: Text(_getTranslatedText(
+                      {'hi': 'केवल Wi-Fi', 'en': 'Wi-Fi only'})),
+                  subtitle: Text(_getTranslatedText({
+                    'hi': 'केवल Wi-Fi पर डेटा का उपयोग करें',
+                    'en': 'Use data only on Wi-Fi'
+                  })),
                   value: 'wifi_only',
                   groupValue: settingsService.dataUsageMode.value,
                   onChanged: (value) {
@@ -869,8 +975,12 @@ class SettingsView extends StatelessWidget {
                   },
                 )),
             Obx(() => RadioListTile<String>(
-                  title: const Text('Always Allow'),
-                  subtitle: const Text('Use cellular data freely'),
+                  title: Text(_getTranslatedText(
+                      {'hi': 'हमेशा अनुमति दें', 'en': 'Always allow'})),
+                  subtitle: Text(_getTranslatedText({
+                    'hi': 'सेल्युलर डेटा का स्वतंत्र रूप से उपयोग करें',
+                    'en': 'Use cellular data freely'
+                  })),
                   value: 'always',
                   groupValue: settingsService.dataUsageMode.value,
                   onChanged: (value) {
@@ -887,7 +997,7 @@ class SettingsView extends StatelessWidget {
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'Cancel',
+              _getTranslatedText({'hi': 'रद्द करें', 'en': 'Cancel'}),
               style: TextStyle(color: ThemeService.onSurfaceVariant),
             ),
           ),
@@ -900,11 +1010,16 @@ class SettingsView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         title: Text(
-          'Clear Cache',
+          _getTranslatedText({'hi': 'कैश साफ़ करें', 'en': 'Clear Cache'}),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         content: Text(
-          'This will clear ${settingsService.cacheSizeString} of cached data. The app may take longer to load content after clearing cache.',
+          _getTranslatedText({
+            'hi':
+                'यह ${settingsService.cacheSizeString} कैश डेटा साफ़ कर देगा। कैश साफ़ करने के बाद ऐप को कंटेंट लोड करने में अधिक समय लग सकता है।',
+            'en':
+                'This will clear ${settingsService.cacheSizeString} of cached data. The app may take longer to load content after clearing cache.'
+          }),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         backgroundColor: ThemeService.surfaceColor,
@@ -912,7 +1027,7 @@ class SettingsView extends StatelessWidget {
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'Cancel',
+              _getTranslatedText({'hi': 'रद्द करें', 'en': 'Cancel'}),
               style: TextStyle(color: ThemeService.onSurfaceVariant),
             ),
           ),
@@ -921,9 +1036,9 @@ class SettingsView extends StatelessWidget {
               Get.back();
               settingsService.clearCache();
             },
-            child: const Text(
-              'Clear Cache',
-              style: TextStyle(color: Colors.orange),
+            child: Text(
+              _getTranslatedText({'hi': 'कैश साफ़ करें', 'en': 'Clear Cache'}),
+              style: const TextStyle(color: Colors.orange),
             ),
           ),
         ],
@@ -935,11 +1050,17 @@ class SettingsView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         title: Text(
-          'Clear All Data',
+          _getTranslatedText(
+              {'hi': 'सभी डेटा साफ़ करें', 'en': 'Clear All Data'}),
           style: TextStyle(color: Colors.red.shade700),
         ),
         content: Text(
-          'This will reset the app to its default state. All your preferences and cached data will be lost. This action cannot be undone.',
+          _getTranslatedText({
+            'hi':
+                'यह ऐप को इसकी डिफ़ॉल्ट स्थिति में रीसेट कर देगा। आपकी सभी प्राथमिकताएं और कैश डेटा खो जाएगा। यह क्रिया को पूर्ववत नहीं किया जा सकता।',
+            'en':
+                'This will reset the app to its default state. All your preferences and cached data will be lost. This action cannot be undone.'
+          }),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         backgroundColor: ThemeService.surfaceColor,
@@ -947,7 +1068,7 @@ class SettingsView extends StatelessWidget {
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'Cancel',
+              _getTranslatedText({'hi': 'रद्द करें', 'en': 'Cancel'}),
               style: TextStyle(color: ThemeService.onSurfaceVariant),
             ),
           ),
@@ -957,7 +1078,8 @@ class SettingsView extends StatelessWidget {
               settingsService.clearAllData();
             },
             child: Text(
-              'Clear All Data',
+              _getTranslatedText(
+                  {'hi': 'सभी डेटा साफ़ करें', 'en': 'Clear All Data'}),
               style: TextStyle(color: Colors.red.shade700),
             ),
           ),
@@ -970,11 +1092,14 @@ class SettingsView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         title: Text(
-          'Logout',
+          _getTranslatedText({'hi': 'लॉगआउट', 'en': 'Logout'}),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         content: Text(
-          'Are you sure you want to logout?',
+          _getTranslatedText({
+            'hi': 'क्या आप वाकई लॉगआउट करना चाहते हैं?',
+            'en': 'Are you sure you want to logout?'
+          }),
           style: TextStyle(color: ThemeService.onSurfaceColor),
         ),
         backgroundColor: ThemeService.surfaceColor,
@@ -982,7 +1107,7 @@ class SettingsView extends StatelessWidget {
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'Cancel',
+              _getTranslatedText({'hi': 'रद्द करें', 'en': 'Cancel'}),
               style: TextStyle(color: ThemeService.onSurfaceVariant),
             ),
           ),
@@ -991,9 +1116,9 @@ class SettingsView extends StatelessWidget {
               Get.back();
               settingsService.logout();
             },
-            child: const Text(
-              'Logout',
-              style: TextStyle(color: Colors.red),
+            child: Text(
+              _getTranslatedText({'hi': 'लॉगआउट', 'en': 'Logout'}),
+              style: const TextStyle(color: Colors.red),
             ),
           ),
         ],
@@ -1030,7 +1155,7 @@ class SettingsView extends StatelessWidget {
     Get.dialog(
       AlertDialog(
         title: Text(
-          'select_language'.tr,
+          _getTranslatedText({'hi': 'भाषा चुनें', 'en': 'Select Language'}),
           style: TextStyle(
             color: ThemeService.onSurfaceColor,
             fontWeight: FontWeight.bold,
@@ -1042,7 +1167,8 @@ class SettingsView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'choose_your_language'.tr,
+                _getTranslatedText(
+                    {'hi': 'अपनी भाषा चुनें', 'en': 'Choose your language'}),
                 style: TextStyle(
                   color: ThemeService.onSurfaceVariant,
                   fontSize: 14,
@@ -1141,7 +1267,7 @@ class SettingsView extends StatelessWidget {
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'cancel'.tr,
+              _getTranslatedText({'hi': 'रद्द करें', 'en': 'Cancel'}),
               style: TextStyle(color: ThemeService.onSurfaceVariant),
             ),
           ),

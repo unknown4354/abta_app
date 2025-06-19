@@ -18,7 +18,7 @@ The ABTA app has been made production-ready with all critical security and confi
 
 ### 2. **Debug Mode Fixes**
 - ✅ **FIXED**: Test mode flag now uses `kDebugMode`
-- 📁 Location: `lib/views/login/login_view_msg91.dart:585`
+- 📁 Location: `lib/views/login/login_view_firebase.dart:585`
 - 🎯 Impact: Test notices only show in debug builds
 
 ### 3. **Critical TODOs Completed**

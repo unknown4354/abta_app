@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import '../models/user_type.dart';
-import '../models/user_model.dart';
 import 'dart:math';
 
 class UserDatabaseService extends GetxService {
@@ -21,47 +20,43 @@ class UserDatabaseService extends GetxService {
   bool get isLoading => _isLoading.value;
   String get lastError => _lastError.value;
 
-  /// Fetch all active users from Firestore
-  Future<List<Map<String, dynamic>>> getAllUsers() async {
+  /// Fetch all active users from Firestore with pagination
+  Future<List<Map<String, dynamic>>> getAllUsers({int limit = 50}) async {
     _isLoading.value = true;
     _lastError.value = '';
 
     try {
-      debugPrint('Starting getAllUsers query...');
+      debugPrint('Starting getAllUsers query with limit: $limit...');
 
-      // Simplified query without ordering first
-      final querySnapshot = await _firestore.collection('users').get();
+      // Use pagination to avoid loading too much data at once
+      final querySnapshot = await _firestore
+          .collection('users')
+          .where('isActive', isEqualTo: true)
+          .limit(limit)
+          .get();
 
       debugPrint(
-          'Query completed, found ${querySnapshot.docs.length} total documents');
+          'Query completed, found ${querySnapshot.docs.length} documents');
 
       final users = querySnapshot.docs.map((doc) {
         final data = doc.data();
         data['id'] = doc.id; // Ensure ID is included
-        debugPrint(
-            'Found user: ${data['name']} (${data['userType']}) - Active: ${data['isActive']}');
         return data;
       }).toList();
 
-      // Filter active users
-      final activeUsers =
-          users.where((user) => user['isActive'] == true).toList();
-
-      _cachedUsers.assignAll(activeUsers);
-      debugPrint(
-          'Fetched ${activeUsers.length} active users from Firestore (out of ${users.length} total)');
-      return activeUsers;
+      _cachedUsers.assignAll(users);
+      debugPrint('Fetched ${users.length} active users from Firestore');
+      return users;
     } catch (e) {
       _lastError.value = 'Error fetching users: ${e.toString()}';
       debugPrint('Error fetching users: $e');
-      debugPrint('Error type: ${e.runtimeType}');
       return [];
     } finally {
       _isLoading.value = false;
     }
   }
 
-  /// Fetch users by specific user type
+  /// Fetch users by specific user type (supports multiple roles)
   Future<List<Map<String, dynamic>>> getUsersByType(UserType userType) async {
     _isLoading.value = true;
     _lastError.value = '';
@@ -69,26 +64,63 @@ class UserDatabaseService extends GetxService {
     try {
       debugPrint('Querying Firestore for userType: ${userType.toString()}');
 
-      // First try without ordering to check basic connectivity
-      final querySnapshot = await _firestore
-          .collection('users')
-          .where('isActive', isEqualTo: true)
-          .where('userType', isEqualTo: userType.toString())
-          .get();
+      // Query for users with multiple roles support
+      final List<Map<String, dynamic>> allUsers = [];
+
+      // Query 1: Users with this role in their userRoles array
+      try {
+        final multiRoleQuery = await _firestore
+            .collection('users')
+            .where('isActive', isEqualTo: true)
+            .where('userRoles', arrayContains: userType.toString())
+            .get();
+
+        for (var doc in multiRoleQuery.docs) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          allUsers.add(data);
+        }
+
+        debugPrint(
+            'Found ${multiRoleQuery.docs.length} users with multiple roles containing ${userType.displayName}');
+      } catch (e) {
+        debugPrint('Error querying multiple roles: $e');
+      }
+
+      // Query 2: Users with this as their primary userType (for backward compatibility)
+      try {
+        final singleRoleQuery = await _firestore
+            .collection('users')
+            .where('isActive', isEqualTo: true)
+            .where('userType', isEqualTo: userType.toString())
+            .get();
+
+        for (var doc in singleRoleQuery.docs) {
+          final data = doc.data();
+          data['id'] = doc.id;
+
+          // Avoid duplicates (users already found in first query)
+          if (!allUsers.any((user) => user['id'] == data['id'])) {
+            allUsers.add(data);
+          }
+        }
+
+        debugPrint(
+            'Found ${singleRoleQuery.docs.length} users with primary role ${userType.displayName}');
+      } catch (e) {
+        debugPrint('Error querying primary role: $e');
+      }
 
       debugPrint(
-          'Query executed, found ${querySnapshot.docs.length} documents');
+          'Total found: ${allUsers.length} users of type ${userType.displayName}');
 
-      final users = querySnapshot.docs.map((doc) {
-        final data = doc.data();
-        data['id'] = doc.id;
-        debugPrint('User document: ${data['name']} - ${data['userType']}');
-        return data;
-      }).toList();
+      for (var user in allUsers) {
+        debugPrint('User: ${user['name']} - Roles: ${user['userRoles'] ?? [
+              user['userType']
+            ]}');
+      }
 
-      debugPrint(
-          'Fetched ${users.length} users of type ${userType.displayName} from Firestore');
-      return users;
+      return allUsers;
     } catch (e) {
       _lastError.value = 'Error fetching users by type: ${e.toString()}';
       debugPrint('Error fetching users by type: $e');
@@ -218,14 +250,24 @@ class UserDatabaseService extends GetxService {
   /// Transform Firestore user data to display format
   Map<String, dynamic> transformUserForDisplay(Map<String, dynamic> userData) {
     try {
-      // Parse userType from string
-      UserType? userType;
+      // Parse primary userType from string
+      UserType? primaryUserType;
       if (userData['userType'] != null) {
         final userTypeString = userData['userType'].toString();
-        userType = UserType.values.firstWhere(
+        primaryUserType = UserType.values.firstWhere(
           (type) => type.toString() == userTypeString,
-          orElse: () => UserType.truckOwner,
+          orElse: () => UserType.driver,
         );
+      }
+
+      // Parse multiple user roles
+      UserRoles userRoles = UserRoles({});
+      if (userData['userRoles'] != null && userData['userRoles'] is List) {
+        userRoles =
+            UserRoles.fromStringList(List<String>.from(userData['userRoles']));
+      } else if (primaryUserType != null) {
+        // Fallback to single role for backward compatibility
+        userRoles = UserRoles.single(primaryUserType);
       }
 
       // Create standardized display data
@@ -234,8 +276,11 @@ class UserDatabaseService extends GetxService {
         'name': userData['name'] ?? 'Unknown User',
         'email': userData['email'] ?? '',
         'phone': userData['phoneNumber'] ?? '',
-        'userType': userType?.toString() ?? UserType.truckOwner.toString(),
-        'userTypeDisplay': userType?.displayName ?? 'Truck Owner',
+        'userType': primaryUserType?.toString() ?? UserType.driver.toString(),
+        'userRoles': userData['userRoles'] ?? [primaryUserType?.toString()],
+        'userTypeDisplay': userRoles.shortDisplayString,
+        'allRoles': userRoles.displayString,
+        'hasMultipleRoles': userRoles.hasMultipleRoles,
         'location': _extractLocation(userData),
         'verified': userData['phoneVerified'] == true ||
             userData['emailVerified'] == true,
@@ -246,9 +291,9 @@ class UserDatabaseService extends GetxService {
         'isActive': userData['isActive'] ?? true,
       };
 
-      // Add user type specific fields
-      if (userType != null) {
-        displayData.addAll(_addUserTypeSpecificFields(userData, userType));
+      // Add user type specific fields for all roles
+      for (UserType role in userRoles.rolesList) {
+        displayData.addAll(_addUserTypeSpecificFields(userData, role));
       }
 
       return displayData;
@@ -268,12 +313,15 @@ class UserDatabaseService extends GetxService {
     // Try to extract from specific fields
     final specificFields = userData['specificFields'] as Map<String, dynamic>?;
     if (specificFields != null) {
-      if (specificFields['location'] != null)
+      if (specificFields['location'] != null) {
         return specificFields['location'].toString();
-      if (specificFields['city'] != null)
+      }
+      if (specificFields['city'] != null) {
         return specificFields['city'].toString();
-      if (specificFields['address'] != null)
+      }
+      if (specificFields['address'] != null) {
         return specificFields['address'].toString();
+      }
     }
 
     return 'Location not specified';
@@ -292,9 +340,11 @@ class UserDatabaseService extends GetxService {
     final lastLogin = _parseDateTime(userData['lastLogin']);
     if (lastLogin != null) {
       final daysSinceLogin = DateTime.now().difference(lastLogin).inDays;
-      if (daysSinceLogin < 7)
+      if (daysSinceLogin < 7) {
         rating += 0.4;
-      else if (daysSinceLogin < 30) rating += 0.2;
+      } else if (daysSinceLogin < 30) {
+        rating += 0.2;
+      }
     }
 
     // Cap at 5.0
@@ -321,7 +371,7 @@ class UserDatabaseService extends GetxService {
     final additionalFields = <String, dynamic>{};
 
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         additionalFields['vehicleType'] =
             specificFields['Vehicle Type'] ?? 'Not specified';
         additionalFields['licenseNumber'] =
@@ -401,7 +451,7 @@ class UserDatabaseService extends GetxService {
         'name': 'Test User',
         'email': 'test@example.com',
         'phoneNumber': '+91 9876543210',
-        'userType': 'UserType.truckOwner',
+        'userType': 'UserType.driver',
         'specificFields': {
           'Vehicle Type': 'Heavy Truck',
           'License Number': 'DL12345678',
@@ -556,7 +606,7 @@ class UserDatabaseService extends GetxService {
         };
         break;
 
-      case UserType.truckOwner:
+      case UserType.driver:
         baseUserData['specificFields'] = {
           'Vehicle Registration Number': 'MH01AB${DateTime.now().millisecond}',
           'License Number': demoData['licenseNumber'] ?? 'DL12345678',
@@ -678,7 +728,7 @@ class UserDatabaseService extends GetxService {
             'experience': random.nextInt(18) + 1,
           };
 
-        case UserType.truckOwner:
+        case UserType.driver:
           return {
             'name': '$firstName $lastName',
             'email':

@@ -230,19 +230,19 @@ class ThemeDemoView extends StatelessWidget {
             children: [
               ElevatedButton(
                 onPressed: () {},
-                child: const Text('Elevated'),
+                child: Text('elevated'.tr),
               ),
               OutlinedButton(
                 onPressed: () {},
-                child: const Text('Outlined'),
+                child: Text('outlined'.tr),
               ),
               TextButton(
                 onPressed: () {},
-                child: const Text('Text'),
+                child: Text('text'.tr),
               ),
               FilledButton(
                 onPressed: () {},
-                child: const Text('Filled'),
+                child: Text('filled'.tr),
               ),
             ],
           ),
@@ -323,10 +323,10 @@ class ThemeDemoView extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Text Field',
-              hintText: 'Enter some text',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: 'text_field'.tr,
+              hintText: 'enter_text'.tr,
+              border: const OutlineInputBorder(),
             ),
             style: TextStyle(color: ThemeService.onSurfaceColor),
           ),
@@ -335,7 +335,7 @@ class ThemeDemoView extends StatelessWidget {
             children: [
               Expanded(
                 child: CheckboxListTile(
-                  title: const Text('Checkbox'),
+                  title: Text('checkbox'.tr),
                   value: true,
                   onChanged: (value) {},
                   activeColor: ThemeService.primaryColor,
@@ -343,7 +343,7 @@ class ThemeDemoView extends StatelessWidget {
               ),
               Expanded(
                 child: SwitchListTile(
-                  title: const Text('Switch'),
+                  title: Text('switch'.tr),
                   value: true,
                   onChanged: (value) {},
                   activeColor: ThemeService.primaryColor,

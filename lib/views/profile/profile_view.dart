@@ -2,17 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
-import '../../controllers/auth_controller.dart';
-import '../../controllers/theme_controller.dart';
+import '../../controllers/auth_controller_firebase.dart';
+
+import '../../models/user_type.dart';
 import '../../services/navigation_service.dart';
 import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
-import '../../widgets/logout_widget.dart';
+
 import 'edit_profile_view.dart';
 import 'notifications_view.dart';
 import 'security_view.dart';
-import 'change_password_view.dart';
-import 'logout_confirmation_view.dart';
 
 class ProfileView extends StatelessWidget {
   const ProfileView({Key? key}) : super(key: key);
@@ -20,7 +19,7 @@ class ProfileView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Get the auth controller and profile service
-    final authController = Get.find<AuthController>();
+    final authController = Get.find<AuthControllerFirebase>();
     final profileService = Get.put(ProfileService());
 
     // Get theme colors from context
@@ -33,7 +32,7 @@ class ProfileView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Profile',
+          Get.locale?.languageCode == 'hi' ? 'प्रोफ़ाइल' : 'Profile',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -68,7 +67,9 @@ class ProfileView extends StatelessWidget {
                 : IconButton(
                     icon: Icon(Icons.refresh, color: iconColor),
                     onPressed: () => profileService.refreshProfile(),
-                    tooltip: 'Refresh Profile Data',
+                    tooltip: Get.locale?.languageCode == 'hi'
+                        ? 'प्रोफाइल डेटा रिफ्रेश करें'
+                        : 'Refresh Profile Data',
                   ),
           ),
         ],
@@ -125,10 +126,18 @@ class ProfileView extends StatelessWidget {
                   // User's name - using displayName or name from Firestore
                   Text(
                     authController.userData.containsKey('displayName')
-                        ? authController.userData['displayName'] ?? 'User'
+                        ? authController.userData['displayName'] ??
+                            (Get.locale?.languageCode == 'hi'
+                                ? 'उपयोगकर्ता'
+                                : 'User')
                         : (authController.userData.containsKey('name')
-                            ? authController.userData['name'] ?? 'User'
-                            : 'User'),
+                            ? authController.userData['name'] ??
+                                (Get.locale?.languageCode == 'hi'
+                                    ? 'उपयोगकर्ता'
+                                    : 'User')
+                            : (Get.locale?.languageCode == 'hi'
+                                ? 'उपयोगकर्ता'
+                                : 'User')),
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
@@ -179,31 +188,80 @@ class ProfileView extends StatelessWidget {
                     ),
 
                   // User type information if available
-                  if (authController.userData.containsKey('userType') &&
-                      authController.userData['userType'] != null)
+                  // Display user roles (supporting multiple roles)
+                  if (authController.isAuthenticated)
                     Container(
                       margin: const EdgeInsets.only(top: 12.0),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12.0, vertical: 6.0),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        authController.userData['userType'],
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).primaryColor,
-                        ),
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children:
+                            authController.getUserRoles().map((roleString) {
+                          // Convert string to UserType enum
+                          UserType role;
+                          switch (roleString) {
+                            case 'UserType.driver':
+                              role = UserType.driver;
+                              break;
+                            case 'UserType.fleetOwner':
+                              role = UserType.fleetOwner;
+                              break;
+                            case 'UserType.broker':
+                              role = UserType.broker;
+                              break;
+                            case 'UserType.transporter':
+                              role = UserType.transporter;
+                              break;
+                            default:
+                              role = UserType.driver;
+                          }
+                          Color roleColor = Colors.grey; // Default color
+                          switch (role) {
+                            case UserType.driver:
+                              roleColor = Colors.orange;
+                              break;
+                            case UserType.fleetOwner:
+                              roleColor = Colors.blue;
+                              break;
+                            case UserType.broker:
+                              roleColor = Colors.teal;
+                              break;
+                            case UserType.transporter:
+                              roleColor = Colors.amber;
+                              break;
+                          }
+
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0, vertical: 6.0),
+                            decoration: BoxDecoration(
+                              color: roleColor.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: roleColor.withOpacity(0.5),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              role.displayName,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: roleColor.withOpacity(0.9),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
                     ),
 
                   const SizedBox(height: 32),
                   _buildProfileItem(
-                      context, Icons.person_outline, 'Edit Profile',
+                      context,
+                      Icons.person_outline,
+                      Get.locale?.languageCode == 'hi'
+                          ? 'प्रोफाइल संपादित करें'
+                          : 'Edit Profile',
                       cardColor: cardColor,
                       textColor: textColor,
                       iconColor: iconColor,
@@ -214,21 +272,24 @@ class ProfileView extends StatelessWidget {
                       debugPrint('Error navigating to edit profile: $e');
                       NavigationUtils.showErrorSnackBar(
                         context,
-                        message:
-                            'Failed to open edit profile. Please try again.',
+                        message: 'failed_to_open_edit_profile'.tr,
                       );
                     }
                   }),
                   _buildProfileItem(
-                      context, Icons.notifications_outlined, 'Notifications',
+                      context,
+                      Icons.notifications_outlined,
+                      Get.locale?.languageCode == 'hi'
+                          ? 'अधिसूचनाएं'
+                          : 'Notifications',
                       cardColor: cardColor,
                       textColor: textColor,
                       iconColor: iconColor,
                       dividerColor: dividerColor, onTap: () {
                     NavigationService.to.navigateToPage(NotificationsView());
                   }),
-                  _buildProfileItem(
-                      context, Icons.security_outlined, 'Security',
+                  _buildProfileItem(context, Icons.security_outlined,
+                      Get.locale?.languageCode == 'hi' ? 'सुरक्षा' : 'Security',
                       cardColor: cardColor,
                       textColor: textColor,
                       iconColor: iconColor,
@@ -236,7 +297,11 @@ class ProfileView extends StatelessWidget {
                     NavigationService.to.navigateToPage(SecurityView());
                   }),
                   _buildProfileItem(
-                      context, Icons.help_outline, 'Help & Support',
+                      context,
+                      Icons.help_outline,
+                      Get.locale?.languageCode == 'hi'
+                          ? 'सहायता और समर्थन'
+                          : 'Help & Support',
                       cardColor: cardColor,
                       textColor: textColor,
                       iconColor: iconColor,
@@ -251,19 +316,35 @@ class ProfileView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: dividerColor),
                     ),
-                    child: LogoutListTile(
-                      title: 'Logout',
-                      subtitle: 'Sign out of your account',
-                      onLogoutSuccess: () {
-                        // Optional: Show success message or handle success
-                        debugPrint('Logout successful from profile');
-                      },
-                      onLogoutError: () {
-                        // Optional: Handle logout error
-                        NavigationUtils.showErrorSnackBar(
-                          context,
-                          message: 'Failed to logout. Please try again.',
-                        );
+                    child: ListTile(
+                      leading: Icon(
+                        Icons.logout,
+                        color: Colors.red,
+                      ),
+                      title: Text(
+                        Get.locale?.languageCode == 'hi' ? 'लॉगआउट' : 'Logout',
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      subtitle: Text(
+                        Get.locale?.languageCode == 'hi'
+                            ? 'अपने खाते से साइन आउट करें'
+                            : 'Sign out of your account',
+                      ),
+                      onTap: () async {
+                        try {
+                          final authController =
+                              Get.find<AuthControllerFirebase>();
+                          await authController.logout();
+                          debugPrint('logout_successful_from_profile'.tr);
+                        } catch (e) {
+                          NavigationUtils.showErrorSnackBar(
+                            context,
+                            message: 'failed_to_logout'.tr,
+                          );
+                        }
                       },
                     ),
                   ),

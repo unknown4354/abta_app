@@ -12,8 +12,13 @@ import '../../models/user_type.dart';
 import '../../mixins/searchable_mixin.dart';
 
 class TransporterResultsController extends GetxController with SearchableMixin {
-  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  UserDatabaseService? _userService;
   final RxBool isLoading = false.obs;
+
+  UserDatabaseService get userService {
+    _userService ??= Get.find<UserDatabaseService>();
+    return _userService!;
+  }
 
   @override
   void onInit() {
@@ -26,7 +31,7 @@ class TransporterResultsController extends GetxController with SearchableMixin {
   Future<void> _loadTransporters() async {
     isLoading.value = true;
     try {
-      final users = await _userService.searchUsers(
+      final users = await userService.searchUsers(
         '',
         userType: UserType.transporter,
       );
@@ -125,7 +130,7 @@ class TransporterResultsView extends StatelessWidget {
                 children: [
                   // Search Bar with Filter Icon
                   CompactSearchBar(
-                    hintText: 'Search transporters...',
+                    hintText: 'search_transporters'.tr,
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
                       userType: UserType.transporter,
@@ -192,12 +197,22 @@ class TransporterResultsView extends StatelessWidget {
                   child: ListView.builder(
                     padding: const EdgeInsets.only(bottom: 16),
                     itemCount: controller.filteredData.length,
+                    cacheExtent: 250.0, // Optimize cache extent
+                    addRepaintBoundaries: true, // Prevent unnecessary repaints
+                    addAutomaticKeepAlives: false, // Improve memory usage
+                    physics:
+                        const AlwaysScrollableScrollPhysics(), // Better scroll performance
                     itemBuilder: (context, index) {
                       final transporter = controller.filteredData[index];
-                      return UserDatabaseTile(
-                        userData: transporter,
-                        onTap: () =>
-                            controller.navigateToTransporterDetail(transporter),
+                      // Wrap each item in RepaintBoundary for performance
+                      return RepaintBoundary(
+                        key: ValueKey(
+                            'transporter_${transporter['id'] ?? index}'),
+                        child: UserDatabaseTile(
+                          userData: transporter,
+                          onTap: () => controller
+                              .navigateToTransporterDetail(transporter),
+                        ),
                       );
                     },
                   ),

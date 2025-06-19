@@ -187,7 +187,7 @@ mixin SearchableMixin on GetxController {
     ];
 
     switch (userType.value) {
-      case UserType.truckOwner:
+      case UserType.driver:
         basePresets.addAll([
           {'key': 'heavy_trucks', 'label': 'Heavy Trucks Only'},
           {'key': 'long_distance', 'label': 'Long Distance Drivers'},

@@ -537,7 +537,7 @@ class NavigationService extends GetxService {
                     _logError('Error dismissing snackbar: $e');
                   }
                 },
-                child: const Text('Dismiss'),
+                child: Text('dismiss'.tr),
               )
             : null,
       );
@@ -572,7 +572,7 @@ class NavigationService extends GetxService {
   /// Authentication-related navigation
   Future<dynamic> toOTP() => navigateTo(AppRoutes.VERIFY_OTP);
   Future<dynamic> toRobustOTP() => navigateTo(AppRoutes.ROBUST_OTP);
-  Future<dynamic> toRegister() => navigateTo(AppRoutes.REGISTER);
+  Future<dynamic> toRegister() => navigateTo(AppRoutes.DYNAMIC_REGISTER);
 
   /// Detail page navigation with arguments
   Future<dynamic> toBrokerDetails(Map<String, dynamic> brokerData) =>

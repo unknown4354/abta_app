@@ -1,0 +1,499 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '../services/firebase_auth_service.dart';
+import '../utils/navigation_utils.dart';
+import '../models/user_type.dart';
+import '../routes/app_routes.dart';
+
+class AuthControllerFirebase extends GetxController {
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
+
+  // Observable properties
+  final RxBool _isAuthenticated = false.obs;
+  final RxBool _isLoading = false.obs;
+  final RxString _currentPhoneNumber = ''.obs;
+  final RxBool _otpSent = false.obs;
+  final RxBool _isNewUser = false.obs;
+  final RxMap<String, dynamic> _userData = <String, dynamic>{}.obs;
+
+  // Private properties
+  SharedPreferences? _prefs;
+  String? _verificationId;
+  static const String _prefsKey = 'is_authenticated';
+  static const String _lastLoginKey = 'last_login_timestamp';
+  static const Duration _sessionDuration = Duration(days: 7);
+
+  // Singleton pattern for easier access
+  static AuthControllerFirebase get to => Get.find();
+
+  // Track initialization status
+  final RxBool _isInitialized = false.obs;
+
+  // Getters
+  bool get isAuthenticated => _isAuthenticated.value;
+  bool get isLoading => _isLoading.value;
+  String get currentPhoneNumber => _currentPhoneNumber.value;
+  bool get otpSent => _otpSent.value;
+  bool get isNewUser => _isNewUser.value;
+  Map<String, dynamic> get userData => _userData;
+  bool get isInitialized => _isInitialized.value;
+
+  // Initialize the controller
+  @override
+  void onInit() {
+    super.onInit();
+    _initialize();
+  }
+
+  // Initialize all required components
+  Future<void> _initialize() async {
+    try {
+      // Initialize preferences
+      await _initPrefs();
+
+      // Setup auth state listener
+      _setupAuthStateListener();
+
+      _isInitialized.value = true;
+      debugPrint('AuthControllerFirebase initialized successfully');
+    } catch (e) {
+      debugPrint('Error initializing AuthControllerFirebase: $e');
+      _isInitialized.value = false;
+    }
+  }
+
+  // Initialize shared preferences
+  Future<void> _initPrefs() async {
+    if (_prefs != null) return;
+
+    try {
+      _prefs = await SharedPreferences.getInstance();
+      // Load authentication state if it exists
+      final isAuth = _prefs?.getBool(_prefsKey) ?? false;
+      _isAuthenticated.value = isAuth;
+    } catch (e) {
+      debugPrint('Error initializing preferences: $e');
+    }
+  }
+
+  // Listen to authentication state changes
+  void _setupAuthStateListener() {
+    // Check auth state initially
+    _syncAuthState();
+
+    // Listen to authentication changes using a less frequent timer
+    Timer.periodic(Duration(seconds: 5), (timer) {
+      if (!_isInitialized.value) return;
+      _syncAuthState();
+    });
+  }
+
+  // Sync authentication state between services
+  void _syncAuthState() {
+    final isAuth = _authService.isAuthenticated;
+    if (_isAuthenticated.value != isAuth) {
+      _isAuthenticated.value = isAuth;
+      if (isAuth) {
+        _userData.value = _authService.currentUserData;
+        _updateLastLoginTimestamp();
+      } else {
+        _userData.value = {};
+      }
+      _saveAuthState();
+    }
+
+    // Update user data if changed
+    final currentData = _authService.currentUserData;
+    if (_userData.value != currentData) {
+      _userData.value = currentData;
+    }
+  }
+
+  // Update the last login timestamp
+  Future<void> _updateLastLoginTimestamp() async {
+    try {
+      if (_prefs == null) {
+        await _initPrefs();
+      }
+      final now = DateTime.now().millisecondsSinceEpoch;
+      await _prefs?.setInt(_lastLoginKey, now);
+    } catch (e) {
+      debugPrint('Error updating last login timestamp: $e');
+    }
+  }
+
+  // Save authentication state
+  Future<void> _saveAuthState() async {
+    try {
+      if (_prefs == null) {
+        await _initPrefs();
+      }
+      await _prefs?.setBool(_prefsKey, _isAuthenticated.value);
+      if (_isAuthenticated.value) {
+        await _updateLastLoginTimestamp();
+      }
+    } catch (e) {
+      debugPrint('Error saving auth state: $e');
+    }
+  }
+
+  // Send OTP
+  Future<void> sendOTP(String phoneNumber) async {
+    if (phoneNumber.isEmpty || phoneNumber.length != 10) {
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: 'Please enter a valid 10-digit phone number',
+      );
+      return;
+    }
+
+    _showLoading('Sending OTP...');
+
+    // Clean the phone number
+    final cleanPhone = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
+
+    // Production: No test number bypasses - all numbers go through proper verification
+
+    try {
+      // Check rate limiting status
+      final rateLimitStatus = _authService.getRateLimitStatus();
+      if (rateLimitStatus['isInCooldown']) {
+        final Duration remaining = rateLimitStatus['remainingTime'];
+        throw Exception(
+            'Please wait ${remaining.inMinutes} minutes before trying again');
+      }
+
+      await _authService.sendOTP(
+        phoneNumber: cleanPhone,
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          // Auto-verification completed (Android only)
+          print('Auto-verification completed');
+          _hideLoading();
+
+          // Sign in with the credential using existing method
+          try {
+            final result = await _authService.verifyOTP('auto-verified');
+            if (result['success']) {
+              _currentPhoneNumber.value = cleanPhone;
+              _otpSent.value = true;
+              _setAuthenticatedState(true);
+
+              NavigationUtils.showSuccessSnackBar(
+                Get.context!,
+                message: 'Phone number verified automatically',
+              );
+
+              // Navigate based on user status
+              if (result['isNewUser']) {
+                // For new users, navigate to role selection
+                _isNewUser.value = true; // Ensure new user state is maintained
+                NavigationUtils.showSuccessSnackBar(
+                  Get.context!,
+                  message: 'Please select your role(s).',
+                );
+                Get.toNamed(AppRoutes.ROLE_SELECTION);
+              } else {
+                Get.offAllNamed(AppRoutes.HOME);
+              }
+            }
+          } catch (e) {
+            print('Auto-verification sign-in failed: $e');
+            NavigationUtils.showErrorSnackBar(
+              Get.context!,
+              message: 'Auto-verification failed. Please try manual OTP.',
+            );
+          }
+        },
+        verificationFailed: (FirebaseAuthException e) async {
+          _hideLoading();
+
+          // Handle specific Firebase auth errors
+          String errorMessage;
+          switch (e.code) {
+            case 'rate-limit-exceeded':
+              errorMessage =
+                  'Too many attempts. Please wait 30 minutes before trying again.';
+              break;
+            case 'invalid-phone-number':
+              errorMessage = 'Please enter a valid phone number';
+              break;
+            case 'verification-cancelled':
+              errorMessage = 'Verification was cancelled. Please try again.';
+              break;
+            case 'network-error':
+              errorMessage = 'Network error. Please check your connection.';
+              break;
+            default:
+              errorMessage =
+                  e.message ?? 'Verification failed. Please try again.';
+          }
+
+          NavigationUtils.showErrorSnackBar(
+            Get.context!,
+            message: errorMessage,
+          );
+        },
+        codeSent: (String verificationId, int? resendToken) async {
+          _currentPhoneNumber.value = cleanPhone;
+          _otpSent.value = true;
+          _verificationId = verificationId;
+
+          _hideLoading();
+          NavigationUtils.showSuccessSnackBar(
+            Get.context!,
+            message: 'OTP sent successfully to +91 $cleanPhone',
+          );
+        },
+        codeAutoRetrievalTimeout: (String verificationId) async {
+          _verificationId = verificationId;
+          print('Auto-retrieval timeout for verification ID: $verificationId');
+        },
+      );
+    } catch (e) {
+      _hideLoading();
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: e.toString(),
+      );
+    }
+  }
+
+  // Verify OTP
+  Future<void> verifyOTP(String otp) async {
+    try {
+      _showLoading();
+
+      if (otp.length != 6 || int.tryParse(otp) == null) {
+        throw Exception('Please enter a valid 6-digit OTP');
+      }
+
+      // Production: All OTP verification goes through Firebase Auth
+
+      final result = await _authService.verifyOTP(otp);
+
+      if (result['success']) {
+        _isNewUser.value = result['isNewUser'] ?? false;
+
+        if (_isNewUser.value) {
+          // New user - store user data and set partial authentication state for role selection flow
+          _userData.value = result['userData'] ?? {};
+          _isNewUser.value = true; // Ensure new user state is maintained
+          _hideLoading();
+          NavigationUtils.showSuccessSnackBar(
+            Get.context!,
+            message: 'Phone verified! Please select your role(s).',
+          );
+          Get.toNamed(AppRoutes.ROLE_SELECTION);
+        } else {
+          // Existing user - login successful
+          _userData.value = result['userData'] ?? {};
+          _setAuthenticatedState(true);
+          _hideLoading();
+          NavigationUtils.showSuccessSnackBar(
+            Get.context!,
+            message: 'Login successful! Welcome back.',
+          );
+          Get.offAllNamed(AppRoutes.HOME);
+        }
+      } else {
+        throw Exception(result['message'] ?? 'OTP verification failed');
+      }
+    } catch (e) {
+      _hideLoading();
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: e.toString(),
+      );
+    }
+  }
+
+  // Register new user
+  Future<void> registerUser({
+    required String name,
+    required String email,
+    required UserType userType,
+    required Map<String, dynamic> specificFields,
+  }) async {
+    try {
+      _showLoading();
+
+      final result = await _authService.registerUser(
+        name: name,
+        email: email,
+        userType: userType,
+        specificFields: specificFields,
+      );
+
+      if (result['success']) {
+        _userData.value = result['userData'] ?? {};
+        _isNewUser.value = false;
+        _setAuthenticatedState(
+            true); // Set authentication state after successful registration
+
+        _hideLoading();
+        NavigationUtils.showSuccessSnackBar(
+          Get.context!,
+          message: 'Registration completed successfully! Welcome to ABTA.',
+        );
+        Get.offAllNamed(AppRoutes.HOME);
+      } else {
+        throw Exception(result['message'] ?? 'Registration failed');
+      }
+    } catch (e) {
+      _hideLoading();
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: e.toString(),
+      );
+    }
+  }
+
+  // Resend OTP
+  Future<void> resendOTP() async {
+    try {
+      _showLoading();
+
+      final result = await _authService.resendOTP();
+
+      if (result['success']) {
+        _hideLoading();
+        NavigationUtils.showSuccessSnackBar(
+          Get.context!,
+          message: 'OTP resent successfully',
+        );
+      } else {
+        throw Exception(result['message'] ?? 'Failed to resend OTP');
+      }
+    } catch (e) {
+      _hideLoading();
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: e.toString(),
+      );
+    }
+  }
+
+  // Logout user
+  Future<void> logout() async {
+    try {
+      _showLoading();
+
+      await _authService.signOut();
+
+      // Reset controller state
+      _currentPhoneNumber.value = '';
+      _otpSent.value = false;
+      _isNewUser.value = false;
+      _userData.value = {};
+
+      _hideLoading();
+      NavigationUtils.showSuccessSnackBar(
+        Get.context!,
+        message: 'Logged out successfully',
+      );
+      Get.offAllNamed(AppRoutes.LOGIN);
+    } catch (e) {
+      _hideLoading();
+      NavigationUtils.showErrorSnackBar(
+        Get.context!,
+        message: e.toString(),
+      );
+    }
+  }
+
+  // Reset OTP state
+  void resetOTPState() {
+    _currentPhoneNumber.value = '';
+    _otpSent.value = false;
+    _isNewUser.value = false;
+  }
+
+  // Check if user session is valid
+  bool isSessionValid() {
+    try {
+      if (_prefs == null) return false;
+
+      final lastLogin = _prefs?.getInt(_lastLoginKey);
+      if (lastLogin == null) return false;
+
+      final lastLoginDate = DateTime.fromMillisecondsSinceEpoch(lastLogin);
+      final now = DateTime.now();
+      final difference = now.difference(lastLoginDate);
+
+      return difference <= _sessionDuration && _isAuthenticated.value;
+    } catch (e) {
+      debugPrint('Error checking session validity: $e');
+      return false;
+    }
+  }
+
+  // Get user role
+  String getUserRole() {
+    final userRoles = _userData.value['userRoles'] as List<dynamic>?;
+    if (userRoles != null && userRoles.isNotEmpty) {
+      return userRoles.first.toString();
+    }
+    return _userData.value['userType']?.toString() ?? '';
+  }
+
+  // Get user roles
+  List<String> getUserRoles() {
+    final userRoles = _userData.value['userRoles'] as List<dynamic>?;
+    if (userRoles != null) {
+      return userRoles.map((role) => role.toString()).toList();
+    }
+    final userType = _userData.value['userType']?.toString();
+    return userType != null ? [userType] : [];
+  }
+
+  // Check if user has specific role
+  bool hasRole(String role) {
+    final roles = getUserRoles();
+    return roles.contains(role);
+  }
+
+  // Get user display name
+  String getUserDisplayName() {
+    return _userData.value['name']?.toString() ?? 'User';
+  }
+
+  // Get user phone number
+  String getUserPhoneNumber() {
+    return _userData.value['phoneNumber']?.toString() ?? '';
+  }
+
+  // Get user email
+  String getUserEmail() {
+    return _userData.value['email']?.toString() ?? '';
+  }
+
+  // Show loading indicator
+  void _showLoading([String? message]) {
+    _isLoading.value = true;
+    if (message != null) {
+      debugPrint(message);
+    }
+  }
+
+  // Hide loading indicator
+  void _hideLoading() {
+    _isLoading.value = false;
+  }
+
+  // Helper methods
+  void _setAuthenticatedState(bool value) {
+    _isAuthenticated.value = value;
+    if (value) {
+      _saveAuthState();
+    }
+  }
+
+  @override
+  void onClose() {
+    // Clean up resources
+    super.onClose();
+  }
+}

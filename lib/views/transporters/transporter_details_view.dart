@@ -557,7 +557,7 @@ class TransporterDetailsView extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _contactTransporter(data),
                 icon: const Icon(Icons.call),
-                label: const Text('Contact'),
+                label: Text('contact'.tr),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber,
                   foregroundColor: Colors.white,
@@ -573,7 +573,7 @@ class TransporterDetailsView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _requestService(data),
                 icon: const Icon(Icons.local_shipping),
-                label: const Text('Book Service'),
+                label: Text('book_service'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.amber,
                   side: const BorderSide(color: Colors.amber),
@@ -592,7 +592,7 @@ class TransporterDetailsView extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _reportTransporter(data),
             icon: const Icon(Icons.report),
-            label: const Text('Report Issue'),
+            label: Text('report_issue'.tr),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),

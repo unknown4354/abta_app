@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
-import '../../controllers/auth_controller_msg91.dart';
+import '../../controllers/auth_controller_firebase.dart';
 
 class OTPVerificationViewModel extends GetxController {
   final List<TextEditingController> otpControllers = List.generate(
@@ -17,7 +17,8 @@ class OTPVerificationViewModel extends GetxController {
   var errorMessage = ''.obs;
 
   Timer? _timer;
-  final AuthControllerMSG91 _authController = Get.find<AuthControllerMSG91>();
+  final AuthControllerFirebase _authController =
+      Get.find<AuthControllerFirebase>();
   final String? phoneNumber = Get.arguments?['phoneNumber'];
 
   @override
@@ -114,7 +115,7 @@ class OTPVerificationViewModel extends GetxController {
     }
 
     try {
-      // Verify OTP using MSG91 auth controller
+      // Verify OTP using Firebase auth controller
       await _authController.verifyOTP(enteredOtp);
 
       // Check if user is authenticated
@@ -154,7 +155,7 @@ class OTPVerificationViewModel extends GetxController {
       }
       focusNodes[0].requestFocus();
 
-      // Resend OTP using MSG91 auth controller
+      // Resend OTP using Firebase auth controller
       await _authController.resendOTP();
       _startTimer();
     } catch (e) {

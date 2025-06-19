@@ -1,10 +1,10 @@
 import 'package:get/get.dart';
-import '../../services/auth_service_msg91.dart';
+import '../../services/firebase_auth_service.dart';
 import '../../routes/app_routes.dart';
 import '../../main.dart'; // For appPrint function
 
 class LoginViewModel extends GetxController {
-  final AuthServiceMSG91 _authService = Get.find<AuthServiceMSG91>();
+  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
 
   // Observable properties
   final RxString phoneNumber = ''.obs;
@@ -39,22 +39,36 @@ class LoginViewModel extends GetxController {
     errorMessage.value = '';
 
     try {
-      final result = await _authService.sendOTP(phoneNumber.value);
-
-      if (result['success']) {
-        sessionId.value = result['sessionId'];
-        // Navigate to OTP verification screen
-        Get.toNamed(
-          AppRoutes.VERIFY_OTP,
-          arguments: {
-            'phoneNumber': phoneNumber.value,
-            'sessionId': sessionId.value,
-          },
-        );
-        appPrint('OTP sent successfully to ${phoneNumber.value}');
-      } else {
-        _showError(result['message'] ?? 'Failed to send OTP');
-      }
+      await _authService.sendOTP(
+        phoneNumber: phoneNumber.value,
+        verificationCompleted: (credential) async {
+          // Auto-verification completed (Android only)
+          appPrint('Auto-verification completed');
+          // Handle auto verification if needed
+          // You might want to automatically verify the user here
+        },
+        verificationFailed: (exception) async {
+          appPrint('Verification failed: ${exception.message}');
+          _showError(exception.message ?? 'Verification failed');
+        },
+        codeSent: (verificationId, resendToken) async {
+          sessionId.value = verificationId;
+          // Navigate to OTP verification screen
+          Get.toNamed(
+            AppRoutes.VERIFY_OTP,
+            arguments: {
+              'phoneNumber': phoneNumber.value,
+              'sessionId': sessionId.value,
+            },
+          );
+          appPrint('OTP sent successfully to ${phoneNumber.value}');
+        },
+        codeAutoRetrievalTimeout: (verificationId) async {
+          appPrint(
+              'Auto-retrieval timeout for verification ID: $verificationId');
+          sessionId.value = verificationId;
+        },
+      );
     } catch (e) {
       appPrint('Error sending OTP: $e');
       _showError('Failed to send OTP. Please try again.');

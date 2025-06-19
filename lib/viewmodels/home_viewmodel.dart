@@ -1,9 +1,10 @@
 import 'package:get/get.dart';
-import '../controllers/auth_controller_msg91.dart';
+import '../controllers/auth_controller_firebase.dart';
 import '../services/navigation_service.dart';
 
 class HomeViewModel extends GetxController {
-  final AuthControllerMSG91 _authController = Get.find<AuthControllerMSG91>();
+  final AuthControllerFirebase _authController =
+      Get.find<AuthControllerFirebase>();
   final NavigationService _navigationService = Get.find<NavigationService>();
 
   // Reactive variables
@@ -21,7 +22,8 @@ class HomeViewModel extends GetxController {
   Future<void> fetchUserData() async {
     isLoading.value = true;
     try {
-      await _authController.refreshUserData();
+      // Firebase auth controller automatically manages user data
+      // No need to manually refresh
     } catch (e) {
       // Handle error
     } finally {

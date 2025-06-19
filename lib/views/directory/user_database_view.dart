@@ -13,8 +13,13 @@ class UserDatabaseView extends StatefulWidget {
 }
 
 class _UserDatabaseViewState extends State<UserDatabaseView> {
-  final UserDatabaseService _userDatabaseService =
-      Get.find<UserDatabaseService>();
+  UserDatabaseService? _userDatabaseService;
+
+  UserDatabaseService get userDatabaseService {
+    _userDatabaseService ??= Get.find<UserDatabaseService>();
+    return _userDatabaseService!;
+  }
+
   final TextEditingController _searchController = TextEditingController();
 
   final RxList<Map<String, dynamic>> _users = <Map<String, dynamic>>[].obs;
@@ -45,9 +50,9 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
   Future<void> _loadUsers() async {
     _isLoading.value = true;
     try {
-      final users = await _userDatabaseService.getAllUsers();
+      final users = await userDatabaseService.getAllUsers();
       final transformedUsers = users.map((userData) {
-        return _userDatabaseService.transformUserForDisplay(userData);
+        return userDatabaseService.transformUserForDisplay(userData);
       }).toList();
 
       _users.assignAll(transformedUsers);
@@ -125,7 +130,7 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'Search users...',
+                    hintText: 'search_users'.tr,
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -283,7 +288,7 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
 
   Color _getUserTypeColor(UserType? userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return Colors.orange;
       case UserType.fleetOwner:
         return Colors.blue;

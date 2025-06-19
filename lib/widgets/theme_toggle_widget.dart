@@ -20,6 +20,7 @@ class ThemeToggleWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ThemeController>(
+      id: 'theme_toggle', // Specific ID to prevent unnecessary rebuilds
       builder: (themeController) {
         if (isCompact) {
           return _buildCompactToggle(themeController);
