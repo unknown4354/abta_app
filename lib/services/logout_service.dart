@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../controllers/auth_controller_msg91.dart';
-import '../services/auth_service_msg91.dart';
+import '../controllers/auth_controller_firebase.dart';
+import '../services/firebase_auth_service.dart';
 
 /// LogoutService handles secure logout operations
 ///
@@ -34,11 +34,11 @@ class LogoutService extends GetxService {
       _isLoggingOut.value = true;
       _logoutReason.value = reason;
 
-      // Get the auth controller
-      final authController = Get.find<AuthControllerMSG91>();
+      // Get the Firebase auth controller
+      final authController = Get.find<AuthControllerFirebase>();
 
       // Perform the logout
-      await authController.signOut();
+      await authController.logout();
 
       // Clear any additional data
       await _clearNonEssentialPreferences();
@@ -124,7 +124,7 @@ class LogoutService extends GetxService {
       await prefs.remove('lastLoginTimestamp');
 
       // Clear any cached user data
-      final authService = Get.find<AuthServiceMSG91>();
+      final authService = Get.find<FirebaseAuthService>();
       await authService.signOut();
     } catch (e) {
       debugPrint('Error clearing all user data: $e');
@@ -142,16 +142,16 @@ class LogoutService extends GetxService {
   Future<bool> showLogoutConfirmation() async {
     return await Get.dialog<bool>(
           AlertDialog(
-            title: const Text('Confirm Logout'),
-            content: const Text('Are you sure you want to logout?'),
+            title: Text('confirm_logout'.tr),
+            content: Text('are_you_sure_logout'.tr),
             actions: [
               TextButton(
                 onPressed: () => Get.back(result: false),
-                child: const Text('Cancel'),
+                child: Text('cancel'.tr),
               ),
               TextButton(
                 onPressed: () => Get.back(result: true),
-                child: const Text('Logout'),
+                child: Text('logout'.tr),
               ),
             ],
           ),

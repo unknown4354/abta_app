@@ -5,8 +5,9 @@ import 'app_middleware.dart';
 
 // Views
 import '../views/home/home_view.dart';
-import '../views/login/login_view_msg91.dart';
-import '../views/registration/registration_view_msg91.dart';
+import '../views/login/login_view_firebase.dart';
+import '../views/registration/registration_view_firebase.dart';
+import '../views/registration/dynamic_registration_view.dart';
 import '../views/profile/profile_view.dart';
 import '../views/splash/splash_view.dart';
 import '../views/language/language_view.dart';
@@ -30,6 +31,9 @@ import '../views/transporters/verified_transporter_view.dart';
 import '../views/drivers/driver_results_view.dart';
 import '../views/theme_demo/theme_demo_view.dart';
 import '../views/otp/otp_verification_view.dart';
+import '../views/registration/role_selection_view.dart';
+import '../views/registration/smart_registration_view.dart';
+import '../views/registration/role_details_view.dart';
 
 // Bindings
 import '../bindings/home_binding.dart';
@@ -47,7 +51,7 @@ import '../bindings/search_binding.dart';
 
 // Services
 import '../services/firebase_service.dart';
-import '../controllers/auth_controller_msg91.dart';
+import '../controllers/auth_controller_firebase.dart';
 
 /// Central Navigation Configuration
 ///
@@ -97,7 +101,7 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.LOGIN,
-      page: () => const LoginViewMSG91(),
+      page: () => const LoginViewFirebase(),
       binding: LoginBinding(),
       middlewares: [
         AuthGuard(),
@@ -107,7 +111,17 @@ class AppPages {
 
     GetPage(
       name: AppRoutes.REGISTER,
-      page: () => const RegistrationViewMSG91(),
+      page: () => const RegistrationViewFirebase(),
+      binding: RegistrationBinding(),
+      middlewares: [
+        AuthGuard(),
+        ErrorHandlingMiddleware(),
+      ],
+    ),
+
+    GetPage(
+      name: AppRoutes.DYNAMIC_REGISTER,
+      page: () => const DynamicRegistrationView(),
       binding: RegistrationBinding(),
       middlewares: [
         AuthGuard(),
@@ -126,6 +140,30 @@ class AppPages {
       name: AppRoutes.ROBUST_OTP,
       page: () => _buildRobustOTPView(),
       middlewares: [ErrorHandlingMiddleware()],
+    ),
+
+    GetPage(
+      name: AppRoutes.ROLE_SELECTION,
+      page: () => const RoleSelectionView(),
+      middlewares: [ErrorHandlingMiddleware()],
+    ),
+
+    GetPage(
+      name: AppRoutes.SMART_REGISTER,
+      page: () => const SmartRegistrationView(),
+      binding: RegistrationBinding(),
+      middlewares: [
+        ErrorHandlingMiddleware(),
+      ],
+    ),
+
+    GetPage(
+      name: AppRoutes.ROLE_DETAILS,
+      page: () => const RoleDetailsView(),
+      binding: RegistrationBinding(),
+      middlewares: [
+        ErrorHandlingMiddleware(),
+      ],
     ),
 
     GetPage(
@@ -432,10 +470,10 @@ class AppPages {
 
         if (snapshot.hasError) {
           debugPrint('Error determining initial route: ${snapshot.error}');
-          return const LoginViewMSG91();
+          return const LoginViewFirebase();
         }
 
-        return snapshot.data ?? const LoginViewMSG91();
+        return snapshot.data ?? const LoginViewFirebase();
       },
     );
   }
@@ -446,16 +484,16 @@ class AppPages {
       await Future.delayed(const Duration(milliseconds: 500));
 
       final authService = Get.find<FirebaseService>();
-      final authController = Get.find<AuthControllerMSG91>();
+      final authController = Get.find<AuthControllerFirebase>();
 
       if (authService.user.value != null || authController.isAuthenticated) {
         return const HomeView();
       } else {
-        return const LoginViewMSG91();
+        return const LoginViewFirebase();
       }
     } catch (e) {
       debugPrint('Error in _determineInitialRoute: $e');
-      return const LoginViewMSG91();
+      return const LoginViewFirebase();
     }
   }
 
@@ -468,7 +506,7 @@ class AppPages {
   }
 
   static Widget _buildAuthView() {
-    return const LoginViewMSG91();
+    return const LoginViewFirebase();
   }
 
   static Widget _buildOTPVerificationView() {

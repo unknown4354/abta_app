@@ -500,7 +500,7 @@ class BrokerDetailsView extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _contactBroker(data),
                 icon: const Icon(Icons.call),
-                label: const Text('Contact Broker'),
+                label: Text('contact_broker'.tr),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal,
                   foregroundColor: Colors.white,
@@ -516,7 +516,7 @@ class BrokerDetailsView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _requestQuote(data),
                 icon: const Icon(Icons.request_quote),
-                label: const Text('Request Quote'),
+                label: Text('request_quote'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.teal,
                   side: const BorderSide(color: Colors.teal),
@@ -535,7 +535,7 @@ class BrokerDetailsView extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _reportBroker(data),
             icon: const Icon(Icons.report),
-            label: const Text('Report Issue'),
+            label: Text('report_issue'.tr),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),

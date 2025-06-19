@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../controllers/auth_controller.dart';
+import '../../controllers/auth_controller_firebase.dart';
 import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
 import 'login_activity_view.dart';
@@ -11,7 +11,7 @@ class SecurityView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authController = Get.find<AuthController>();
+    final authController = Get.find<AuthControllerFirebase>();
     final profileService = Get.find<ProfileService>();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
@@ -262,34 +262,34 @@ class SecurityView extends StatelessWidget {
     final _confirmPasswordController = TextEditingController();
 
     return AlertDialog(
-      title: Text('Change Password', style: TextStyle(color: textColor)),
+      title: Text('change_password'.tr, style: TextStyle(color: textColor)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _currentPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Current Password',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'current_password'.tr,
+                border: const OutlineInputBorder(),
               ),
               obscureText: true,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _newPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'New Password',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'new_password'.tr,
+                border: const OutlineInputBorder(),
               ),
               obscureText: true,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _confirmPasswordController,
-              decoration: const InputDecoration(
-                labelText: 'Confirm New Password',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: 'confirm_new_password'.tr,
+                border: const OutlineInputBorder(),
               ),
               obscureText: true,
             ),
@@ -370,7 +370,7 @@ class SecurityView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => NavigationUtils.pop(context),
-            child: const Text('Cancel'),
+            child: Text('cancel'.tr),
           ),
           Obx(() => TextButton(
                 onPressed: profileService.isLoading.value

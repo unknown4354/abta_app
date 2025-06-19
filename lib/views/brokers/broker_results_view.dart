@@ -12,7 +12,13 @@ import '../../models/user_type.dart';
 import '../../mixins/searchable_mixin.dart';
 
 class BrokerResultsController extends GetxController with SearchableMixin {
-  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  UserDatabaseService? _userService;
+
+  UserDatabaseService get userService {
+    _userService ??= Get.find<UserDatabaseService>();
+    return _userService!;
+  }
+
   final RxBool isLoading = false.obs;
 
   @override
@@ -26,7 +32,7 @@ class BrokerResultsController extends GetxController with SearchableMixin {
   Future<void> _loadBrokers() async {
     isLoading.value = true;
     try {
-      final users = await _userService.searchUsers(
+      final users = await userService.searchUsers(
         '',
         userType: UserType.broker,
       );

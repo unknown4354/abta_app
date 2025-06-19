@@ -79,7 +79,7 @@ fi
 
 # Build for Web
 print_status "Building Web Release..."
-flutter build web --release --base-href "/" --web-renderer canvaskit
+flutter build web --release --base-href "/" --web-renderer html
 
 # Build for Windows (only on Windows)
 if [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "win32" ]]; then
@@ -163,7 +163,7 @@ $(ls -la "$DIST_DIR")
 Platform Support:
 - Android: APK and App Bundle
 - iOS: IPA (requires code signing)
-- Web: PWA with CanvasKit renderer
+- Web: PWA with HTML renderer
 - Windows: Executable
 - Linux: Executable  
 - macOS: App bundle

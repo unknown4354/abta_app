@@ -8,7 +8,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../controllers/theme_controller.dart';
 import '../controllers/language_controller.dart';
-import '../controllers/auth_controller_msg91.dart';
+import '../controllers/auth_controller_firebase.dart';
 import '../services/logout_service.dart';
 import '../utils/navigation_utils.dart';
 
@@ -18,7 +18,8 @@ class SettingsService extends GetxController {
   // Use lazy loading for controllers to avoid initialization order issues
   ThemeController get _themeController => Get.find<ThemeController>();
   LanguageController get _languageController => Get.find<LanguageController>();
-  AuthControllerMSG91 get _authController => Get.find<AuthControllerMSG91>();
+  AuthControllerFirebase get _authController =>
+      Get.find<AuthControllerFirebase>();
   LogoutService get _logoutService => Get.find<LogoutService>();
 
   // Observable variables
@@ -438,7 +439,7 @@ class SettingsService extends GetxController {
           children: [
             Icon(Icons.info_outline, color: Get.theme.primaryColor),
             const SizedBox(width: 8),
-            const Text('About ABTA'),
+            Text('about_abta'.tr),
           ],
         ),
         content: SizedBox(
@@ -493,14 +494,14 @@ class SettingsService extends GetxController {
         actions: [
           TextButton(
             onPressed: () => Get.back(),
-            child: const Text('Close'),
+            child: Text('close'.tr),
           ),
           TextButton(
             onPressed: () {
               Get.back();
               shareApp();
             },
-            child: const Text('Share App'),
+            child: Text('share_app'.tr),
           ),
         ],
       ),

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../controllers/theme_service.dart';
-import '../../controllers/auth_controller_msg91.dart';
-import '../../services/auth_service_msg91.dart';
+import '../../controllers/auth_controller_firebase.dart';
+import '../../services/firebase_auth_service.dart';
 import '../../routes/app_routes.dart';
 import 'dart:async';
 
@@ -30,8 +30,8 @@ class _SplashViewState extends State<SplashView> {
       await _waitForServicesInitialization();
 
       // Get auth services
-      final authService = Get.find<AuthServiceMSG91>();
-      final authController = Get.find<AuthControllerMSG91>();
+      final authService = Get.find<FirebaseAuthService>();
+      final authController = Get.find<AuthControllerFirebase>();
 
       // Check if user is authenticated
       if (authService.isAuthenticated || authController.isAuthenticated) {
@@ -58,8 +58,8 @@ class _SplashViewState extends State<SplashView> {
     // Wait for services to be initialized with retry logic
     for (int i = 0; i < 10; i++) {
       try {
-        final authService = Get.find<AuthServiceMSG91>();
-        final authController = Get.find<AuthControllerMSG91>();
+        final authService = Get.find<FirebaseAuthService>();
+        final authController = Get.find<AuthControllerFirebase>();
 
         // Check if controller is initialized
         if (authController.isInitialized) {

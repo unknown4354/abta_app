@@ -37,7 +37,8 @@ function Write-Error {
 try {
     $flutterVersion = flutter --version | Select-String "Flutter" | Select-Object -First 1
     Write-Status "Using $flutterVersion"
-} catch {
+}
+catch {
     Write-Error "Flutter is not installed or not in PATH"
     exit 1
 }
@@ -81,7 +82,7 @@ if (-not $WebOnly) {
 if (-not $AndroidOnly) {
     # Build for Web
     Write-Status "Building Web Release..."
-    flutter build web --release --base-href "/" --web-renderer canvaskit
+    flutter build web --release --base-href "/" --web-renderer html
 }
 
 # Create distribution directory
@@ -127,7 +128,7 @@ $(Get-ChildItem $distDir | Format-Table -AutoSize | Out-String)
 
 Platform Support:
 - Android: APK and App Bundle
-- Web: PWA with CanvasKit renderer
+- Web: PWA with HTML renderer
 - Windows: Executable
 
 Deployment Notes:

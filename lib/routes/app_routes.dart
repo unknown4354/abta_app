@@ -14,8 +14,12 @@ abstract class AppRoutes {
   static const String AUTH = '/auth';
   static const String LOGIN = '/auth/login';
   static const String REGISTER = '/auth/register';
+  static const String DYNAMIC_REGISTER = '/auth/dynamic-register';
   static const String VERIFY_OTP = '/auth/verify-otp';
   static const String ROBUST_OTP = '/auth/robust-otp';
+  static const String ROLE_SELECTION = '/auth/role-selection';
+  static const String SMART_REGISTER = '/auth/smart-register';
+  static const String ROLE_DETAILS = '/auth/role-details';
   static const String FORGOT_PASSWORD = '/auth/forgot-password';
 
   // Main App Routes
@@ -76,8 +80,12 @@ abstract class AppRoutes {
         AUTH,
         LOGIN,
         REGISTER,
+        DYNAMIC_REGISTER,
         VERIFY_OTP,
         ROBUST_OTP,
+        ROLE_SELECTION,
+        SMART_REGISTER,
+        ROLE_DETAILS,
         FORGOT_PASSWORD,
       ];
 

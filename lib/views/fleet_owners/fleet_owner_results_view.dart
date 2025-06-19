@@ -10,7 +10,13 @@ import '../../models/user_type.dart';
 import '../../mixins/searchable_mixin.dart';
 
 class FleetOwnerResultsController extends GetxController with SearchableMixin {
-  final UserDatabaseService _userService = Get.find<UserDatabaseService>();
+  UserDatabaseService? _userService;
+
+  UserDatabaseService get userService {
+    _userService ??= Get.find<UserDatabaseService>();
+    return _userService!;
+  }
+
   final RxBool isLoading = false.obs;
 
   @override
@@ -24,7 +30,7 @@ class FleetOwnerResultsController extends GetxController with SearchableMixin {
   Future<void> _loadFleetOwners() async {
     isLoading.value = true;
     try {
-      final users = await _userService.searchUsers(
+      final users = await userService.searchUsers(
         '',
         userType: UserType.fleetOwner,
       );
@@ -189,12 +195,21 @@ class FleetOwnerResultsView extends StatelessWidget {
                 child: ListView.builder(
                   padding: const EdgeInsets.only(bottom: 16),
                   itemCount: controller.filteredData.length,
+                  cacheExtent: 250.0, // Optimize cache extent
+                  addRepaintBoundaries: true, // Prevent unnecessary repaints
+                  addAutomaticKeepAlives: false, // Improve memory usage
+                  physics:
+                      const AlwaysScrollableScrollPhysics(), // Better scroll performance
                   itemBuilder: (context, index) {
                     final fleetOwner = controller.filteredData[index];
-                    return UserDatabaseTile(
-                      userData: fleetOwner,
-                      onTap: () =>
-                          controller.navigateToFleetOwnerDetail(fleetOwner),
+                    // Wrap each item in RepaintBoundary for performance
+                    return RepaintBoundary(
+                      key: ValueKey('fleet_owner_${fleetOwner['id'] ?? index}'),
+                      child: UserDatabaseTile(
+                        userData: fleetOwner,
+                        onTap: () =>
+                            controller.navigateToFleetOwnerDetail(fleetOwner),
+                      ),
                     );
                   },
                 ),

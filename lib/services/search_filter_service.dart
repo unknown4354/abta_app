@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/user_type.dart';
 
@@ -278,7 +277,18 @@ class SearchFilterService extends GetxService {
       final itemUserType = item['userType']?.toString() ?? '';
       final itemUserTypeDisplay = item['userTypeDisplay']?.toString() ?? '';
 
-      // Match by userType enum string
+      // Check for multiple roles (new format)
+      final itemUserRoles = item['userRoles'];
+      if (itemUserRoles is List) {
+        // Check if any of the user's roles match the search type
+        for (var role in itemUserRoles) {
+          if (role.toString() == userType.toString()) {
+            return true;
+          }
+        }
+      }
+
+      // Match by primary userType enum string (backward compatibility)
       if (itemUserType == userType.toString()) {
         return true;
       }
@@ -565,7 +575,7 @@ class SearchFilterService extends GetxService {
   /// Get available filter options for user type
   Map<String, List<String>> getFilterOptions(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return {
           'vehicleType': [
             'Heavy Truck',

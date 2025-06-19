@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:get/get.dart';
 import 'dart:async';
 import 'dart:io';
@@ -12,6 +13,7 @@ class FirebaseService extends GetxService {
   static bool get isInitialized => _initialized;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   // Observable user state - using a simple Map since we're not using Firebase Auth
   final RxMap<String, dynamic> user = <String, dynamic>{}.obs;
@@ -26,7 +28,7 @@ class FirebaseService extends GetxService {
   @override
   void onInit() {
     super.onInit();
-    // Initialize with empty user since we're using MSG91 for auth
+    // Initialize with empty user
     user.value = {};
   }
 
@@ -209,23 +211,119 @@ class FirebaseService extends GetxService {
     }
   }
 
-  // Simple file upload method (using base64 encoding for simplicity)
-  // In a real implementation, you would use Firebase Storage
+  // Upload file to Firebase Storage
   Future<String> uploadFile(File file, String path) async {
     try {
-      // For now, convert file to base64 and return as data URL
-      final bytes = await file.readAsBytes();
-      final base64String = base64Encode(bytes);
-      final mimeType = _getMimeType(file.path);
+      debugPrint('Uploading file to Firebase Storage: $path');
 
-      // Create a data URL
-      final dataUrl = 'data:$mimeType;base64,$base64String';
+      // Create a reference to the file location
+      final ref = _storage.ref().child(path);
 
-      debugPrint('File uploaded as base64 data URL: ${path}');
-      return dataUrl;
+      // Set metadata for the file
+      final metadata = SettableMetadata(
+        contentType: _getMimeType(file.path),
+        customMetadata: {
+          'uploadedAt': DateTime.now().toIso8601String(),
+        },
+      );
+
+      // Upload the file
+      final uploadTask = ref.putFile(file, metadata);
+
+      // Wait for upload to complete
+      final snapshot = await uploadTask;
+
+      // Get the download URL
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+
+      debugPrint('File uploaded successfully: $downloadUrl');
+      return downloadUrl;
     } catch (e) {
-      debugPrint('Error uploading file: $e');
+      debugPrint('Error uploading file to Firebase Storage: $e');
       throw Exception('Failed to upload file: ${e.toString()}');
+    }
+  }
+
+  // Upload file with progress tracking
+  Future<String> uploadFileWithProgress(
+    File file,
+    String path, {
+    Function(double)? onProgress,
+  }) async {
+    try {
+      debugPrint('Uploading file to Firebase Storage: $path');
+
+      // Create a reference to the file location
+      final ref = _storage.ref().child(path);
+
+      // Set metadata for the file
+      final metadata = SettableMetadata(
+        contentType: _getMimeType(file.path),
+        customMetadata: {
+          'uploadedAt': DateTime.now().toIso8601String(),
+        },
+      );
+
+      // Upload the file
+      final uploadTask = ref.putFile(file, metadata);
+
+      // Listen to upload progress
+      uploadTask.snapshotEvents.listen((TaskSnapshot snapshot) {
+        if (snapshot.totalBytes > 0 && onProgress != null) {
+          final progress = snapshot.bytesTransferred / snapshot.totalBytes;
+          onProgress(progress);
+          debugPrint(
+              'Upload progress: ${(progress * 100).toStringAsFixed(1)}% - ${snapshot.bytesTransferred}/${snapshot.totalBytes} bytes');
+        }
+      });
+
+      // Wait for upload to complete
+      final snapshot = await uploadTask;
+
+      // Get the download URL
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+
+      debugPrint('File uploaded successfully: $downloadUrl');
+      return downloadUrl;
+    } catch (e) {
+      debugPrint('Error uploading file to Firebase Storage: $e');
+      throw Exception('Failed to upload file: ${e.toString()}');
+    }
+  }
+
+  // Delete file from Firebase Storage
+  Future<void> deleteFile(String path) async {
+    try {
+      debugPrint('Deleting file from Firebase Storage: $path');
+      final ref = _storage.ref().child(path);
+      await ref.delete();
+      debugPrint('File deleted successfully: $path');
+    } catch (e) {
+      debugPrint('Error deleting file from Firebase Storage: $e');
+      throw Exception('Failed to delete file: ${e.toString()}');
+    }
+  }
+
+  // Upload multiple files
+  Future<List<String>> uploadMultipleFiles(
+      List<File> files, String basePath) async {
+    try {
+      final List<String> downloadUrls = [];
+
+      for (int i = 0; i < files.length; i++) {
+        final file = files[i];
+        final fileName =
+            '${DateTime.now().millisecondsSinceEpoch}_$i.${file.path.split('.').last}';
+        final filePath = '$basePath/$fileName';
+
+        final downloadUrl = await uploadFile(file, filePath);
+        downloadUrls.add(downloadUrl);
+      }
+
+      return downloadUrls;
+    } catch (e) {
+      debugPrint('Error uploading multiple files: $e');
+      throw Exception('Failed to upload files: ${e.toString()}');
     }
   }
 

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_firebase.dart';
 import '../services/navigation_service.dart';
 
 class ProfileViewModel extends GetxController {
-  final AuthController _authController = Get.find<AuthController>();
+  final AuthControllerFirebase _authController =
+      Get.find<AuthControllerFirebase>();
   final NavigationService _navigationService = Get.find<NavigationService>();
 
   // Form controllers

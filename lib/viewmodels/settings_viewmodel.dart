@@ -1,12 +1,13 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../controllers/theme_controller.dart';
-import '../controllers/auth_controller.dart';
+import '../controllers/auth_controller_firebase.dart';
 import '../services/navigation_service.dart';
 
 class SettingsViewModel extends GetxController {
   final ThemeController _themeController = Get.find<ThemeController>();
-  final AuthController _authController = Get.find<AuthController>();
+  final AuthControllerFirebase _authController =
+      Get.find<AuthControllerFirebase>();
   final NavigationService _navigationService = Get.find<NavigationService>();
 
   // Reactive variables

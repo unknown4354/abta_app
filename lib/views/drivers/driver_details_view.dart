@@ -492,7 +492,7 @@ class DriverDetailsView extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: () => _makePhoneCall(data['phone']),
             icon: const Icon(Icons.phone),
-            label: const Text('Call'),
+            label: Text('call'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,
@@ -508,7 +508,7 @@ class DriverDetailsView extends StatelessWidget {
           child: ElevatedButton.icon(
             onPressed: () => _sendMessage(data),
             icon: const Icon(Icons.message),
-            label: const Text('Message'),
+            label: Text('message'.tr),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.blue,
               foregroundColor: Colors.white,

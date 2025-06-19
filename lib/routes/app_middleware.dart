@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../services/auth_service_msg91.dart';
-import '../controllers/auth_controller_msg91.dart';
+import '../services/firebase_auth_service.dart';
+import '../controllers/auth_controller_firebase.dart';
 import 'app_routes.dart';
 
 /// Authentication Guard Middleware
@@ -11,7 +11,7 @@ import 'app_routes.dart';
 /// without being authenticated, they will be redirected to the login page.
 class AuthGuard extends GetMiddleware {
   @override
-  int? priority = 1;
+  int? get priority => 1;
 
   @override
   RouteSettings? redirect(String? route) {
@@ -19,19 +19,19 @@ class AuthGuard extends GetMiddleware {
 
     try {
       // Try to get auth services, but handle if they're not ready
-      AuthServiceMSG91? authService;
-      AuthControllerMSG91? authController;
+      FirebaseAuthService? authService;
+      AuthControllerFirebase? authController;
 
       try {
-        authService = Get.find<AuthServiceMSG91>();
+        authService = Get.find<FirebaseAuthService>();
       } catch (e) {
-        debugPrint('AuthGuard: AuthServiceMSG91 not ready yet');
+        debugPrint('AuthGuard: FirebaseAuthService not ready yet');
       }
 
       try {
-        authController = Get.find<AuthControllerMSG91>();
+        authController = Get.find<AuthControllerFirebase>();
       } catch (e) {
-        debugPrint('AuthGuard: AuthControllerMSG91 not ready yet');
+        debugPrint('AuthGuard: AuthControllerFirebase not ready yet');
       }
 
       // Check if the route requires authentication
@@ -57,7 +57,21 @@ class AuthGuard extends GetMiddleware {
           return null;
         }
 
+        // If user is authenticated, check if they're a new user who needs registration
         if (authService.isAuthenticated || authController.isAuthenticated) {
+          // Allow new users to access registration routes
+          if ((route == AppRoutes.REGISTER ||
+                  route == AppRoutes.DYNAMIC_REGISTER ||
+                  route == AppRoutes.ROLE_SELECTION ||
+                  route == AppRoutes.SMART_REGISTER ||
+                  route == AppRoutes.ROLE_DETAILS) &&
+              authController.isNewUser) {
+            debugPrint(
+                'AuthGuard: Allowing new user to access registration route: $route');
+            return null;
+          }
+
+          // For other auth routes, redirect authenticated users to home
           debugPrint(
               'AuthGuard: Redirecting to home - user already authenticated');
           return const RouteSettings(name: AppRoutes.HOME);
@@ -82,7 +96,7 @@ class AuthGuard extends GetMiddleware {
 /// status and app state.
 class InitialRouteMiddleware extends GetMiddleware {
   @override
-  int? priority = 0; // Highest priority
+  int? get priority => 0; // Highest priority
 
   @override
   RouteSettings? redirect(String? route) {
@@ -95,19 +109,20 @@ class InitialRouteMiddleware extends GetMiddleware {
       }
 
       // Try to get auth services, but handle if they're not ready
-      AuthServiceMSG91? authService;
-      AuthControllerMSG91? authController;
+      FirebaseAuthService? authService;
+      AuthControllerFirebase? authController;
 
       try {
-        authService = Get.find<AuthServiceMSG91>();
+        authService = Get.find<FirebaseAuthService>();
       } catch (e) {
-        debugPrint('InitialRouteMiddleware: AuthServiceMSG91 not ready yet');
+        debugPrint('InitialRouteMiddleware: FirebaseAuthService not ready yet');
       }
 
       try {
-        authController = Get.find<AuthControllerMSG91>();
+        authController = Get.find<AuthControllerFirebase>();
       } catch (e) {
-        debugPrint('InitialRouteMiddleware: AuthControllerMSG91 not ready yet');
+        debugPrint(
+            'InitialRouteMiddleware: AuthControllerFirebase not ready yet');
       }
 
       // If services aren't ready, go to splash to wait for initialization
@@ -162,7 +177,7 @@ class InitialRouteMiddleware extends GetMiddleware {
 /// This middleware handles unknown routes and navigation errors.
 class ErrorHandlingMiddleware extends GetMiddleware {
   @override
-  int? priority = 99; // Lowest priority
+  int? get priority => 99; // Lowest priority
 
   @override
   RouteSettings? redirect(String? route) {
@@ -190,7 +205,7 @@ class ErrorHandlingMiddleware extends GetMiddleware {
 /// This middleware restricts access to development tools in production builds.
 class DevToolsMiddleware extends GetMiddleware {
   @override
-  int? priority = 2;
+  int? get priority => 2;
 
   @override
   RouteSettings? redirect(String? route) {
@@ -221,7 +236,7 @@ class DevToolsMiddleware extends GetMiddleware {
 /// pages when necessary.
 class NetworkMiddleware extends GetMiddleware {
   @override
-  int? priority = 3;
+  int? get priority => 3;
 
   @override
   RouteSettings? redirect(String? route) {

@@ -209,7 +209,7 @@ class FilterChipsRow extends StatelessWidget {
     ];
 
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         baseFilters.addAll([
           {
             'key': 'vehicleType',
@@ -390,14 +390,14 @@ class AdvancedFilterSheet extends StatelessWidget {
                     searchService.clearAllFilters();
                     Get.back();
                   },
-                  child: const Text('Clear All'),
+                  child: Text('clear_all'.tr),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Get.back(),
-                  child: const Text('Apply Filters'),
+                  child: Text('apply_filters'.tr),
                 ),
               ),
             ],
@@ -491,9 +491,9 @@ class AdvancedFilterSheet extends StatelessWidget {
                 ),
               ),
               items: [
-                const DropdownMenuItem<String>(
+                DropdownMenuItem<String>(
                   value: null,
-                  child: Text('Any'),
+                  child: Text('any'.tr),
                 ),
                 ...options.map((option) => DropdownMenuItem<String>(
                       value: option,

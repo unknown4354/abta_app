@@ -1,0 +1,147 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Production Security Rules - Properly restrict access
+    
+    // Helper functions for better security
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isValidUserData() {
+      return request.resource.data.keys().hasAll(['name', 'phoneNumber', 'userType']) &&
+             request.resource.data.name is string &&
+             request.resource.data.phoneNumber is string &&
+             request.resource.data.userType is string;
+    }
+    
+    // Users collection - Secure access only to own data
+    match /users/{userId} {
+      // Allow reading own user data
+      allow read: if isOwner(userId);
+      
+      // Allow creating new user during registration (with validation)
+      allow create: if isAuthenticated() && 
+                   isOwner(userId) && 
+                   isValidUserData();
+      
+      // Allow updating own user data (with validation)
+      allow update: if isOwner(userId) && 
+                   isValidUserData() &&
+                   // Prevent changing critical fields
+                   request.resource.data.diff(resource.data).affectedKeys()
+                     .hasAll(['name', 'email', 'profilePhotoUrl', 'address', 'city', 'state', 'pincode', 'experience', 'languages', 'alternatePhone', 'whatsappNumber']) == false ||
+                   request.resource.data.diff(resource.data).affectedKeys()
+                     .hasAny(['id', 'phoneNumber', 'createdAt']) == false;
+      
+      // Prevent deletion of user accounts (data retention policy)
+      allow delete: if false;
+    }
+    
+    // Public directory for search functionality - Read-only with authentication
+    match /publicDirectory/{userId} {
+      // Allow reading directory entries only when authenticated
+      allow read: if isAuthenticated();
+      
+      // Allow users to update their own directory entry
+      allow write: if isOwner(userId) && isAuthenticated();
+      
+      // Prevent deletion
+      allow delete: if false;
+    }
+    
+    // Role-specific collections for efficient queries
+    match /drivers/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isAuthenticated();
+      allow delete: if false;
+    }
+    
+    match /fleet_owners/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isAuthenticated();
+      allow delete: if false;
+    }
+    
+    match /brokers/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isAuthenticated();
+      allow delete: if false;
+    }
+    
+    match /transporters/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) && isAuthenticated();
+      allow delete: if false;
+    }
+    
+    // User verification requests - Secure verification process
+    match /verificationRequests/{requestId} {
+      // Allow reading own verification requests
+      allow read: if isAuthenticated() && 
+                 resource.data.userId == request.auth.uid;
+      
+      // Allow creating verification requests for own account
+      allow create: if isAuthenticated() && 
+                   request.resource.data.userId == request.auth.uid;
+      
+      // Prevent updates and deletions (audit trail)
+      allow update, delete: if false;
+    }
+    
+    // Reviews and ratings - Secure review system
+    match /reviews/{reviewId} {
+      // Allow reading all reviews (public information)
+      allow read: if isAuthenticated();
+      
+      // Allow creating reviews only for authenticated users
+      allow create: if isAuthenticated() && 
+                   request.resource.data.reviewerId == request.auth.uid &&
+                   request.resource.data.keys().hasAll(['reviewerId', 'reviewedUserId', 'rating', 'comment']) &&
+                   request.resource.data.rating is number &&
+                   request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
+      
+      // Allow updating only own reviews
+      allow update: if isAuthenticated() && 
+                   resource.data.reviewerId == request.auth.uid;
+      
+      // Prevent deletion of reviews (data integrity)
+      allow delete: if false;
+    }
+    
+    // App settings - Read-only for users
+    match /appSettings/{settingId} {
+      allow read: if isAuthenticated();
+      // Only admin can write (implement admin role check if needed)
+      allow write: if false;
+    }
+    
+    // User sessions for security monitoring
+    match /userSessions/{sessionId} {
+      // Allow users to read/write only their own sessions
+      allow read, write: if isAuthenticated() && 
+                        resource.data.userId == request.auth.uid;
+      
+      // Allow creating new sessions
+      allow create: if isAuthenticated() && 
+                   request.resource.data.userId == request.auth.uid;
+    }
+    
+    // Analytics and usage data (anonymous)
+    match /analytics/{document=**} {
+      // Allow reading aggregate analytics
+      allow read: if isAuthenticated();
+      // Only system can write analytics
+      allow write: if false;
+    }
+    
+    // Deny all other operations by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+} 

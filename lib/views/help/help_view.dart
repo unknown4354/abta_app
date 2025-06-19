@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../utils/navigation_utils.dart';
 
 class HelpView extends StatelessWidget {
@@ -9,10 +10,20 @@ class HelpView extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final textColor = isDark ? Colors.white : const Color(0xFF212121);
 
+    // Debug: Print translation test
+    debugPrint('=== TRANSLATION DEBUG ===');
+    debugPrint('help_support translation: ${'help_support'.tr}');
+    debugPrint('Current locale: ${Get.locale}');
+    debugPrint('Fallback locale: ${Get.fallbackLocale}');
+    debugPrint('========================');
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Help & Support',
+          // Temporary fallback for testing
+          Get.locale?.languageCode == 'hi'
+              ? 'सहायता और समर्थन'
+              : 'Help & Support',
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -31,49 +42,79 @@ class HelpView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Debug translation widget
+              if (Get.locale?.languageCode == 'hi')
+                Container(
+                  padding: EdgeInsets.all(8),
+                  margin: EdgeInsets.only(bottom: 16),
+                  color: Colors.blue.withOpacity(0.1),
+                  child: Text(
+                    'Debug: Locale is Hindi. Translation test: ${'help_support'.tr}',
+                    style: TextStyle(fontSize: 12, color: Colors.blue),
+                  ),
+                ),
+
               _buildSection(
                 context,
-                'Frequently Asked Questions',
+                Get.locale?.languageCode == 'hi'
+                    ? 'अक्सर पूछे जाने वाले प्रश्न'
+                    : 'Frequently Asked Questions',
                 [
                   _buildFAQItem(
                     context,
-                    'How do I update my profile?',
-                    'To update your profile, go to the Profile tab and tap on "Edit Profile". You can modify your name, email, and phone number there.',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'मैं अपनी प्रोफाइल कैसे अपडेट करूं?'
+                        : 'How do I update my profile?',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'अपनी प्रोफाइल अपडेट करने के लिए, प्रोफाइल टैब पर जाएं और "प्रोफाइल संपादित करें" पर टैप करें। आप वहां अपना नाम, ईमेल और फोन नंबर बदल सकते हैं।'
+                        : 'To update your profile, go to the Profile tab and tap on "Edit Profile". You can modify your name, email, and phone number there.',
                   ),
                   _buildFAQItem(
                     context,
-                    'How do I change my password?',
-                    'To change your password, go to the Profile tab, tap on "Security", and select "Change Password".',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'मैं अपना पासवर्ड कैसे बदलूं?'
+                        : 'How do I change my password?',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'अपना पासवर्ड बदलने के लिए, प्रोफाइल टैब पर जाएं, "सुरक्षा" पर टैप करें और "पासवर्ड बदलें" चुनें।'
+                        : 'To change your password, go to the Profile tab, tap on "Security", and select "Change Password".',
                   ),
                   _buildFAQItem(
                     context,
-                    'How do I contact support?',
-                    'You can contact our support team by emailing support@abta.com or calling our helpline at +1 (555) 123-4567.',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'मैं सपोर्ट से कैसे संपर्क करूं?'
+                        : 'How do I contact support?',
+                    Get.locale?.languageCode == 'hi'
+                        ? 'आप support@abta.com पर ईमेल करके या हमारी हेल्पलाइन +1 (555) 123-4567 पर कॉल करके हमारी सपोर्ट टीम से संपर्क कर सकते हैं।'
+                        : 'You can contact our support team by emailing support@abta.com or calling our helpline at +1 (555) 123-4567.',
                   ),
                 ],
               ),
               const SizedBox(height: 24),
               _buildSection(
                 context,
-                'Contact Us',
+                Get.locale?.languageCode == 'hi'
+                    ? 'हमसे संपर्क करें'
+                    : 'Contact Us',
                 [
                   _buildContactItem(
                     context,
                     Icons.email_outlined,
-                    'Email',
+                    Get.locale?.languageCode == 'hi' ? 'ईमेल' : 'Email',
                     'support@abta.com',
                   ),
                   _buildContactItem(
                     context,
                     Icons.phone_outlined,
-                    'Phone',
+                    Get.locale?.languageCode == 'hi' ? 'फोन' : 'Phone',
                     '+1 (555) 123-4567',
                   ),
                   _buildContactItem(
                     context,
                     Icons.location_on_outlined,
-                    'Address',
-                    '123 Business Street, Suite 100\nNew York, NY 10001',
+                    Get.locale?.languageCode == 'hi' ? 'पता' : 'Address',
+                    Get.locale?.languageCode == 'hi'
+                        ? '123 बिजनेस स्ट्रीट, सूट 100\nन्यूयॉर्क, NY 10001'
+                        : '123 Business Street, Suite 100\nNew York, NY 10001',
                   ),
                 ],
               ),
@@ -84,7 +125,8 @@ class HelpView extends StatelessWidget {
     );
   }
 
-  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+  Widget _buildSection(
+      BuildContext context, String title, List<Widget> children) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

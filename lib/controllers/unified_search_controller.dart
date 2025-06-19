@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import '../models/user_type.dart';
 import '../services/navigation_service.dart';
 import '../services/demo_data_service.dart';
@@ -9,10 +8,16 @@ import '../mixins/searchable_mixin.dart';
 
 class UnifiedSearchController extends GetxController with SearchableMixin {
   final NavigationService _navigationService = Get.find<NavigationService>();
-  late final UserDatabaseService _userDatabaseService;
+  UserDatabaseService? _userDatabaseService;
+
+  // Safe getter for UserDatabaseService
+  UserDatabaseService get userDatabaseService {
+    _userDatabaseService ??= Get.find<UserDatabaseService>();
+    return _userDatabaseService!;
+  }
 
   // Reactive variables
-  final Rx<UserType?> currentUserType = UserType.truckOwner.obs;
+  final Rx<UserType?> currentUserType = UserType.driver.obs;
   final RxString searchQuery = ''.obs;
   final RxBool isLoading = false.obs;
   final RxBool hasSearched = false.obs;
@@ -26,13 +31,7 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
   void onInit() {
     super.onInit();
 
-    // Initialize UserDatabaseService
-    try {
-      _userDatabaseService = Get.find<UserDatabaseService>();
-    } catch (e) {
-      debugPrint('UserDatabaseService not found, creating new instance');
-      _userDatabaseService = Get.put(UserDatabaseService());
-    }
+    // UserDatabaseService will be accessed lazily when needed
 
     // Get user type from arguments if provided
     final args = Get.arguments as Map<String, dynamic>?;
@@ -57,10 +56,10 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
       searchResults.assignAll(data);
     });
 
-    // Load initial data automatically to show users immediately
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      loadInitialData();
-    });
+    // Load initial data only when needed (lazy loading)
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   loadInitialData();
+    // });
   }
 
   @override
@@ -140,7 +139,7 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
       if (searchQuery.value.isNotEmpty) {
         debugPrint('Searching with query: ${searchQuery.value}');
         // Search users by query and user type
-        results = await _userDatabaseService.searchUsers(
+        results = await userDatabaseService.searchUsers(
           searchQuery.value,
           userType: currentUserType.value,
         );
@@ -148,14 +147,14 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
         debugPrint('Getting all users by type: ${currentUserType.value}');
         // Get all users by type
         results =
-            await _userDatabaseService.getUsersByType(currentUserType.value!);
+            await userDatabaseService.getUsersByType(currentUserType.value!);
       }
 
       debugPrint('Raw results from Firebase: ${results.length} users');
 
       // Transform the data for display
       final transformedResults = results.map((userData) {
-        return _userDatabaseService.transformUserForDisplay(userData);
+        return userDatabaseService.transformUserForDisplay(userData);
       }).toList();
 
       debugPrint('Transformed results: ${transformedResults.length} users');
@@ -227,7 +226,7 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
     }
 
     switch (currentUserType.value) {
-      case UserType.truckOwner:
+      case UserType.driver:
         _navigationService.toDriverDetails(userData);
         break;
       case UserType.fleetOwner:
@@ -254,7 +253,7 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
     }
 
     switch (currentUserType.value) {
-      case UserType.truckOwner:
+      case UserType.driver:
         _navigationService.navigateTo('/drivers');
         break;
       case UserType.fleetOwner:

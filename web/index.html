@@ -135,6 +135,36 @@
     </div>
 
     <script>
+      // Configure Flutter web renderer to use HTML renderer instead of CanvasKit
+      // This prevents the CanvasKit loading error
+      window.flutterConfiguration = {
+        renderer: "html",
+        // Enable service worker for PWA functionality
+        serviceWorker: {
+          serviceWorkerVersion: "1.0.0"
+        }
+      };
+
+      // Additional fallback configuration for older Flutter versions
+      window._flutter = window._flutter || {};
+      window._flutter.loader = window._flutter.loader || {};
+      window._flutter.loader.loadEntrypoint =
+        window._flutter.loader.loadEntrypoint ||
+        function (options) {
+          options = options || {};
+          options.renderer = "html"; // Force HTML renderer
+          return originalLoadEntrypoint(options);
+        };
+
+      // Override CanvasKit loading to prevent errors
+      if (typeof window.CanvasKitInit !== "undefined") {
+        const originalCanvasKitInit = window.CanvasKitInit;
+        window.CanvasKitInit = function () {
+          console.warn("CanvasKit loading bypassed - using HTML renderer");
+          return Promise.reject(new Error("Using HTML renderer instead"));
+        };
+      }
+
       // Hide loading indicator once Flutter app loads
       window.addEventListener("flutter-first-frame", function () {
         document.getElementById("loading").remove();

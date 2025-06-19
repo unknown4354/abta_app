@@ -181,6 +181,20 @@ class NavigationUtils {
     );
   }
 
+  /// Show info snackbar
+  static void showInfoSnackBar(
+    BuildContext context, {
+    required String message,
+    String title = 'Info',
+  }) {
+    showSnackBar(
+      context,
+      message: message,
+      title: title,
+      type: SnackBarType.info,
+    );
+  }
+
   /// Enhanced dialog with fallback mechanisms
   static Future<T?> showDialog<T>({
     required BuildContext context,

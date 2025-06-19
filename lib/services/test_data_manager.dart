@@ -6,7 +6,14 @@ import 'user_database_service.dart';
 class TestDataManager extends GetxService {
   static TestDataManager get to => Get.find();
 
-  final UserDatabaseService _userDatabaseService = UserDatabaseService.to;
+  late final UserDatabaseService _userDatabaseService;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // Initialize UserDatabaseService lazily
+    _userDatabaseService = Get.find<UserDatabaseService>();
+  }
 
   /// Insert test users for all user types with default counts
   Future<void> insertDefaultTestUsers() async {
@@ -81,7 +88,7 @@ class TestDataManager extends GetxService {
         'fleetOwners': stats[UserType.fleetOwner] ?? 0,
         'brokers': stats[UserType.broker] ?? 0,
         'transporters': stats[UserType.transporter] ?? 0,
-        'truckOwners': stats[UserType.truckOwner] ?? 0,
+        'drivers': stats[UserType.driver] ?? 0,
       };
 
       final total =
@@ -92,7 +99,7 @@ class TestDataManager extends GetxService {
       debugPrint('  Fleet Owners: ${result['fleetOwners']}');
       debugPrint('  Brokers: ${result['brokers']}');
       debugPrint('  Transporters: ${result['transporters']}');
-      debugPrint('  Truck Owners: ${result['truckOwners']}');
+      debugPrint('  Drivers: ${result['drivers']}');
       debugPrint('  Total: ${result['total']}');
 
       return result;

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../controllers/theme_service.dart';
@@ -9,7 +8,6 @@ import '../../models/user_type.dart';
 import '../../widgets/search_filter_widgets.dart';
 import '../../widgets/user_database_tile.dart';
 import '../../services/search_filter_service.dart';
-import '../../services/user_database_service.dart';
 import '../../services/test_data_manager.dart';
 
 class UnifiedSearchView extends StatelessWidget {
@@ -30,7 +28,7 @@ class UnifiedSearchView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Obx(() => Text(
-              'Search ${controller.currentUserType.value?.displayName ?? 'Users'}',
+              '${'search'.tr} ${controller.currentUserType.value?.displayName ?? 'search_users'.tr}',
               style: const TextStyle(fontWeight: FontWeight.bold),
             )),
         backgroundColor: ThemeService.cardColor,
@@ -199,8 +197,7 @@ class UnifiedSearchView extends StatelessWidget {
                     height: 48,
                     decoration: BoxDecoration(
                       color: _getUserTypeColor(
-                          controller.currentUserType.value ??
-                              UserType.truckOwner),
+                          controller.currentUserType.value ?? UserType.driver),
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: TextButton.icon(
@@ -210,7 +207,7 @@ class UnifiedSearchView extends StatelessWidget {
                       },
                       icon: Icon(
                           _getUserTypeIcon(controller.currentUserType.value ??
-                              UserType.truckOwner),
+                              UserType.driver),
                           color: Colors.white),
                       label: Text(
                         'Show ${controller.currentUserType.value?.displayName ?? 'Users'}',
@@ -518,7 +515,7 @@ class UnifiedSearchView extends StatelessWidget {
                         snackPosition: SnackPosition.BOTTOM,
                       );
                     },
-                    child: const Text('View Details'),
+                    child: Text('view_details'.tr),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -534,7 +531,7 @@ class UnifiedSearchView extends StatelessWidget {
                         colorText: Colors.white,
                       );
                     },
-                    child: const Text('Contact'),
+                    child: Text('contact'.tr),
                   ),
                 ),
               ],
@@ -547,7 +544,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   String _getSearchHint(UserType? userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return 'Search for driver by name, city, route...';
       case UserType.fleetOwner:
         return 'Search for fleet owner by name, city, route...';
@@ -562,7 +559,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   String _getShortUserTypeName(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return 'Drivers';
       case UserType.fleetOwner:
         return 'Fleet';
@@ -665,14 +662,14 @@ class UnifiedSearchView extends StatelessWidget {
                         Get.find<SearchFilterService>().clearAllFilters();
                         Get.back();
                       },
-                      child: const Text('Clear All'),
+                      child: Text('clear_all'.tr),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => Get.back(),
-                      child: const Text('Apply'),
+                      child: Text('apply'.tr),
                     ),
                   ),
                 ],
@@ -702,19 +699,19 @@ class UnifiedSearchView extends StatelessWidget {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: const Text('Insert Test Users'),
+        title: Text('insert_test_users'.tr),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Choose how many test users to create for each type:'),
+              Text('choose_test_users_count'.tr),
               const SizedBox(height: 16),
 
               // Quick options
               ListTile(
                 leading: const Icon(Icons.flash_on, color: Colors.green),
-                title: const Text('Quick Setup'),
-                subtitle: const Text('15 users of each type (45 total)'),
+                title: Text('quick_setup'.tr),
+                subtitle: Text('users_each_type'.tr),
                 onTap: () async {
                   Get.back();
                   Get.dialog(
@@ -753,24 +750,24 @@ class UnifiedSearchView extends StatelessWidget {
               ListTile(
                 leading: Icon(Icons.business,
                     color: _getUserTypeColor(UserType.fleetOwner)),
-                title: const Text('Fleet Owners Only'),
-                subtitle: const Text('Create 10 fleet owner test users'),
+                title: Text('fleet_owners_only'.tr),
+                subtitle: Text('create_fleet_owner_users'.tr),
                 onTap: () => _createTestUsersForType(UserType.fleetOwner, 10),
               ),
 
               ListTile(
                 leading: Icon(Icons.badge,
                     color: _getUserTypeColor(UserType.broker)),
-                title: const Text('Brokers Only'),
-                subtitle: const Text('Create 10 broker test users'),
+                title: Text('brokers_only'.tr),
+                subtitle: Text('create_broker_users'.tr),
                 onTap: () => _createTestUsersForType(UserType.broker, 10),
               ),
 
               ListTile(
                 leading: Icon(Icons.local_shipping,
                     color: _getUserTypeColor(UserType.transporter)),
-                title: const Text('Transporters Only'),
-                subtitle: const Text('Create 10 transporter test users'),
+                title: Text('transporters_only'.tr),
+                subtitle: Text('create_transporter_users'.tr),
                 onTap: () => _createTestUsersForType(UserType.transporter, 10),
               ),
 
@@ -779,8 +776,8 @@ class UnifiedSearchView extends StatelessWidget {
               // Custom option
               ListTile(
                 leading: const Icon(Icons.settings, color: Colors.blue),
-                title: const Text('Custom Amount'),
-                subtitle: const Text('Choose custom numbers for each type'),
+                title: Text('custom_amount'.tr),
+                subtitle: Text('choose_custom_numbers'.tr),
                 onTap: () => _showCustomTestDataDialog(),
               ),
             ],
@@ -839,7 +836,7 @@ class UnifiedSearchView extends StatelessWidget {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: const Text('Custom Test Data'),
+        title: Text('custom_test_data'.tr),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -927,7 +924,7 @@ class UnifiedSearchView extends StatelessWidget {
                 );
               }
             },
-            child: const Text('Create'),
+            child: Text('create'.tr),
           ),
         ],
       ),
@@ -986,7 +983,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   List<Widget> _buildUserTypeSpecificFilters(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return [
           _buildFilterSection(
             'Vehicle Type',
@@ -1040,7 +1037,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   Color _getUserTypeColor(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return Colors.orange;
       case UserType.fleetOwner:
         return Colors.blue;
@@ -1053,7 +1050,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   IconData _getUserTypeIcon(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return Icons.engineering;
       case UserType.fleetOwner:
         return Icons.business;
@@ -1072,7 +1069,7 @@ class UnifiedSearchView extends StatelessWidget {
     List<Map<String, dynamic>> filters = [];
 
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         filters = [
           {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
           {'key': 'location', 'label': 'Delhi', 'value': 'Delhi'},
@@ -1187,7 +1184,7 @@ class UnifiedSearchView extends StatelessWidget {
 
   List<Map<String, dynamic>> _getFiltersForUserType(UserType userType) {
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         return [
           {'icon': Icons.location_on, 'label': 'Location'},
           {'icon': FontAwesomeIcons.truck, 'label': 'Vehicle Type'},

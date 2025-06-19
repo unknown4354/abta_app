@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../controllers/theme_service.dart';
 
 class RateReviewDialog extends StatefulWidget {
@@ -230,7 +231,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
             const SizedBox(height: 20),
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: const Text('Take Photo'),
+              title: Text('take_photo'.tr),
               onTap: () {
                 Navigator.pop(context);
                 // Here you would implement camera functionality
@@ -242,7 +243,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: const Text('Choose from Gallery'),
+              title: Text('choose_from_gallery'.tr),
               onTap: () {
                 Navigator.pop(context);
                 // Here you would implement gallery selection

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
+import '../services/language_support_service.dart';
 
 class LanguageModel {
   final String name;
@@ -21,6 +22,7 @@ class LanguageController extends GetxController {
   static const String _defaultLanguageCode = 'en_US';
 
   final RxString _currentLanguageCode = _defaultLanguageCode.obs;
+  final RxBool _isInitialized = false.obs;
 
   // 10 most popular languages in India
   final List<LanguageModel> _supportedLanguages = [
@@ -89,6 +91,7 @@ class LanguageController extends GetxController {
   // Getters
   RxString get currentLanguageCode => _currentLanguageCode;
   List<LanguageModel> get supportedLanguages => _supportedLanguages;
+  RxBool get isInitialized => _isInitialized;
 
   LanguageModel get currentLanguage {
     return _supportedLanguages.firstWhere(
@@ -104,21 +107,40 @@ class LanguageController extends GetxController {
   void onInit() {
     super.onInit();
     _loadSavedLanguage();
+    // Initialize language support service
+    try {
+      Get.put(LanguageSupportService());
+    } catch (e) {
+      debugPrint('Language support service initialization failed: $e');
+    }
   }
 
   Future<void> _loadSavedLanguage() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedLanguageCode = prefs.getString(_prefsKey);
+
       if (savedLanguageCode != null &&
           _supportedLanguages.any((lang) => lang.code == savedLanguageCode)) {
         _currentLanguageCode.value = savedLanguageCode;
         final language = _supportedLanguages
             .firstWhere((lang) => lang.code == savedLanguageCode);
+
+        // Update GetX locale immediately
         Get.updateLocale(language.locale);
+        debugPrint(
+            '🌐 Loaded saved language: ${language.nativeName} (${language.code})');
+      } else {
+        debugPrint('🌐 Using default language: English (en_US)');
       }
+
+      _isInitialized.value = true;
+      // Force rebuild of main app to apply language
+      update();
     } catch (e) {
       debugPrint('Error loading saved language: $e');
+      _isInitialized.value = true;
+      update();
     }
   }
 
@@ -129,40 +151,121 @@ class LanguageController extends GetxController {
 
     if (language == null) {
       debugPrint('Unsupported language code: $languageCode');
-      Get.snackbar(
-        'Error',
-        'Unsupported language selected',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      _showErrorSnackbar('Unsupported language selected');
       return;
     }
 
     try {
+      // Save to preferences first
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefsKey, languageCode);
+
+      // Update current language
       _currentLanguageCode.value = languageCode;
 
-      // Update app locale
+      // Update GetX locale immediately
       Get.updateLocale(language.locale);
 
-      // Show success message
-      Get.snackbar(
-        'language_changed'.tr,
-        'language_updated_to'.trParams({'language': language.nativeName}),
-        snackPosition: SnackPosition.BOTTOM,
-        duration: const Duration(seconds: 2),
-      );
+      // Force rebuild of main app
+      update();
+
+      // Clear missing translations after language change
+      try {
+        final languageSupport = Get.find<LanguageSupportService>();
+        languageSupport.clearMissingTranslations();
+      } catch (e) {
+        debugPrint('Language support service not available: $e');
+      }
+
+      debugPrint(
+          '🌐 Language changed to: ${language.nativeName} (${language.code})');
+
+      // Show success message in new language
+      Future.delayed(const Duration(milliseconds: 100), () {
+        _showSuccessSnackbar(
+          'language_changed'.tr,
+          'language_updated_to'.trParams({'language': language.nativeName}),
+        );
+      });
     } catch (e) {
       debugPrint('Error changing language: $e');
-      Get.snackbar(
-        'Error',
-        'Failed to change language. Please try again.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
+      _showErrorSnackbar('Failed to change language. Please try again.');
     }
   }
 
   Future<void> changeLanguageByModel(LanguageModel language) async {
     await changeLanguage(language.code);
+  }
+
+  void _showSuccessSnackbar(String title, String message) {
+    Get.snackbar(
+      title,
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 2),
+      backgroundColor: Colors.green.withOpacity(0.1),
+      colorText: Colors.green.shade700,
+      icon: const Icon(Icons.check_circle, color: Colors.green),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 8,
+    );
+  }
+
+  void _showErrorSnackbar(String message) {
+    Get.snackbar(
+      'Error',
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 3),
+      backgroundColor: Colors.red.withOpacity(0.1),
+      colorText: Colors.red.shade700,
+      icon: const Icon(Icons.error, color: Colors.red),
+      margin: const EdgeInsets.all(16),
+      borderRadius: 8,
+    );
+  }
+
+  /// Get language support status for debugging
+  void printLanguageSupportStatus() {
+    try {
+      final languageSupport = Get.find<LanguageSupportService>();
+      languageSupport.printLanguageSupportStatus();
+    } catch (e) {
+      debugPrint('Language support service not available: $e');
+    }
+  }
+
+  /// Check if current language is fully supported
+  bool isCurrentLanguageFullySupported() {
+    try {
+      final languageSupport = Get.find<LanguageSupportService>();
+      return languageSupport.missingTranslations.isEmpty;
+    } catch (e) {
+      debugPrint('Language support service not available: $e');
+      return true; // Assume supported if service unavailable
+    }
+  }
+
+  /// Get translation completeness percentage
+  double getTranslationCompleteness() {
+    try {
+      final languageSupport = Get.find<LanguageSupportService>();
+      final currentTranslations =
+          Get.translations[_currentLanguageCode.value] ?? {};
+      return languageSupport
+          .getTranslationCompleteness(currentTranslations.keys.toList());
+    } catch (e) {
+      debugPrint('Language support service not available: $e');
+      return 100.0; // Assume complete if service unavailable
+    }
+  }
+
+  /// Helper method to check if a language is RTL
+  bool isRTL(String languageCode) {
+    // None of the supported Indian languages are RTL
+    // But this can be extended if Arabic, Urdu, etc. are added
+    const rtlLanguages = ['ar', 'he', 'fa', 'ur'];
+    final langPrefix = languageCode.split('_')[0];
+    return rtlLanguages.contains(langPrefix);
   }
 }

@@ -619,7 +619,7 @@ class FleetOwnerDetailsView extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _contactFleetOwner(data),
                 icon: const Icon(Icons.call),
-                label: const Text('Contact'),
+                label: Text('contact'.tr),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue,
                   foregroundColor: Colors.white,
@@ -635,7 +635,7 @@ class FleetOwnerDetailsView extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _requestVehicle(data),
                 icon: const Icon(Icons.directions_car),
-                label: const Text('Request Vehicle'),
+                label: Text('request_vehicle'.tr),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.blue,
                   side: const BorderSide(color: Colors.blue),
@@ -654,7 +654,7 @@ class FleetOwnerDetailsView extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _reportFleetOwner(data),
             icon: const Icon(Icons.report),
-            label: const Text('Report Issue'),
+            label: Text('report_issue'.tr),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),

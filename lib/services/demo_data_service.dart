@@ -387,7 +387,7 @@ class DemoDataService {
     List<Map<String, dynamic>> data;
 
     switch (userType) {
-      case UserType.truckOwner:
+      case UserType.driver:
         data = generateDrivers(count);
         break;
       case UserType.fleetOwner:
