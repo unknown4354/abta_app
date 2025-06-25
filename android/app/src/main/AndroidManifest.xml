@@ -22,15 +22,12 @@
             android:name="com.google.firebase.auth.API_KEY"
             android:value="AIzaSyDmTEIrBSK_EvjB728LjfPKCEKWNcfrbfI" />
             
-        <!-- Firebase App Check configuration -->
-        <meta-data
-            android:name="firebase_app_check_debug_secret"
-            android:value="your-debug-token-here" />
+
             
         <!-- reCAPTCHA Enterprise configuration -->
         <meta-data
             android:name="com.google.android.recaptcha.SITE_KEY"
-            android:value="6LcQh18rAAAAAHL-tutJ8gblWFaCMYOmPQ3CnAx5" />
+            android:value="6LekU2wrAAAAAAo4hc9m365StLupALFdoBYG4FhH" />
             
         <!-- Performance optimization -->
         <meta-data

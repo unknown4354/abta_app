@@ -289,7 +289,7 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
   Color _getUserTypeColor(UserType? userType) {
     switch (userType) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
         return Colors.blue;
       case UserType.broker:

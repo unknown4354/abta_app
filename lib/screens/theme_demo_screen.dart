@@ -326,15 +326,15 @@ class ThemeDemoScreen extends StatelessWidget {
             children: [
               ElevatedButton(
                 onPressed: () {},
-                child: const Text('Elevated'),
+                child: Text('elevated'.tr),
               ),
               OutlinedButton(
                 onPressed: () {},
-                child: const Text('Outlined'),
+                child: Text('outlined'.tr),
               ),
               TextButton(
                 onPressed: () {},
-                child: const Text('Text'),
+                child: Text('text'.tr),
               ),
             ],
           ),
@@ -343,9 +343,9 @@ class ThemeDemoScreen extends StatelessWidget {
 
           // Form fields
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Input Field',
-              hintText: 'Enter text here',
+            decoration: InputDecoration(
+              labelText: 'input_field'.tr,
+              hintText: 'enter_text_here'.tr,
             ),
           ),
 

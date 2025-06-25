@@ -174,12 +174,37 @@ class RegistrationFormFields {
       hint: 'Select preferred truck types',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
         'Tanker'
       ],
     ),
@@ -219,12 +244,37 @@ class RegistrationFormFields {
       hint: 'Select all vehicle types you own',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
         'Tanker'
       ],
     ),
@@ -337,12 +387,37 @@ class RegistrationFormFields {
       hint: 'Select vehicle types you handle',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
         'Tanker'
       ],
     ),
@@ -598,6 +673,7 @@ enum FormFieldType {
   number,
   dropdown,
   multiSelect,
+  compactMultiSelect,
   radio,
   yesNo,
   image,

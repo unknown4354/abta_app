@@ -85,13 +85,16 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".debug"
+            // Remove debug suffix to use same package name as Firebase console
+            // applicationIdSuffix ".debug"
             debuggable true
             minifyEnabled false
             shrinkResources false
             
-            // Production: reCAPTCHA enabled even in debug for testing
+            // Option to use real OTP in debug mode for complete testing
+            buildConfigField "boolean", "USE_REAL_OTP_IN_DEBUG", "true"
             buildConfigField "boolean", "BYPASS_RECAPTCHA", "false"
+            buildConfigField "boolean", "DISABLE_APP_CHECK", "true"
             resValue "string", "app_name", "ABTA Debug"
         }
         
@@ -148,11 +151,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics'
-    // Add App Check with Play Integrity (recommended over SafetyNet)
-    implementation 'com.google.firebase:firebase-appcheck-playintegrity'
+
     implementation 'com.google.android.recaptcha:recaptcha:18.4.0'
-    // Add Play Integrity for app verification
-    implementation 'com.google.android.play:integrity:1.4.0'
     // Add Play Services Auth for better authentication
     implementation 'com.google.android.gms:play-services-auth:21.2.0'
 } 

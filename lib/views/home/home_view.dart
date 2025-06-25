@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import '../../services/navigation_service.dart';
 import '../../models/user_type.dart';
 import '../../widgets/user_friendly_card.dart';
-import '../../widgets/help_widgets.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({Key? key}) : super(key: key);
@@ -17,14 +16,20 @@ class _HomeViewState extends State<HomeView> {
   void _navigateToSearch(UserType userType, String logMessage) {
     debugPrint(logMessage);
     try {
-      // Use Get.toNamed for more reliable navigation
-      Get.toNamed('/search', arguments: {'userType': userType});
+      // Use Get.toNamed for more reliable navigation with auto-load enabled
+      Get.toNamed('/search', arguments: {
+        'userType': userType,
+        'fromHome': true, // Enable auto-loading for home tile navigation
+      });
     } catch (e) {
       debugPrint('Navigation error: $e');
       // Fallback navigation
       try {
         final navigationService = Get.find<NavigationService>();
-        navigationService.toUnifiedSearch(arguments: {'userType': userType});
+        navigationService.toUnifiedSearch(arguments: {
+          'userType': userType,
+          'fromHome': true, // Enable auto-loading for home tile navigation
+        });
       } catch (fallbackError) {
         debugPrint('Fallback navigation error: $fallbackError');
       }
@@ -49,9 +54,6 @@ class _HomeViewState extends State<HomeView> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header Section
-            _buildHeader(context, theme),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
@@ -63,61 +65,13 @@ class _HomeViewState extends State<HomeView> {
 
                     const SizedBox(height: 24),
 
-                    // Enhanced help tip with better visibility
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color:
-                            theme.colorScheme.primaryContainer.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: theme.colorScheme.primary.withOpacity(0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.lightbulb,
-                            color: theme.colorScheme.primary,
-                            size: 28,
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'how_to_use_app'.tr,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'app_usage_instructions'.tr,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    // How to use guide
+                    _buildUsageGuide(theme),
 
                     const SizedBox(height: 24),
 
-                    // Role Selection Cards
-                    _buildRoleCards(context, theme),
-
-                    const SizedBox(height: 24),
-
-                    // Quick Actions
-                    _buildQuickActions(context, theme),
+                    // Service tiles
+                    _buildServiceTiles(context, theme),
 
                     const SizedBox(height: 100), // Space for bottom nav
                   ],
@@ -133,74 +87,25 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        boxShadow: [
-          BoxShadow(
-            color: theme.colorScheme.shadow.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // App Logo/Title
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'abta_directory'.tr,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                Text(
-                  'transport_association'.tr,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // User Database Button
-          Container(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              icon: Icon(
-                Icons.people,
-                color: theme.colorScheme.primary,
-              ),
-              onPressed: () => Get.toNamed('/user-database'),
-              tooltip: 'view_all_members'.tr,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildWelcomeSection(ThemeData theme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'welcome_greeting'.tr,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onBackground,
-            fontSize: 28,
-          ),
+        Row(
+          children: [
+            Text(
+              '👋 ',
+              style: TextStyle(fontSize: 32),
+            ),
+            Text(
+              'welcome'.tr,
+              style: theme.textTheme.headlineMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: theme.colorScheme.onBackground,
+                fontSize: 28,
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 8),
         Text(
@@ -210,51 +115,84 @@ class _HomeViewState extends State<HomeView> {
             color: theme.colorScheme.onBackground,
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          'app_description'.tr,
-          style: theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-            height: 1.5,
-            fontSize: 16,
-          ),
-        ),
       ],
     );
   }
 
-  Widget _buildRoleCards(BuildContext context, ThemeData theme) {
-    final roles = [
+  Widget _buildUsageGuide(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: theme.colorScheme.primary.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.lightbulb,
+            color: theme.colorScheme.primary,
+            size: 28,
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'how_to_use_app'.tr,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'app_usage_instructions'.tr,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildServiceTiles(BuildContext context, ThemeData theme) {
+    final services = [
       {
         'title': 'find_truck_drivers',
         'subtitle': 'professional_drivers_for_hire',
-        'description': 'truck_drivers_description',
         'icon': Icons.person,
-        'color': Colors.orange,
+        'color': const Color(0xFFEA580C),
         'userType': UserType.driver,
       },
       {
         'title': 'find_fleet_owners',
         'subtitle': 'companies_with_multiple_trucks',
-        'description': 'fleet_owners_description',
         'icon': Icons.business,
-        'color': Colors.blue,
+        'color': const Color(0xFF2563EB),
         'userType': UserType.fleetOwner,
       },
       {
         'title': 'find_brokers',
         'subtitle': 'transport_intermediaries',
-        'description': 'brokers_description',
         'icon': Icons.handshake,
-        'color': Colors.teal,
+        'color': const Color(0xFF0D9488),
         'userType': UserType.broker,
       },
       {
         'title': 'find_transporters',
         'subtitle': 'complete_transport_solutions',
-        'description': 'transporters_description',
         'icon': Icons.local_shipping,
-        'color': Colors.amber,
+        'color': const Color(0xFF7C3AED),
         'userType': UserType.transporter,
       },
     ];
@@ -271,18 +209,18 @@ class _HomeViewState extends State<HomeView> {
           ),
         ),
         const SizedBox(height: 16),
-        ...roles
-            .map((role) => Padding(
+        ...services
+            .map((service) => Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: UserFriendlyCard(
-                    title: (role['title'] as String).tr,
-                    subtitle: (role['subtitle'] as String).tr,
-                    description: (role['description'] as String).tr,
-                    icon: role['icon'] as IconData,
-                    iconColor: role['color'] as Color,
+                  child: _buildServiceCard(
+                    theme: theme,
+                    title: (service['title'] as String).tr,
+                    subtitle: (service['subtitle'] as String).tr,
+                    icon: service['icon'] as IconData,
+                    iconColor: service['color'] as Color,
                     onTap: () => _navigateToSearch(
-                      role['userType'] as UserType,
-                      '${(role['title'] as String).tr} card tapped - navigating to unified search',
+                      service['userType'] as UserType,
+                      '${(service['title'] as String).tr} card tapped',
                     ),
                   ),
                 ))
@@ -291,34 +229,65 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _buildQuickActions(BuildContext context, ThemeData theme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'other_options'.tr,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onBackground,
-            fontSize: 22,
+  Widget _buildServiceCard({
+    required ThemeData theme,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 2,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_ios,
+                color: theme.colorScheme.onSurfaceVariant,
+                size: 16,
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 16),
-        ActionCard(
-          title: 'view_all_members'.tr,
-          subtitle: 'browse_complete_directory'.tr,
-          icon: Icons.people,
-          onTap: () => Get.toNamed('/user-database'),
-        ),
-        const SizedBox(height: 12),
-        ActionCard(
-          title: 'get_help'.tr,
-          subtitle: 'need_assistance_using_app'.tr,
-          icon: Icons.help,
-          iconColor: Colors.green,
-          onTap: () => _navigateToRoute(() => NavigationService.to.toHelp()),
-        ),
-      ],
+      ),
     );
   }
 

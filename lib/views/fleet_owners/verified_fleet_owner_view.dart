@@ -36,7 +36,7 @@ class VerifiedFleetOwnerView extends StatelessWidget {
                 Icon(
                   Icons.business,
                   size: 80,
-                  color: Colors.blue,
+                  color: const Color(0xFF2563EB),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -59,7 +59,7 @@ class VerifiedFleetOwnerView extends StatelessWidget {
                 const SizedBox(height: 32),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue,
+                    backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 32, vertical: 16),
@@ -69,8 +69,8 @@ class VerifiedFleetOwnerView extends StatelessWidget {
                       'Coming Soon',
                       'Fleet owner features are under development',
                       snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: Colors.blue.withOpacity(0.1),
-                      colorText: Colors.blue[800],
+                      backgroundColor: const Color(0xFF2563EB).withOpacity(0.1),
+                      colorText: const Color(0xFF1E40AF),
                     );
                   },
                   child: Text('explore_features'.tr),

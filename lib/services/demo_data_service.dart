@@ -158,21 +158,45 @@ class DemoDataService {
 
   // Vehicle types
   static const List<String> _vehicleTypes = [
-    'Heavy Truck',
-    'Medium Truck',
-    'Light Truck',
+    // Open Body Trucks
+    '17 Feet Open',
+    '20 Feet Open',
+    '22 Feet Open',
+    '24 Feet Open',
+    '10 Whl Open',
+    '12 Whl Open',
+    '14 Whl Open',
+    '16 Whl Open',
+    '18 Whl Open',
+
+    // Closed Body Trucks
+    '20 Feet Closed',
+    '22 Feet Closed',
+    '24 Feet Closed',
+    '32 Feet Single Axle',
+    '32 Feet Single Axle High Cube',
+    '32 Feet Multi Axle',
+    '32 Feet Multi Axle High Cube',
+    '32 Feet Triple Axle',
+
+    // Special Vehicles
+    '40ft Trailer',
+    '32ft Platform (SXL)',
+    'Trala - 30MT',
+    'Trala - 35MT',
+    'Trala - 42MT',
+
+    // Traditional Categories
     'Tipper',
     'Container',
-    'Trailer',
-    'Mini Truck',
-    'Pickup',
-    'Tempo',
+    'Tanker',
+
+    // Brand Names (Legacy)
     'Eicher',
     'Tata Ace',
-    'Mahindra Bolero',
     'Ashok Leyland',
     'Bharat Benz',
-    'Volvo'
+    'Mahindra Bolero'
   ];
 
   // Specializations for brokers
@@ -259,7 +283,7 @@ class DemoDataService {
         'vehicleType': _vehicleTypes[_random.nextInt(_vehicleTypes.length)],
         'licenseNumber':
             'DL${_random.nextInt(99999999).toString().padLeft(8, '0')}',
-        'phone': '+91${_random.nextInt(9000000000) + 1000000000}',
+        'phone': '+91${_random.nextInt(900000000) + 7000000000}',
         'routes': [
           _routes[_random.nextInt(_routes.length)],
           if (_random.nextBool()) _routes[_random.nextInt(_routes.length)],
@@ -296,7 +320,7 @@ class DemoDataService {
         'verified': verified,
         'fleetSize': fleetSize,
         'totalVehicles': fleetSize,
-        'phone': '+91${_random.nextInt(9000000000) + 1000000000}',
+        'phone': '+91${_random.nextInt(900000000) + 7000000000}',
         'email':
             '${companyPrefix.toLowerCase()}${companySuffix.toLowerCase()}@example.com',
         'vehicleTypes': _getRandomVehicleTypes(),
@@ -331,7 +355,7 @@ class DemoDataService {
         'verified': verified,
         'specialization':
             _specializations[_random.nextInt(_specializations.length)],
-        'phone': '+91${_random.nextInt(9000000000) + 1000000000}',
+        'phone': '+91${_random.nextInt(900000000) + 7000000000}',
         'email':
             '${companyPrefix.toLowerCase()}${companySuffix.toLowerCase()}@example.com',
         'licenseNumber':
@@ -366,7 +390,7 @@ class DemoDataService {
         'verified': verified,
         'serviceType': _serviceTypes[_random.nextInt(_serviceTypes.length)],
         'transportType': _getRandomTransportType(),
-        'phone': '+91${_random.nextInt(9000000000) + 1000000000}',
+        'phone': '+91${_random.nextInt(900000000) + 7000000000}',
         'email':
             '${companyPrefix.toLowerCase()}${companySuffix.toLowerCase()}@example.com',
         'licenseNumber':

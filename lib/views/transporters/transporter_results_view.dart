@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'transporter_detail_view.dart';
+import '../common/user_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/theme_controller.dart';
 import '../../services/search_filter_service.dart';
@@ -31,12 +31,27 @@ class TransporterResultsController extends GetxController with SearchableMixin {
   Future<void> _loadTransporters() async {
     isLoading.value = true;
     try {
+      debugPrint('🔍 TransporterResultsController: Loading transporters...');
       final users = await userService.searchUsers(
         '',
         userType: UserType.transporter,
       );
+      debugPrint(
+          '🔍 TransporterResultsController: Found ${users.length} transporters');
+
+      // Debug: Check for specific user
+      for (var user in users) {
+        if (user['phoneNumber']?.toString().contains('7019853528') == true) {
+          debugPrint(
+              '✅ TransporterResultsController: Found user ${user['name']} with phone 7019853528');
+          debugPrint('   Roles: ${user['userRoles'] ?? [user['userType']]}');
+        }
+      }
+
       updateData(users);
     } catch (e) {
+      debugPrint(
+          '❌ TransporterResultsController: Error loading transporters: $e');
       Get.snackbar(
         'Error',
         'Failed to load transporters: ${e.toString()}',
@@ -67,19 +82,7 @@ class TransporterResultsController extends GetxController with SearchableMixin {
       }
     }
 
-    Get.to(() => TransporterDetailView(
-          name: transporterData['name'] ?? 'Unknown Transporter',
-          phone: transporterData['phone'] ?? 'N/A',
-          vehicleType: transporterData['vehicleType'] ?? 'N/A',
-          homeLocation: transporterData['location'] ?? 'N/A',
-          languagesSpoken: transporterData['languagesSpoken'] ?? 'N/A',
-          yearsOfExperience: transporterData['experience'] ?? 0,
-          preferredRoutes: transporterData['preferredRoutes'] ??
-              transporterData['serviceAreas'] ??
-              'N/A',
-          references: references,
-          imageUrl: transporterData['imageUrl'] ?? '',
-        ));
+    Get.to(() => UserDetailView(userData: transporterData));
   }
 }
 

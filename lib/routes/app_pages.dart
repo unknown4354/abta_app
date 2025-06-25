@@ -34,6 +34,9 @@ import '../views/otp/otp_verification_view.dart';
 import '../views/registration/role_selection_view.dart';
 import '../views/registration/smart_registration_view.dart';
 import '../views/registration/role_details_view.dart';
+import '../views/legal/privacy_policy_view.dart';
+import '../views/legal/terms_of_service_view.dart';
+import '../views/common/user_detail_view.dart';
 
 // Bindings
 import '../bindings/home_binding.dart';
@@ -404,6 +407,12 @@ class AppPages {
     ),
 
     GetPage(
+      name: AppRoutes.FIRST_TIME_LANGUAGE,
+      page: () => const LanguageView(isFirstTimeSelection: true),
+      middlewares: [ErrorHandlingMiddleware()],
+    ),
+
+    GetPage(
       name: AppRoutes.HELP,
       page: () => const HelpView(),
       middlewares: [ErrorHandlingMiddleware()],
@@ -470,37 +479,48 @@ class AppPages {
 
         if (snapshot.hasError) {
           debugPrint('Error determining initial route: ${snapshot.error}');
-          return const LoginViewFirebase();
+          // If there's an error, start with splash and let it handle routing
+          return const SplashView();
         }
 
-        return snapshot.data ?? const LoginViewFirebase();
+        return snapshot.data ?? const SplashView();
       },
     );
   }
 
   static Future<Widget> _determineInitialRoute() async {
     try {
-      // Wait for services to initialize
-      await Future.delayed(const Duration(milliseconds: 500));
+      // Give Firebase services time to initialize
+      await Future.delayed(const Duration(milliseconds: 800));
 
-      final authService = Get.find<FirebaseService>();
-      final authController = Get.find<AuthControllerFirebase>();
+      // Try to get Firebase services with error handling
+      try {
+        final authService = Get.find<FirebaseService>();
+        final authController = Get.find<AuthControllerFirebase>();
 
-      if (authService.user.value != null || authController.isAuthenticated) {
-        return const HomeView();
-      } else {
-        return const LoginViewFirebase();
+        if (authService.user.value != null || authController.isAuthenticated) {
+          debugPrint('User is authenticated, navigating to home');
+          return const HomeView();
+        } else {
+          debugPrint('User not authenticated, navigating to login');
+          return const LoginViewFirebase();
+        }
+      } catch (serviceError) {
+        debugPrint('Firebase services not ready: $serviceError');
+        // If services aren't ready, start with splash screen
+        return const SplashView();
       }
     } catch (e) {
       debugPrint('Error in _determineInitialRoute: $e');
-      return const LoginViewFirebase();
+      // Default to splash screen if there are any errors
+      return const SplashView();
     }
   }
 
   static Widget _buildOnboardingView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('Onboarding View - To be implemented'),
+        child: Text('onboarding_view_placeholder'.tr),
       ),
     );
   }
@@ -514,17 +534,17 @@ class AppPages {
   }
 
   static Widget _buildRobustOTPView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('Robust OTP View - To be implemented'),
+        child: Text('robust_otp_view_placeholder'.tr),
       ),
     );
   }
 
   static Widget _buildForgotPasswordView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('Forgot Password View - To be implemented'),
+        child: Text('forgot_password_view_placeholder'.tr),
       ),
     );
   }
@@ -534,19 +554,21 @@ class AppPages {
   }
 
   static Widget _buildEditProfileView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('Edit Profile View - To be implemented'),
+        child: Text('edit_profile_view_placeholder'.tr),
       ),
     );
   }
 
   static Widget _buildBrokerDetailsView() {
-    return const BrokerDetailsView();
+    final arguments = Get.arguments as Map<String, dynamic>? ?? {};
+    return UserDetailView(userData: arguments);
   }
 
   static Widget _buildTransporterDetailsView() {
-    return const TransporterDetailsView();
+    final arguments = Get.arguments as Map<String, dynamic>? ?? {};
+    return UserDetailView(userData: arguments);
   }
 
   static Widget _buildDriversView() {
@@ -554,7 +576,8 @@ class AppPages {
   }
 
   static Widget _buildDriverDetailsView() {
-    return const DriverDetailsView();
+    final arguments = Get.arguments as Map<String, dynamic>? ?? {};
+    return UserDetailView(userData: arguments);
   }
 
   static Widget _buildFleetOwnersView() {
@@ -562,37 +585,30 @@ class AppPages {
   }
 
   static Widget _buildFleetOwnerDetailsView() {
-    return const FleetOwnerDetailsView();
+    final arguments = Get.arguments as Map<String, dynamic>? ?? {};
+    return UserDetailView(userData: arguments);
   }
 
   static Widget _buildAboutView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('About View - To be implemented'),
+        child: Text('about_view_placeholder'.tr),
       ),
     );
   }
 
   static Widget _buildPrivacyPolicyView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Privacy Policy View - To be implemented'),
-      ),
-    );
+    return const PrivacyPolicyView();
   }
 
   static Widget _buildTermsOfServiceView() {
-    return const Scaffold(
-      body: Center(
-        child: Text('Terms of Service View - To be implemented'),
-      ),
-    );
+    return const TermsOfServiceView();
   }
 
   static Widget _buildDevToolsView() {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
-        child: Text('Dev Tools View - To be implemented'),
+        child: Text('dev_tools_view_placeholder'.tr),
       ),
     );
   }
@@ -600,7 +616,7 @@ class AppPages {
   static Widget _build404View() {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Page Not Found'),
+        title: Text('page_not_found'.tr),
       ),
       body: const Center(
         child: Column(
@@ -632,7 +648,7 @@ class AppPages {
   static Widget _buildErrorView() {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Error'),
+        title: Text('error'.tr),
       ),
       body: const Center(
         child: Column(

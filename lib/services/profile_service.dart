@@ -5,13 +5,31 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_service.dart';
 import 'firebase_auth_service.dart';
+import '../controllers/auth_controller_firebase.dart';
 import '../utils/navigation_utils.dart';
+import '../controllers/unified_search_controller.dart';
 
 class ProfileService extends GetxController {
   static ProfileService get to => Get.find();
 
-  final FirebaseService _firebaseService = Get.find<FirebaseService>();
-  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
+  FirebaseService? get _firebaseService {
+    try {
+      return Get.find<FirebaseService>();
+    } catch (e) {
+      debugPrint('FirebaseService not found: $e');
+      return null;
+    }
+  }
+
+  FirebaseAuthService? get _authService {
+    try {
+      return Get.find<FirebaseAuthService>();
+    } catch (e) {
+      debugPrint('FirebaseAuthService not found: $e');
+      return null;
+    }
+  }
+
   final ImagePicker _imagePicker = ImagePicker();
 
   // Observable variables
@@ -37,8 +55,15 @@ class ProfileService extends GetxController {
   // Load profile data from auth service
   void _loadProfileData() {
     try {
-      profileData.value = _authService.currentUserData;
-      profileImageUrl.value = profileData['photoURL'] ?? '';
+      final authService = _authService;
+      if (authService != null) {
+        profileData.value = authService.currentUserData;
+        profileImageUrl.value = profileData['photoURL'] ?? '';
+      } else {
+        debugPrint('Auth service not available');
+        profileData.value = {};
+        profileImageUrl.value = '';
+      }
     } catch (e) {
       debugPrint('Error loading profile data: $e');
     }
@@ -78,7 +103,30 @@ class ProfileService extends GetxController {
       };
 
       if (address != null && address.isNotEmpty) {
-        updatedData['address'] = address.trim();
+        // Determine which address field to update based on user roles (matching registration logic)
+        try {
+          final authController = Get.find<AuthControllerFirebase>();
+          final selectedRoles =
+              authController.userData['selectedRoles'] as List<dynamic>? ?? [];
+          final bool hasBusinessRoles = selectedRoles.any((role) =>
+              role.toString().contains('fleetOwner') ||
+              role.toString().contains('broker') ||
+              role.toString().contains('transporter'));
+
+          if (hasBusinessRoles) {
+            updatedData['businessAddress'] = address.trim();
+          } else {
+            updatedData['homeAddress'] = address.trim();
+          }
+
+          // Also update the general address field for backwards compatibility
+          updatedData['address'] = address.trim();
+        } catch (e) {
+          // Fallback - update both fields if can't determine roles
+          updatedData['homeAddress'] = address.trim();
+          updatedData['businessAddress'] = address.trim();
+          updatedData['address'] = address.trim();
+        }
       }
 
       if (userType != null && userType.isNotEmpty) {
@@ -86,9 +134,16 @@ class ProfileService extends GetxController {
       }
 
       // Update in Firestore directly
-      final user = _authService.currentUser;
+      final authService = _authService;
+      final firebaseService = _firebaseService;
+
+      if (authService == null || firebaseService == null) {
+        throw Exception('Required services not available');
+      }
+
+      final user = authService.currentUser;
       if (user != null) {
-        await _firebaseService.updateUserData(
+        await firebaseService.updateUserData(
           user.uid,
           updatedData,
         );
@@ -96,6 +151,17 @@ class ProfileService extends GetxController {
 
       // Update local data
       profileData.value = {...profileData.value, ...updatedData};
+
+      // Also update the auth controller's userData so UI reflects changes immediately
+      try {
+        if (Get.isRegistered<AuthControllerFirebase>()) {
+          final authController = Get.find<AuthControllerFirebase>();
+          authController.userData.addAll(updatedData);
+          authController.update(); // Notify listeners
+        }
+      } catch (e) {
+        debugPrint('Could not update auth controller: $e');
+      }
 
       return true;
     } catch (e) {
@@ -121,12 +187,19 @@ class ProfileService extends GetxController {
       isLoading.value = true;
 
       // Get current user ID
-      final user = _authService.currentUser;
+      final authService = _authService;
+      final firebaseService = _firebaseService;
+
+      if (authService == null || firebaseService == null) {
+        throw Exception('Required services not available');
+      }
+
+      final user = authService.currentUser;
       final userId =
           user?.uid ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Upload using Firebase service
-      final imageUrl = await _firebaseService.uploadFile(
+      final imageUrl = await firebaseService.uploadFile(
         File(image.path),
         'profile_images/$userId.jpg',
       );
@@ -141,6 +214,9 @@ class ProfileService extends GetxController {
       // Update local image URL
       profileImageUrl.value = imageUrl;
       profileData['photoURL'] = imageUrl;
+
+      // Refresh search results to show updated profile picture
+      _refreshSearchResults();
 
       return true;
     } catch (e) {
@@ -166,12 +242,19 @@ class ProfileService extends GetxController {
       isLoading.value = true;
 
       // Get current user ID
-      final user = _authService.currentUser;
+      final authService = _authService;
+      final firebaseService = _firebaseService;
+
+      if (authService == null || firebaseService == null) {
+        throw Exception('Required services not available');
+      }
+
+      final user = authService.currentUser;
       final userId =
           user?.uid ?? DateTime.now().millisecondsSinceEpoch.toString();
 
       // Upload using Firebase service
-      final imageUrl = await _firebaseService.uploadFile(
+      final imageUrl = await firebaseService.uploadFile(
         File(image.path),
         'profile_images/$userId.jpg',
       );
@@ -179,6 +262,9 @@ class ProfileService extends GetxController {
       // Update local image URL
       profileImageUrl.value = imageUrl;
       profileData['photoURL'] = imageUrl;
+
+      // Refresh search results to show updated profile picture
+      _refreshSearchResults();
 
       return true;
     } catch (e) {
@@ -293,7 +379,10 @@ class ProfileService extends GetxController {
       await Future.delayed(const Duration(seconds: 2));
 
       // For now, just sign out
-      await _authService.signOut();
+      final authService = _authService;
+      if (authService != null) {
+        await authService.signOut();
+      }
 
       return true;
     } catch (e) {
@@ -318,6 +407,40 @@ class ProfileService extends GetxController {
       debugPrint('Error refreshing profile: $e');
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // Refresh search results when profile is updated
+  void _refreshSearchResults() {
+    try {
+      print('🔄 Refreshing search results after profile update');
+
+      // Try to refresh unified search controller if available
+      if (Get.isRegistered<UnifiedSearchController>()) {
+        final searchController = Get.find<UnifiedSearchController>();
+        searchController.searchUsers();
+      }
+
+      // Try to refresh other search controllers if available
+      final controllers = [
+        'DriverResultsController',
+        'BrokerResultsController',
+        'FleetOwnerResultsController',
+        'TransporterResultsController'
+      ];
+
+      for (final controllerName in controllers) {
+        if (Get.isRegistered(tag: controllerName)) {
+          final controller = Get.find(tag: controllerName);
+          if (controller.hasMethod('refresh')) {
+            controller.refresh();
+          }
+        }
+      }
+
+      print('✅ Search results refresh triggered');
+    } catch (e) {
+      print('⚠️ Error refreshing search results: $e');
     }
   }
 
@@ -433,5 +556,60 @@ class ProfileService extends GetxController {
       return 'Password must be at least 6 characters';
     }
     return null;
+  }
+
+  // Test all profile functionality
+  Future<void> testAllFunctionality() async {
+    debugPrint('Testing Profile Service Functionality...');
+
+    try {
+      // Test settings loading
+      await _loadSettings();
+
+      // Test notification toggles
+      await toggleNotification('push', true);
+      await toggleNotification('email', true);
+      await toggleNotification('sms', false);
+      await toggleNotification('marketing', false);
+
+      // Test security toggles
+      await toggleBiometric(true);
+      await toggleTwoFactor(false);
+
+      // Test profile refresh
+      await refreshProfile();
+
+      debugPrint('All profile functionality tested successfully!');
+
+      Get.snackbar(
+        'Profile Test',
+        'All functionality tested successfully!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      debugPrint('Error testing profile functionality: $e');
+      Get.snackbar(
+        'Profile Test',
+        'Some functionality failed: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    }
+  }
+
+  // Verify all required services are available
+  bool get servicesAvailable {
+    return _authService != null && _firebaseService != null;
+  }
+
+  // Get list of missing services for debugging
+  List<String> get missingServices {
+    final missing = <String>[];
+    if (_authService == null) missing.add('FirebaseAuthService');
+    if (_firebaseService == null) missing.add('FirebaseService');
+    return missing;
   }
 }

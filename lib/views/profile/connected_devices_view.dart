@@ -234,13 +234,13 @@ class ConnectedDevicesView extends StatelessWidget {
   void _showRemoveDeviceDialog(BuildContext context, String deviceName) {
     Get.dialog(
       AlertDialog(
-        title: const Text('Remove Device'),
+        title: Text('remove_device'.tr),
         content: Text(
             'Are you sure you want to remove "$deviceName" from your account?'),
         actions: [
           TextButton(
             onPressed: () => NavigationUtils.pop(context),
-            child: const Text('Cancel'),
+            child: Text('cancel'.tr),
           ),
           ElevatedButton(
             onPressed: () {
@@ -254,7 +254,7 @@ class ConnectedDevicesView extends StatelessWidget {
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Remove'),
+            child: Text('remove'.tr),
           ),
         ],
       ),

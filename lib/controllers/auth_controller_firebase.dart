@@ -394,7 +394,7 @@ class AuthControllerFirebase extends GetxController {
         Get.context!,
         message: 'Logged out successfully',
       );
-      Get.offAllNamed(AppRoutes.LOGIN);
+      Get.offAllNamed(AppRoutes.SPLASH);
     } catch (e) {
       _hideLoading();
       NavigationUtils.showErrorSnackBar(

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:get/get.dart';
 import '../models/user_type.dart';
 
@@ -217,11 +218,11 @@ class SearchFilterService extends GetxService {
       return data.where((item) {
         final location = item['location']?.toString() ?? '';
         final city = item['city']?.toString() ?? '';
-        final state = item['state']?.toString() ?? '';
+        final address = item['address']?.toString() ?? '';
 
         return location.toLowerCase().contains(locationFilter.toLowerCase()) ||
             city.toLowerCase().contains(locationFilter.toLowerCase()) ||
-            state.toLowerCase().contains(locationFilter.toLowerCase());
+            address.toLowerCase().contains(locationFilter.toLowerCase());
       }).toList();
     }
     return data;
@@ -277,19 +278,23 @@ class SearchFilterService extends GetxService {
       final itemUserType = item['userType']?.toString() ?? '';
       final itemUserTypeDisplay = item['userTypeDisplay']?.toString() ?? '';
 
-      // Check for multiple roles (new format)
+      // Check for multiple roles (new format) - try both enum formats
       final itemUserRoles = item['userRoles'];
       if (itemUserRoles is List) {
         // Check if any of the user's roles match the search type
         for (var role in itemUserRoles) {
-          if (role.toString() == userType.toString()) {
+          final roleString = role.toString();
+          // Match both "UserType.fleetOwner" and "fleetOwner" formats
+          if (roleString == userType.toString() ||
+              roleString == userType.name) {
             return true;
           }
         }
       }
 
       // Match by primary userType enum string (backward compatibility)
-      if (itemUserType == userType.toString()) {
+      if (itemUserType == userType.toString() ||
+          itemUserType == userType.name) {
         return true;
       }
 
@@ -303,8 +308,19 @@ class SearchFilterService extends GetxService {
 
     // Debug logging
     print('SearchFilterService: Filtering for ${userType.displayName}');
+    print(
+        '  Looking for roles: "${userType.toString()}" or "${userType.name}"');
     print('Input data count: ${data.length}');
     print('Filtered data count: ${filtered.length}');
+
+    // Debug: Show some sample user roles for troubleshooting
+    if (filtered.length == 0 && data.isNotEmpty) {
+      print('Sample user roles from data:');
+      for (int i = 0; i < min(3, data.length); i++) {
+        final sampleUser = data[i];
+        print('  User ${sampleUser['name']}: ${sampleUser['userRoles']}');
+      }
+    }
 
     return filtered;
   }
@@ -346,11 +362,24 @@ class SearchFilterService extends GetxService {
       final maxSize = fleetSizeFilter['max'] as int? ?? 1000;
 
       return data.where((item) {
-        final fleetSize = item['fleetSize'] ?? item['totalVehicles'];
+        final fleetSize = item['fleetSize'] ??
+            item['totalVehicles'] ??
+            item['numberOfVehicles'] ??
+            item['vehicleCount'];
+
         if (fleetSize is num) {
           final size = fleetSize.toInt();
           return size >= minSize && size <= maxSize;
         }
+
+        // Handle string representations
+        if (fleetSize is String) {
+          final sizeInt = int.tryParse(fleetSize);
+          if (sizeInt != null) {
+            return sizeInt >= minSize && sizeInt <= maxSize;
+          }
+        }
+
         return false;
       }).toList();
     }
@@ -430,39 +459,65 @@ class SearchFilterService extends GetxService {
     }).toList();
   }
 
-  /// Filter by specialization (for brokers)
+  /// Filter by specialization
   List<Map<String, dynamic>> _filterBySpecialization(
-      List<Map<String, dynamic>> data, dynamic specializationFilter) {
-    if (specializationFilter is String && specializationFilter.isNotEmpty) {
+      List<Map<String, dynamic>> data, String specialization) {
+    if (specialization.isNotEmpty) {
       return data.where((item) {
-        final specialization = item['specialization']?.toString() ?? '';
-        final operatingAreas = item['operatingAreas']?.toString() ?? '';
+        final itemSpecialization = item['specialization']?.toString() ?? '';
+        final businessType = item['businessType']?.toString() ?? '';
+        final serviceSpecialty = item['serviceSpecialty']?.toString() ?? '';
+        final services = item['services'];
 
-        return specialization
+        if (itemSpecialization
                 .toLowerCase()
-                .contains(specializationFilter.toLowerCase()) ||
-            operatingAreas
+                .contains(specialization.toLowerCase()) ||
+            businessType.toLowerCase().contains(specialization.toLowerCase()) ||
+            serviceSpecialty
                 .toLowerCase()
-                .contains(specializationFilter.toLowerCase());
+                .contains(specialization.toLowerCase())) {
+          return true;
+        }
+
+        // Check in services array
+        if (services is List) {
+          return services.any((service) => service
+              .toString()
+              .toLowerCase()
+              .contains(specialization.toLowerCase()));
+        }
+
+        return false;
       }).toList();
     }
     return data;
   }
 
-  /// Filter by service type (for transporters)
+  /// Filter by service type
   List<Map<String, dynamic>> _filterByServiceType(
-      List<Map<String, dynamic>> data, dynamic serviceTypeFilter) {
-    if (serviceTypeFilter is String && serviceTypeFilter.isNotEmpty) {
+      List<Map<String, dynamic>> data, String serviceType) {
+    if (serviceType.isNotEmpty) {
       return data.where((item) {
-        final serviceType = item['serviceType']?.toString() ?? '';
-        final serviceAreas = item['serviceAreas']?.toString() ?? '';
+        final itemServiceType = item['serviceType']?.toString() ?? '';
+        final transportType = item['transportType']?.toString() ?? '';
+        final deliveryType = item['deliveryType']?.toString() ?? '';
+        final services = item['services'];
 
-        return serviceType
-                .toLowerCase()
-                .contains(serviceTypeFilter.toLowerCase()) ||
-            serviceAreas
-                .toLowerCase()
-                .contains(serviceTypeFilter.toLowerCase());
+        if (itemServiceType.toLowerCase().contains(serviceType.toLowerCase()) ||
+            transportType.toLowerCase().contains(serviceType.toLowerCase()) ||
+            deliveryType.toLowerCase().contains(serviceType.toLowerCase())) {
+          return true;
+        }
+
+        // Check in services array
+        if (services is List) {
+          return services.any((service) => service
+              .toString()
+              .toLowerCase()
+              .contains(serviceType.toLowerCase()));
+        }
+
+        return false;
       }).toList();
     }
     return data;

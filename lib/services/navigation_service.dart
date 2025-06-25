@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../routes/app_routes.dart';
+import '../models/route_entry.dart';
 
 /// Custom Navigation Observer for tracking route changes
 class AppNavigationObserver extends NavigatorObserver {
@@ -324,7 +325,16 @@ class NavigationService extends GetxService {
       _logNavigation(
           'Attempting to go back. History length: ${_navigationHistory.length}');
       _logNavigation('Current route: ${_currentRoute.value}');
-      _logNavigation('Navigation history: $_navigationHistory');
+
+      // Safely log navigation history
+      try {
+        final historyString = _navigationHistory.join(' → ');
+        _logNavigation('Navigation history: $historyString');
+      } catch (e) {
+        _logNavigation(
+            'Navigation history: [${_navigationHistory.length} routes]');
+        _logError('Error logging navigation history: $e');
+      }
 
       // Check if we can actually go back using GetX
       if (Get.context == null || !Navigator.of(Get.context!).canPop()) {
@@ -595,7 +605,7 @@ class NavigationService extends GetxService {
       _currentArguments.clear();
       _lastNavigationRequest.value = '';
       _lastNavigationTimestamp.value = 0;
-      await navigateToAndClearStack(AppRoutes.LOGIN);
+      await navigateToAndClearStack(AppRoutes.SPLASH);
     } catch (e) {
       _logError('Error during logout navigation: $e');
     }
@@ -623,7 +633,38 @@ class NavigationService extends GetxService {
   /// Create a unique identifier for navigation requests
   String _createNavigationRequestId(
       String routeName, Map<String, dynamic>? arguments) {
-    final argumentsHash = arguments?.toString() ?? '';
+    String argumentsHash = '';
+
+    if (arguments != null && arguments.isNotEmpty) {
+      try {
+        // Safely convert arguments to string, handling complex objects
+        final safeArguments = <String, dynamic>{};
+        arguments.forEach((key, value) {
+          if (value is RouteEntry) {
+            safeArguments[key] =
+                value.displayString; // Use display string instead of object
+          } else if (value is List) {
+            // Handle lists that might contain RouteEntry objects
+            final list = value as List;
+            final safeList = list.map((item) {
+              if (item is RouteEntry) {
+                return item.displayString;
+              }
+              return item?.toString() ?? 'null';
+            }).toList();
+            safeArguments[key] = safeList;
+          } else {
+            safeArguments[key] = value;
+          }
+        });
+        argumentsHash = safeArguments.toString();
+      } catch (e) {
+        // Fallback to empty string if conversion fails
+        argumentsHash = 'args_conversion_error';
+        _logError('Error converting arguments to string: $e');
+      }
+    }
+
     return '$routeName|$argumentsHash';
   }
 

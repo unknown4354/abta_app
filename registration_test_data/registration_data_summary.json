@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "generatedAt": "2025-06-21T22:25:03.715939",
+    "totalRecords": 1,
+    "description": "ABTA Registration Test Data",
+    "version": "1.0"
+  },
+  "registrations": [
+    {
+      "metadata": {
+        "generatedAt": "2025-06-21T22:25:03.714944",
+        "description": "ABTA Registration Test Data Summary",
+        "version": "1.0"
+      },
+      "summary": {
+        "totalUsers": 140,
+        "drivers": 50,
+        "fleetOwners": 30,
+        "brokers": 25,
+        "transporters": 20,
+        "multiRoleUsers": 15
+      },
+      "files": ["drivers_registration_data.json", "fleet_owners_registration_data.json", "brokers_registration_data.json", "transporters_registration_data.json", "multi_role_registration_data.json"],
+      "dataStructure": {
+        "commonFields": ["fullName", "phoneNumber", "email", "languagesSpoken", "yearsInTransport", "reference1Name", "reference1Contact", "reference2Name", "reference2Contact"],
+        "driverFields": ["homeAddress", "aadhaarNumber", "drivingLicenseNumber", "truckTypePreference", "drivingExperience", "policeVerification"],
+        "businessFields": ["gstNumber", "businessAddress", "panNumber", "companyName", "branchOffices"],
+        "fleetOwnerFields": ["numberOfTrucks", "vehicleTypesOwned"],
+        "brokerFields": ["brokerLicenseNumber", "operatingRoutes", "vehicleTypesHandled"],
+        "transporterFields": ["transportLicenseNumber", "operatingStates", "cargoTypes", "maxLoadCapacity"]
+      }
+    }
+  ]
+}

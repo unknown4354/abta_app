@@ -1,4 +1,7 @@
+import 'package:flutter/foundation.dart';
 import '../models/user_type.dart';
+import '../models/india_cities.dart';
+import '../models/route_entry.dart';
 
 /// Form field types
 enum FormFieldType {
@@ -8,6 +11,7 @@ enum FormFieldType {
   number,
   dropdown,
   multiSelect,
+  compactMultiSelect,
   radio,
   yesNo,
   address,
@@ -119,7 +123,7 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'languagesSpoken',
       label: 'Languages Spoken',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: true,
       hint: 'Select languages you speak',
       icon: 'language',
@@ -133,7 +137,7 @@ class SmartRegistrationFormFields {
         'Tamil',
         'Telugu',
         'Kannada',
-        'Malayalam'
+        'Malayalam',
       ],
     ),
     FormFieldConfig(
@@ -157,39 +161,39 @@ class SmartRegistrationFormFields {
         'Friend/Colleague',
         'Advertisement',
         'Transport Hub',
-        'Other'
+        'Other',
       ],
     ),
     FormFieldConfig(
       key: 'reference1Name',
       label: 'Industry Reference 1 - Name',
       type: FormFieldType.text,
-      isRequired: false,
-      hint: 'Name of first reference (optional)',
+      isRequired: true,
+      hint: 'Name of first reference (mandatory)',
       icon: 'person',
     ),
     FormFieldConfig(
       key: 'reference1Contact',
       label: 'Industry Reference 1 - Contact',
       type: FormFieldType.phone,
-      isRequired: false,
-      hint: 'Phone number of first reference (optional)',
+      isRequired: true,
+      hint: 'Phone number of first reference (mandatory)',
       icon: 'phone',
     ),
     FormFieldConfig(
       key: 'reference2Name',
       label: 'Industry Reference 2 - Name',
       type: FormFieldType.text,
-      isRequired: false,
-      hint: 'Name of second reference (optional)',
+      isRequired: true,
+      hint: 'Name of second reference (mandatory)',
       icon: 'person',
     ),
     FormFieldConfig(
       key: 'reference2Contact',
       label: 'Industry Reference 2 - Contact',
       type: FormFieldType.phone,
-      isRequired: false,
-      hint: 'Phone number of second reference (optional)',
+      isRequired: true,
+      hint: 'Phone number of second reference (mandatory)',
       icon: 'phone',
     ),
   ];
@@ -246,13 +250,38 @@ class SmartRegistrationFormFields {
       hint: 'Select preferred truck types',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
-        'Tanker'
+        'Tanker',
       ],
     ),
     FormFieldConfig(
@@ -286,18 +315,43 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'vehicleTypesOwned',
       label: 'Vehicle Types Owned',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: true,
       hint: 'Select all vehicle types you own',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
-        'Tanker'
+        'Tanker',
       ],
     ),
     FormFieldConfig(
@@ -328,7 +382,7 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'branchOffices',
       label: 'Branch Offices / Locations',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: false,
       hint: 'Select cities where you have presence',
       icon: 'location_city',
@@ -342,7 +396,7 @@ class SmartRegistrationFormFields {
         'Ahmedabad',
         'Hyderabad',
         'Jaipur',
-        'Surat'
+        'Surat',
       ],
     ),
   ];
@@ -368,7 +422,7 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'branchOffices',
       label: 'Branch Offices / Operating Cities',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: false,
       hint: 'Select cities where you operate',
       icon: 'location_city',
@@ -382,7 +436,7 @@ class SmartRegistrationFormFields {
         'Ahmedabad',
         'Hyderabad',
         'Jaipur',
-        'Surat'
+        'Surat',
       ],
     ),
     FormFieldConfig(
@@ -405,18 +459,43 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'vehicleTypesHandled',
       label: 'Types of Vehicles You Handle/Book',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: true,
       hint: 'Select vehicle types you work with',
       icon: 'local_shipping',
       options: [
-        'Heavy Truck',
-        'Medium Truck',
-        'Light Truck',
+        // Open Body Trucks
+        '17 Feet Open',
+        '20 Feet Open',
+        '22 Feet Open',
+        '24 Feet Open',
+        '10 Whl Open',
+        '12 Whl Open',
+        '14 Whl Open',
+        '16 Whl Open',
+        '18 Whl Open',
+
+        // Closed Body Trucks
+        '20 Feet Closed',
+        '22 Feet Closed',
+        '24 Feet Closed',
+        '32 Feet Single Axle',
+        '32 Feet Single Axle High Cube',
+        '32 Feet Multi Axle',
+        '32 Feet Multi Axle High Cube',
+        '32 Feet Triple Axle',
+
+        // Special Vehicles
+        '40ft Trailer',
+        '32ft Platform (SXL)',
+        'Trala - 30MT',
+        'Trala - 35MT',
+        'Trala - 42MT',
+
+        // Traditional Categories
         'Tipper',
         'Container',
-        'Trailer',
-        'Tanker'
+        'Tanker',
       ],
     ),
   ];
@@ -442,7 +521,7 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'branchOffices',
       label: 'Branch Offices / Service Areas',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: false,
       hint: 'Select cities where you provide services',
       icon: 'location_city',
@@ -456,7 +535,7 @@ class SmartRegistrationFormFields {
         'Ahmedabad',
         'Hyderabad',
         'Jaipur',
-        'Surat'
+        'Surat',
       ],
     ),
     FormFieldConfig(
@@ -479,7 +558,7 @@ class SmartRegistrationFormFields {
     FormFieldConfig(
       key: 'vehicleTypesHandled',
       label: 'Types of Vehicles You Handle',
-      type: FormFieldType.multiSelect,
+      type: FormFieldType.compactMultiSelect,
       isRequired: true,
       hint: 'Select vehicle types you work with',
       icon: 'local_shipping',
@@ -490,20 +569,73 @@ class SmartRegistrationFormFields {
         'Tipper',
         'Container',
         'Trailer',
-        'Tanker'
+        'Tanker',
       ],
     ),
   ];
+
+  // Cache for field configurations to prevent rebuilds during input
+  static final Map<String, FormFieldConfig> _fieldConfigCache = {};
+  static final Map<String, String> _stableFieldKeys = {};
+  static final Set<String> _fieldsBeingEdited = {};
+
+  /// Mark field as being actively edited
+  static void markFieldAsEditing(String fieldKey) {
+    _fieldsBeingEdited.add(fieldKey);
+  }
+
+  /// Mark field as no longer being edited
+  static void unmarkFieldAsEditing(String fieldKey) {
+    _fieldsBeingEdited.remove(fieldKey);
+  }
+
+  /// Check if field is currently being edited
+  static bool isFieldBeingEdited(String fieldKey) {
+    return _fieldsBeingEdited.contains(fieldKey);
+  }
+
+  /// Get cached field configuration or create new one
+  static FormFieldConfig _getCachedFieldConfig(
+    String fieldKey,
+    FormFieldConfig Function() configBuilder,
+  ) {
+    final cacheKey = fieldKey;
+    if (_fieldConfigCache.containsKey(cacheKey)) {
+      return _fieldConfigCache[cacheKey]!;
+    }
+
+    final config = configBuilder();
+    _fieldConfigCache[cacheKey] = config;
+    return config;
+  }
+
+  /// Clear field configuration cache (call when roles change)
+  static void clearFieldCache() {
+    _fieldConfigCache.clear();
+    _stableFieldKeys.clear();
+    _fieldsBeingEdited.clear();
+  }
+
+  /// Generate stable field key to prevent rebuilds during input
+  static String _getStableFieldKey(String baseKey, Set<UserType> roles) {
+    final roleKey = roles.map((r) => r.name).toSet().join('_');
+    final stableKey = '${baseKey}_$roleKey';
+    _stableFieldKeys[baseKey] = stableKey;
+    return stableKey;
+  }
 
   /// Get combined fields for selected roles with smart deduplication
   static List<FormFieldConfig> getCombinedFields(Set<UserType> selectedRoles) {
     final combinedFields = <FormFieldConfig>[];
     final addedFieldKeys = <String>{};
+    final fieldTracker =
+        <String, Set<UserType>>{}; // Track which roles use which fields
 
     // Always add common fields first
     for (final field in commonFields) {
       combinedFields.add(field);
       addedFieldKeys.add(field.key);
+      fieldTracker[field.key] = selectedRoles; // Mark as used by all roles
     }
 
     // Add role-specific fields with smart deduplication
@@ -513,11 +645,16 @@ class SmartRegistrationFormFields {
         if (!addedFieldKeys.contains(field.key)) {
           combinedFields.add(field);
           addedFieldKeys.add(field.key);
+          fieldTracker[field.key] = {role};
+        } else {
+          // Field already exists, track that this role also uses it
+          fieldTracker[field.key]?.add(role);
         }
       }
     }
 
-    return _applyConditionalLogic(combinedFields, selectedRoles);
+    // Apply conditional logic with field usage tracking
+    return _applyConditionalLogic(combinedFields, selectedRoles, fieldTracker);
   }
 
   static List<FormFieldConfig> _getRoleFields(UserType role) {
@@ -536,6 +673,7 @@ class SmartRegistrationFormFields {
   static List<FormFieldConfig> _applyConditionalLogic(
     List<FormFieldConfig> fields,
     Set<UserType> selectedRoles,
+    Map<String, Set<UserType>> fieldTracker,
   ) {
     final processedFields = <FormFieldConfig>[];
     final processedKeys = <String>{};
@@ -546,101 +684,172 @@ class SmartRegistrationFormFields {
         continue;
       }
 
-      // Handle PAN Number - consolidate requirements
-      if (field.key == 'panNumber') {
-        final needsMandatoryPan = selectedRoles.any(
-            (role) => role == UserType.broker || role == UserType.transporter);
-        final hasFleetOwner = selectedRoles.contains(UserType.fleetOwner);
-        final hasDriver = selectedRoles.contains(UserType.driver);
+      // Add field tracking metadata to help with form rendering
+      final fieldUsedByRoles = fieldTracker[field.key] ?? <UserType>{};
 
-        // Only include PAN if it's needed for business roles or fleet owner
-        if (needsMandatoryPan || hasFleetOwner) {
-          if (needsMandatoryPan) {
-            processedFields.add(field.copyWith(
+      // Handle PAN Number - consolidate all PAN requirements with stable caching
+      if (field.key == 'panNumber') {
+        final cacheKey = _getStableFieldKey('panNumber', selectedRoles);
+        final panField = _getCachedFieldConfig(cacheKey, () {
+          final hasDriver = selectedRoles.contains(UserType.driver);
+          final hasFleetOwner = selectedRoles.contains(UserType.fleetOwner);
+          final hasBrokerOrTransporter = selectedRoles.any(
+            (role) => role == UserType.broker || role == UserType.transporter,
+          );
+
+          // In development mode, make PAN always optional
+          if (kDebugMode) {
+            String label = 'PAN Number (DEV: Optional)';
+            String hint = 'Development mode: PAN validation bypassed';
+
+            if (hasBrokerOrTransporter || hasFleetOwner) {
+              return field.copyWith(
+                isRequired: false,
+                hint: hint,
+                label: label,
+              );
+            }
+          }
+
+          if (hasBrokerOrTransporter) {
+            return field.copyWith(
               isRequired: true,
-              hint: 'Mandatory for Broker/Transporter operations',
+              hint: 'Mandatory for business operations',
               label: 'PAN Number',
-            ));
+            );
           } else if (hasFleetOwner && !hasDriver) {
-            // Only for fleet owner alone (not mixed with driver)
-            processedFields.add(field.copyWith(
+            return field.copyWith(
               isRequired: false,
               hint: 'Optional for Fleet Owners only',
               label: 'PAN Number (Optional)',
-            ));
+            );
           } else if (hasFleetOwner && hasDriver) {
-            // Mixed roles including driver - make it optional but clarify context
-            processedFields.add(field.copyWith(
+            return field.copyWith(
               isRequired: false,
               hint: 'Optional for Fleet Owner operations',
               label: 'PAN Number (Optional for Business)',
-            ));
+            );
           }
+          return field; // Fallback
+        });
+
+        // Only add if needed for the selected roles
+        final needsPan = selectedRoles.any(
+          (role) =>
+              role == UserType.fleetOwner ||
+              role == UserType.broker ||
+              role == UserType.transporter,
+        );
+
+        if (needsPan) {
+          processedFields.add(panField);
         }
-        // For driver-only roles, don't include PAN at all
         processedKeys.add(field.key);
         continue;
       }
 
       // Handle GST Number - consolidate different GST requirements
       if (field.key == 'gstNumber') {
+        final cacheKey = 'gstNumber_${selectedRoles.toString()}';
+        final gstField = _getCachedFieldConfig(cacheKey, () {
+          final hasFleetOwner = selectedRoles.contains(UserType.fleetOwner);
+          final hasBrokerOrTransporter = selectedRoles.any(
+            (role) => role == UserType.broker || role == UserType.transporter,
+          );
+
+          // In development mode, make GST always optional
+          if (kDebugMode) {
+            String label = 'GST Number / Enrollment ID (DEV: Optional)';
+            String hint = 'Development mode: GST validation bypassed';
+
+            if (hasBrokerOrTransporter || hasFleetOwner) {
+              return field.copyWith(
+                isRequired: false,
+                hint: hint,
+                label: label,
+              );
+            }
+          }
+
+          if (hasBrokerOrTransporter) {
+            return field.copyWith(
+              isRequired: true,
+              hint: 'Mandatory GST/Enrollment ID for business operations',
+              label: 'GST Number / Enrollment ID',
+            );
+          } else if (hasFleetOwner) {
+            return field.copyWith(
+              isRequired: false,
+              hint: 'Optional if under GST threshold',
+              label: 'GST Number / Transporter ID (Optional)',
+            );
+          }
+          return field; // Fallback to original field
+        });
+
+        // Only add if needed for the selected roles
         final hasFleetOwner = selectedRoles.contains(UserType.fleetOwner);
         final hasBrokerOrTransporter = selectedRoles.any(
-            (role) => role == UserType.broker || role == UserType.transporter);
+          (role) => role == UserType.broker || role == UserType.transporter,
+        );
 
-        if (hasBrokerOrTransporter) {
-          processedFields.add(field.copyWith(
-            isRequired: true,
-            hint: 'Mandatory GST/Enrollment ID for business operations',
-            label: 'GST Number / Enrollment ID',
-          ));
-        } else if (hasFleetOwner) {
-          processedFields.add(field.copyWith(
-            isRequired: false,
-            hint: 'Optional if under GST threshold',
-            label: 'GST Number / Transporter ID (Optional)',
-          ));
+        if (hasBrokerOrTransporter || hasFleetOwner) {
+          processedFields.add(gstField);
         }
+
         processedKeys.add(field.key);
         continue;
       }
 
-      // Handle Business Address - consolidate office/head office requirements
+      // Handle Business Address - consolidate office/head office requirements with stable caching
       if (field.key == 'businessAddress') {
-        final needsBusinessAddress = selectedRoles.any((role) =>
-            role == UserType.fleetOwner ||
-            role == UserType.broker ||
-            role == UserType.transporter);
+        final cacheKey = _getStableFieldKey('businessAddress', selectedRoles);
+        final addressField = _getCachedFieldConfig(cacheKey, () {
+          final needsBusinessAddress = selectedRoles.any(
+            (role) =>
+                role == UserType.fleetOwner ||
+                role == UserType.broker ||
+                role == UserType.transporter,
+          );
+
+          if (needsBusinessAddress) {
+            // Create a comprehensive label that covers all role contexts
+            String label = 'Business Address';
+            String hint = 'Complete business address for all your operations';
+
+            final roleContexts = <String>[];
+            if (selectedRoles.contains(UserType.fleetOwner)) {
+              roleContexts.add('Head Office');
+            }
+            if (selectedRoles.contains(UserType.broker)) {
+              roleContexts.add('Brokerage Office');
+            }
+            if (selectedRoles.contains(UserType.transporter)) {
+              roleContexts.add('Transport Office');
+            }
+
+            if (roleContexts.length > 1) {
+              label += ' (${roleContexts.join(' / ')})';
+              hint =
+                  'This address will be used for all your selected roles: ${roleContexts.join(', ')}';
+            } else if (roleContexts.isNotEmpty) {
+              label += ' (${roleContexts.first})';
+            }
+
+            return field.copyWith(label: label, hint: hint, isRequired: true);
+          }
+          return field; // Fallback
+        });
+
+        final needsBusinessAddress = selectedRoles.any(
+          (role) =>
+              role == UserType.fleetOwner ||
+              role == UserType.broker ||
+              role == UserType.transporter,
+        );
 
         if (needsBusinessAddress) {
-          // Create a comprehensive label that covers all role contexts
-          String label = 'Business Address';
-          String hint = 'Complete business address for all your operations';
-
-          final roleContexts = <String>[];
-          if (selectedRoles.contains(UserType.fleetOwner)) {
-            roleContexts.add('Head Office');
-          }
-          if (selectedRoles.contains(UserType.broker)) {
-            roleContexts.add('Brokerage Office');
-          }
-          if (selectedRoles.contains(UserType.transporter)) {
-            roleContexts.add('Transport Office');
-          }
-
-          if (roleContexts.length > 1) {
-            label += ' (${roleContexts.join(' / ')})';
-            hint =
-                'This address will be used for all your selected roles: ${roleContexts.join(', ')}';
-          } else if (roleContexts.isNotEmpty) {
-            label += ' (${roleContexts.first})';
-          }
-
-          processedFields.add(field.copyWith(
-            label: label,
-            hint: hint,
-            isRequired: true,
-          ));
+          processedFields.add(addressField);
         }
         processedKeys.add(field.key);
         continue;
@@ -648,10 +857,12 @@ class SmartRegistrationFormFields {
 
       // Handle Branch Offices - completely consolidated approach
       if (field.key == 'branchOffices') {
-        final needsBranchOffices = selectedRoles.any((role) =>
-            role == UserType.fleetOwner ||
-            role == UserType.broker ||
-            role == UserType.transporter);
+        final needsBranchOffices = selectedRoles.any(
+          (role) =>
+              role == UserType.fleetOwner ||
+              role == UserType.broker ||
+              role == UserType.transporter,
+        );
 
         if (needsBranchOffices) {
           // Create unified label and hint for all roles
@@ -676,14 +887,16 @@ class SmartRegistrationFormFields {
           }
 
           // Use the comprehensive city list from IndiaCities instead of limited options
-          processedFields.add(field.copyWith(
-            key: 'branchOffices',
-            label: label,
-            hint: hint,
-            isRequired: false,
-            type: FormFieldType.multiSelect,
-            options: _getCityOptions(), // Use helper method for city options
-          ));
+          processedFields.add(
+            field.copyWith(
+              key: 'branchOffices',
+              label: label,
+              hint: hint,
+              isRequired: false,
+              type: FormFieldType.compactMultiSelect,
+              options: _getCityOptions(), // Use helper method for city options
+            ),
+          );
         }
         processedKeys.add(field.key);
         continue;
@@ -695,8 +908,9 @@ class SmartRegistrationFormFields {
         // Only process once, using the most comprehensive approach
         if (!processedKeys.contains('vehicleTypes')) {
           final hasFleetOwner = selectedRoles.contains(UserType.fleetOwner);
-          final hasBrokerOrTransporter = selectedRoles.any((role) =>
-              role == UserType.broker || role == UserType.transporter);
+          final hasBrokerOrTransporter = selectedRoles.any(
+            (role) => role == UserType.broker || role == UserType.transporter,
+          );
 
           if (hasFleetOwner || hasBrokerOrTransporter) {
             String label = 'Vehicle Types';
@@ -723,23 +937,50 @@ class SmartRegistrationFormFields {
               hint = 'Select vehicle types you work with';
             }
 
-            processedFields.add(FormFieldConfig(
-              key: 'vehicleTypes', // Single unified key
-              label: label,
-              type: FormFieldType.multiSelect,
-              isRequired: true,
-              hint: hint,
-              icon: 'local_shipping',
-              options: [
-                'Heavy Truck',
-                'Medium Truck',
-                'Light Truck',
-                'Tipper',
-                'Container',
-                'Trailer',
-                'Tanker'
-              ],
-            ));
+            processedFields.add(
+              FormFieldConfig(
+                key: 'vehicleTypes', // Single unified key
+                label: label,
+                type: FormFieldType.compactMultiSelect,
+                isRequired: true,
+                hint: hint,
+                icon: 'local_shipping',
+                options: [
+                  // Open Body Trucks
+                  '17 Feet Open',
+                  '20 Feet Open',
+                  '22 Feet Open',
+                  '24 Feet Open',
+                  '10 Whl Open',
+                  '12 Whl Open',
+                  '14 Whl Open',
+                  '16 Whl Open',
+                  '18 Whl Open',
+
+                  // Closed Body Trucks
+                  '20 Feet Closed',
+                  '22 Feet Closed',
+                  '24 Feet Closed',
+                  '32 Feet Single Axle',
+                  '32 Feet Single Axle High Cube',
+                  '32 Feet Multi Axle',
+                  '32 Feet Multi Axle High Cube',
+                  '32 Feet Triple Axle',
+
+                  // Special Vehicles
+                  '40ft Trailer',
+                  '32ft Platform (SXL)',
+                  'Trala - 30MT',
+                  'Trala - 35MT',
+                  'Trala - 42MT',
+
+                  // Traditional Categories
+                  'Tipper',
+                  'Container',
+                  'Tanker',
+                ],
+              ),
+            );
           }
           processedKeys.add('vehicleTypes');
           processedKeys.add('vehicleTypesOwned');
@@ -751,7 +992,8 @@ class SmartRegistrationFormFields {
       // Handle Operating Routes - only for Broker/Transporter
       if (field.key == 'operatingRoutes') {
         final needsOperatingRoutes = selectedRoles.any(
-            (role) => role == UserType.broker || role == UserType.transporter);
+          (role) => role == UserType.broker || role == UserType.transporter,
+        );
         if (needsOperatingRoutes) {
           processedFields.add(field);
         }
@@ -804,7 +1046,8 @@ class SmartRegistrationFormFields {
 
   /// Get grouped fields for display
   static Map<String, List<FormFieldConfig>> getGroupedFields(
-      Set<UserType> selectedRoles) {
+    Set<UserType> selectedRoles,
+  ) {
     final combinedFields = getCombinedFields(selectedRoles);
     final groups = <String, List<FormFieldConfig>>{};
 
@@ -817,8 +1060,10 @@ class SmartRegistrationFormFields {
     for (final role in selectedRoles) {
       final roleFields = _getRoleFields(role);
       final displayFields = combinedFields
-          .where((field) =>
-              roleFields.any((roleField) => roleField.key == field.key))
+          .where(
+            (field) =>
+                roleFields.any((roleField) => roleField.key == field.key),
+          )
           .toList();
 
       if (displayFields.isNotEmpty) {
@@ -832,12 +1077,14 @@ class SmartRegistrationFormFields {
 
   /// Get fields that have been consolidated across multiple roles
   static List<FormFieldConfig> _getConsolidatedFields(
-      List<FormFieldConfig> combinedFields, Set<UserType> selectedRoles) {
+    List<FormFieldConfig> combinedFields,
+    Set<UserType> selectedRoles,
+  ) {
     final consolidatedKeys = {
       'panNumber',
       'gstNumber',
       'businessAddress',
-      'branchOffices'
+      'branchOffices',
     };
     return combinedFields
         .where((field) => consolidatedKeys.contains(field.key))
@@ -846,7 +1093,8 @@ class SmartRegistrationFormFields {
 
   /// Get human-readable information about field consolidation
   static Map<String, String> getFieldConsolidationInfo(
-      Set<UserType> selectedRoles) {
+    Set<UserType> selectedRoles,
+  ) {
     final info = <String, String>{};
 
     if (selectedRoles.length <= 1) return info;
@@ -854,8 +1102,9 @@ class SmartRegistrationFormFields {
     final roleNames = selectedRoles.map((r) => r.displayName).join(', ');
 
     // PAN Number consolidation
-    if (selectedRoles
-        .any((r) => r == UserType.broker || r == UserType.transporter)) {
+    if (selectedRoles.any(
+      (r) => r == UserType.broker || r == UserType.transporter,
+    )) {
       info['panNumber'] =
           'PAN Number is mandatory for business operations as you selected Broker/Transporter role(s).';
     } else if (selectedRoles.contains(UserType.fleetOwner)) {
@@ -863,8 +1112,9 @@ class SmartRegistrationFormFields {
     }
 
     // GST Number consolidation
-    if (selectedRoles
-        .any((r) => r == UserType.broker || r == UserType.transporter)) {
+    if (selectedRoles.any(
+      (r) => r == UserType.broker || r == UserType.transporter,
+    )) {
       info['gstNumber'] =
           'GST Number/Enrollment ID is mandatory for business operations as you selected Broker/Transporter role(s).';
     } else if (selectedRoles.contains(UserType.fleetOwner)) {
@@ -894,5 +1144,43 @@ class SmartRegistrationFormFields {
       case UserType.transporter:
         return '📦';
     }
+  }
+
+  /// Generate unique field key for specific form context
+  static String generateUniqueFieldKey(String baseKey, String formContext) {
+    return '${formContext}_$baseKey';
+  }
+
+  /// Check if a field key already exists to prevent duplication
+  static bool fieldKeyExists(List<FormFieldConfig> fields, String key) {
+    return fields.any((field) => field.key == key);
+  }
+
+  /// Get fields with context-specific keys to prevent conflicts
+  static List<FormFieldConfig> getFieldsWithUniqueKeys(
+    Set<UserType> selectedRoles,
+    String formContext,
+  ) {
+    final baseFields = getCombinedFields(selectedRoles);
+    return baseFields.map((field) {
+      // For common fields, use original key
+      if (commonFields.any((common) => common.key == field.key)) {
+        return field;
+      }
+
+      // For role-specific fields, add context prefix
+      return field.copyWith(
+        key: generateUniqueFieldKey(field.key, formContext),
+      );
+    }).toList();
+  }
+
+  /// Extract original field key from unique key
+  static String extractOriginalKey(String uniqueKey) {
+    final parts = uniqueKey.split('_');
+    if (parts.length > 1) {
+      return parts.sublist(1).join('_');
+    }
+    return uniqueKey;
   }
 }

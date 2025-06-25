@@ -49,13 +49,13 @@ class _MultipleRoleSelectorState extends State<MultipleRoleSelector> {
   Color _getRoleColor(UserType role) {
     switch (role) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
-        return Colors.blue;
+        return const Color(0xFF2563EB);
       case UserType.broker:
-        return Colors.teal;
+        return const Color(0xFF0D9488);
       case UserType.transporter:
-        return Colors.amber;
+        return const Color(0xFF7C3AED);
     }
   }
 
@@ -340,13 +340,13 @@ class _CompactRoleSelectorState extends State<CompactRoleSelector> {
   Color _getRoleColor(UserType role) {
     switch (role) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
-        return Colors.blue;
+        return const Color(0xFF2563EB);
       case UserType.broker:
-        return Colors.teal;
+        return const Color(0xFF0D9488);
       case UserType.transporter:
-        return Colors.amber;
+        return const Color(0xFF7C3AED);
     }
   }
 

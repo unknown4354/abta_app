@@ -56,7 +56,7 @@ class _RoleSelectionViewState extends State<RoleSelectionView>
       end: 0.0,
     ).animate(CurvedAnimation(
       parent: _headerAnimationController,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
     ));
 
     _headerFadeAnimation = Tween<double>(
@@ -149,7 +149,7 @@ class _RoleSelectionViewState extends State<RoleSelectionView>
                         return Transform.translate(
                           offset: Offset(0, _headerSlideAnimation.value),
                           child: Opacity(
-                            opacity: _headerFadeAnimation.value,
+                            opacity: _headerFadeAnimation.value.clamp(0.0, 1.0),
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(
                                   4.0, 20.0, 4.0, 16.0),
@@ -589,13 +589,17 @@ class _RoleSelectionViewState extends State<RoleSelectionView>
                           Icon(Icons.arrow_forward_rounded, size: 20),
                           const SizedBox(width: 8),
                         ],
-                        Text(
-                          selectedRoles.isEmpty
-                              ? 'Select at least one role to continue'
-                              : 'Continue to Registration',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            selectedRoles.isEmpty
+                                ? 'Select at least one role to continue'
+                                : 'Continue to Registration',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -659,7 +663,7 @@ class _EnhancedRoleSelectionCardState extends State<EnhancedRoleSelectionCard>
   Color _getIconColor() {
     switch (widget.userType) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
         return Colors.blue;
       case UserType.broker:

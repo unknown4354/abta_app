@@ -40,6 +40,11 @@ class SettingsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final settingsService = Get.put(SettingsService());
 
+    // Verify services are properly initialized
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      settingsService.verifyServices();
+    });
+
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -158,25 +163,25 @@ class SettingsView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-                    Text(
-              _getTranslatedText({
-                'hi': 'ऐप प्राथमिकताएं',
-                'bn': 'অ্যাপ পছন্দ',
-                'te': 'యాప్ ప్రాధాన్యతలు',
-                'mr': 'अॅप प्राधान्ये',
-                'ta': 'பயன்பாட்டு விருப்பங்கள்',
-                'gu': 'એપ પસંદગીઓ',
-                'kn': 'ಅಪ್ಲಿಕೇಶನ್ ಆದ್ಯತೆಗಳು',
-                'ml': 'ആപ്പ് മുൻഗണനകൾ',
-                'pa': 'ਐਪ ਤਰਜੀਹਾਂ',
-                'en': 'App Preferences'
-              }),
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: ThemeService.onSurfaceColor,
-              ),
-            ),
+        Text(
+          _getTranslatedText({
+            'hi': 'ऐप प्राथमिकताएं',
+            'bn': 'অ্যাপ পছন্দ',
+            'te': 'యాప్ ప్రాధాన్యతలు',
+            'mr': 'अॅप प्राधान्ये',
+            'ta': 'பயன்பாட்டு விருப்பங்கள்',
+            'gu': 'એપ પસંદગીઓ',
+            'kn': 'ಅಪ್ಲಿಕೇಶನ್ ಆದ್ಯತೆಗಳು',
+            'ml': 'ആപ്പ് മുൻഗണനകൾ',
+            'pa': 'ਐਪ ਤਰਜੀਹਾਂ',
+            'en': 'App Preferences'
+          }),
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: ThemeService.onSurfaceColor,
+          ),
+        ),
         const SizedBox(height: 16),
 
         // Sound Effects Toggle
@@ -214,7 +219,7 @@ class SettingsView extends StatelessWidget {
                 trailing: Switch(
                   value: settingsService.soundEffectsEnabled.value,
                   onChanged: settingsService.toggleSoundEffects,
-                  activeColor: ThemeService.primaryColor,
+                  activeColor: const Color(0xFF2563EB),
                 ),
               )),
         ),
@@ -254,7 +259,7 @@ class SettingsView extends StatelessWidget {
                 trailing: Switch(
                   value: settingsService.hapticFeedbackEnabled.value,
                   onChanged: settingsService.toggleHapticFeedback,
-                  activeColor: ThemeService.primaryColor,
+                  activeColor: const Color(0xFF2563EB),
                 ),
               )),
         ),
@@ -293,7 +298,7 @@ class SettingsView extends StatelessWidget {
                 trailing: Switch(
                   value: settingsService.autoUpdateEnabled.value,
                   onChanged: settingsService.toggleAutoUpdate,
-                  activeColor: ThemeService.primaryColor,
+                  activeColor: const Color(0xFF2563EB),
                 ),
               )),
         ),
@@ -333,7 +338,7 @@ class SettingsView extends StatelessWidget {
                 trailing: Switch(
                   value: settingsService.backgroundRefreshEnabled.value,
                   onChanged: settingsService.toggleBackgroundRefresh,
-                  activeColor: ThemeService.primaryColor,
+                  activeColor: const Color(0xFF2563EB),
                 ),
               )),
         ),
@@ -755,7 +760,7 @@ class SettingsView extends StatelessWidget {
             trailing: Switch(
               value: themeController.themeTransitionEnabled,
               onChanged: themeController.setThemeTransitionEnabled,
-              activeColor: ThemeService.primaryColor,
+              activeColor: const Color(0xFF2563EB),
             ),
           )),
     );

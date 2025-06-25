@@ -127,6 +127,12 @@ class UnifiedSearchView extends StatelessWidget {
 
               const SizedBox(height: 12),
 
+              // Quick Filter Chips for Cities and Vehicle Types
+              Obx(() =>
+                  _buildQuickFilterSection(controller.currentUserType.value)),
+
+              const SizedBox(height: 12),
+
               // Compact User Type Selector
               Container(
                 height: 44,
@@ -201,16 +207,33 @@ class UnifiedSearchView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(24),
                     ),
                     child: TextButton.icon(
-                      onPressed: () {
-                        // Trigger search for current user type
-                        controller.searchUsers();
-                      },
-                      icon: Icon(
-                          _getUserTypeIcon(controller.currentUserType.value ??
-                              UserType.driver),
-                          color: Colors.white),
+                      onPressed: controller.isLoading.value
+                          ? null
+                          : () {
+                              // Trigger search for current user type
+                              controller.searchUsers();
+                            },
+                      icon: controller.isLoading.value
+                          ? SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor:
+                                    AlwaysStoppedAnimation<Color>(Colors.white),
+                              ),
+                            )
+                          : Icon(
+                              _getUserTypeIcon(
+                                  controller.currentUserType.value ??
+                                      UserType.driver),
+                              color: Colors.white),
                       label: Text(
-                        'Show ${controller.currentUserType.value?.displayName ?? 'Users'}',
+                        controller.isLoading.value
+                            ? 'Loading ${controller.currentUserType.value?.displayName ?? 'Users'}...'
+                            : controller.hasSearched.value
+                                ? 'Refresh ${controller.currentUserType.value?.displayName ?? 'Users'}'
+                                : 'Show ${controller.currentUserType.value?.displayName ?? 'Users'}',
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -224,15 +247,30 @@ class UnifiedSearchView extends StatelessWidget {
 
               // Loading state and Results
               if (controller.isLoading.value)
-                const SizedBox(
+                Container(
                   height: 200,
                   child: Center(
-                    child: CircularProgressIndicator(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          strokeWidth: 3,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Loading ${controller.currentUserType.value?.displayName ?? 'users'}...',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: ThemeService.textColor.withOpacity(0.7),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )
               else if (controller.hasSearched.value &&
                   controller.searchResults.isEmpty)
-                SizedBox(
+                Container(
                   height: 200,
                   child: Center(
                     child: Column(
@@ -281,7 +319,7 @@ class UnifiedSearchView extends StatelessWidget {
                   },
                 )
               else
-                SizedBox(
+                Container(
                   height: 200,
                   child: Center(
                     child: Column(
@@ -294,7 +332,7 @@ class UnifiedSearchView extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Select search criteria to get started',
+                          'Click the button above to start searching',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.grey[600],
@@ -843,7 +881,7 @@ class UnifiedSearchView extends StatelessWidget {
             TextField(
               controller: fleetCountController,
               decoration: InputDecoration(
-                labelText: 'Fleet Owners',
+                labelText: 'fleet_owners'.tr,
                 prefixIcon: Icon(Icons.business,
                     color: _getUserTypeColor(UserType.fleetOwner)),
               ),
@@ -853,7 +891,7 @@ class UnifiedSearchView extends StatelessWidget {
             TextField(
               controller: brokerCountController,
               decoration: InputDecoration(
-                labelText: 'Brokers',
+                labelText: 'brokers'.tr,
                 prefixIcon: Icon(Icons.badge,
                     color: _getUserTypeColor(UserType.broker)),
               ),
@@ -863,7 +901,7 @@ class UnifiedSearchView extends StatelessWidget {
             TextField(
               controller: transporterCountController,
               decoration: InputDecoration(
-                labelText: 'Transporters',
+                labelText: 'transporters'.tr,
                 prefixIcon: Icon(Icons.local_shipping,
                     color: _getUserTypeColor(UserType.transporter)),
               ),
@@ -989,11 +1027,17 @@ class UnifiedSearchView extends StatelessWidget {
             'Vehicle Type',
             FontAwesomeIcons.truck,
             [
-              'Heavy Truck',
-              'Medium Truck',
-              'Light Truck',
+              '17 Feet Open',
+              '20 Feet Open',
+              '22 Feet Open',
+              '24 Feet Open',
+              '32 Feet Single Axle',
+              '32 Feet Multi Axle',
+              '40ft Trailer',
+              'Trala - 30MT',
               'Container',
-              'Trailer'
+              'Tipper',
+              'Tanker'
             ],
           ),
         ];
@@ -1038,13 +1082,13 @@ class UnifiedSearchView extends StatelessWidget {
   Color _getUserTypeColor(UserType userType) {
     switch (userType) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
-        return Colors.blue;
+        return const Color(0xFF2563EB);
       case UserType.broker:
-        return Colors.teal;
+        return const Color(0xFF0D9488);
       case UserType.transporter:
-        return Colors.amber;
+        return const Color(0xFF7C3AED);
     }
   }
 
@@ -1061,125 +1105,272 @@ class UnifiedSearchView extends StatelessWidget {
     }
   }
 
-  List<Widget> _buildQuickFilterChips(UserType? userType) {
-    if (userType == null) return [];
+  /// Build quick filter section with cities and vehicle types
+  Widget _buildQuickFilterSection(UserType? userType) {
+    if (userType == null) return const SizedBox.shrink();
 
     final filterService = Get.find<SearchFilterService>();
 
-    List<Map<String, dynamic>> filters = [];
+    // Define city filters
+    final cityFilters = [
+      {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
+      {'key': 'location', 'label': 'Delhi', 'value': 'Delhi'},
+      {'key': 'location', 'label': 'Bangalore', 'value': 'Bangalore'},
+      {'key': 'location', 'label': 'Chennai', 'value': 'Chennai'},
+      {'key': 'location', 'label': 'Pune', 'value': 'Pune'},
+      {'key': 'location', 'label': 'Kolkata', 'value': 'Kolkata'},
+    ];
 
+    // Define user type specific filters
+    List<Map<String, dynamic>> specificFilters = [];
     switch (userType) {
       case UserType.driver:
-        filters = [
-          {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
-          {'key': 'location', 'label': 'Delhi', 'value': 'Delhi'},
+        specificFilters = [
           {
             'key': 'vehicleType',
-            'label': 'Heavy Truck',
-            'value': 'Heavy Truck'
+            'label': '20 Feet Open',
+            'value': '20 Feet Open'
           },
           {
-            'key': 'experience',
-            'label': '5+ Years',
-            'value': {'min': 5, 'max': 100}
+            'key': 'vehicleType',
+            'label': '24 Feet Open',
+            'value': '24 Feet Open'
           },
-          {'key': 'rating', 'label': '4+ Rating', 'value': 4.0},
-          {'key': 'verified', 'label': 'Verified', 'value': true},
+          {
+            'key': 'vehicleType',
+            'label': '32 Feet Single Axle',
+            'value': '32 Feet Single Axle'
+          },
+          {'key': 'vehicleType', 'label': 'Container', 'value': 'Container'},
+          {
+            'key': 'vehicleType',
+            'label': '40ft Trailer',
+            'value': '40ft Trailer'
+          },
+          {
+            'key': 'vehicleType',
+            'label': 'Trala - 30MT',
+            'value': 'Trala - 30MT'
+          },
         ];
         break;
       case UserType.fleetOwner:
-        filters = [
-          {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
-          {'key': 'location', 'label': 'Bangalore', 'value': 'Bangalore'},
+        specificFilters = [
           {
             'key': 'fleetSize',
             'label': '10+ Vehicles',
             'value': {'min': 10, 'max': 1000}
           },
           {
-            'key': 'experience',
-            'label': '5+ Years',
-            'value': {'min': 5, 'max': 100}
+            'key': 'fleetSize',
+            'label': '50+ Vehicles',
+            'value': {'min': 50, 'max': 1000}
           },
-          {'key': 'rating', 'label': '4+ Rating', 'value': 4.0},
-          {'key': 'verified', 'label': 'Verified', 'value': true},
+          {
+            'key': 'vehicleType',
+            'label': 'Large Fleet',
+            'value': '32 Feet Multi Axle'
+          },
+          {
+            'key': 'vehicleType',
+            'label': 'Mixed Fleet',
+            'value': 'Mixed Fleet'
+          },
         ];
         break;
       case UserType.broker:
-        filters = [
-          {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
-          {'key': 'location', 'label': 'Chennai', 'value': 'Chennai'},
+        specificFilters = [
           {
             'key': 'specialization',
             'label': 'International',
             'value': 'International Freight'
           },
           {
-            'key': 'experience',
-            'label': '3+ Years',
-            'value': {'min': 3, 'max': 100}
+            'key': 'specialization',
+            'label': 'Domestic',
+            'value': 'Domestic Cargo'
           },
-          {'key': 'rating', 'label': '4+ Rating', 'value': 4.0},
-          {'key': 'verified', 'label': 'Verified', 'value': true},
+          {
+            'key': 'specialization',
+            'label': 'Heavy Machinery',
+            'value': 'Heavy Machinery'
+          },
+          {
+            'key': 'specialization',
+            'label': 'Perishables',
+            'value': 'Perishables'
+          },
         ];
         break;
       case UserType.transporter:
-        filters = [
-          {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
-          {'key': 'location', 'label': 'Pune', 'value': 'Pune'},
+        specificFilters = [
           {
             'key': 'serviceType',
             'label': 'Door-to-Door',
             'value': 'Door-to-Door'
           },
           {
-            'key': 'experience',
-            'label': '5+ Years',
-            'value': {'min': 5, 'max': 100}
+            'key': 'serviceType',
+            'label': 'Warehouse',
+            'value': 'Warehouse to Warehouse'
           },
-          {'key': 'rating', 'label': '4+ Rating', 'value': 4.0},
-          {'key': 'verified', 'label': 'Verified', 'value': true},
+          {
+            'key': 'serviceType',
+            'label': 'Express',
+            'value': 'Express Delivery'
+          },
+          {
+            'key': 'serviceType',
+            'label': 'Bulk Transport',
+            'value': 'Bulk Transport'
+          },
         ];
         break;
     }
 
-    return filters.map((filter) {
-      return Obx(() {
-        final filterKey = filter['key'] as String;
-        final filterValue = filter['value'];
-        final isActive = filterService.activeFilters.containsKey(filterKey);
-
-        return FilterChip(
-          label: Text(
-            filter['label']!,
-            style: TextStyle(
-              fontSize: 12,
-              color: isActive
-                  ? Colors.white
-                  : ThemeService.isDarkMode
-                      ? Colors.grey[300]
-                      : Colors.grey[700],
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Cities section
+          if (cityFilters.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
+                const SizedBox(width: 8),
+                Text(
+                  'Popular Cities',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.textColor,
+                  ),
+                ),
+              ],
             ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: cityFilters
+                  .map((filter) =>
+                      _buildFilterChip(filter, userType, filterService))
+                  .toList(),
+            ),
+            const SizedBox(height: 16),
+          ],
+
+          // User type specific filters section
+          if (specificFilters.isNotEmpty) ...[
+            Row(
+              children: [
+                Icon(_getFilterIcon(userType),
+                    size: 16, color: Colors.grey[600]),
+                const SizedBox(width: 8),
+                Text(
+                  _getFilterSectionTitle(userType),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: ThemeService.textColor,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: specificFilters
+                  .map((filter) =>
+                      _buildFilterChip(filter, userType, filterService))
+                  .toList(),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Build individual filter chip
+  Widget _buildFilterChip(Map<String, dynamic> filter, UserType? userType,
+      SearchFilterService filterService) {
+    return Obx(() {
+      final filterKey = filter['key'] as String;
+      final filterValue = filter['value'];
+      final isActive = filterService.activeFilters.containsKey(filterKey) &&
+          filterService.activeFilters[filterKey] == filterValue;
+
+      return FilterChip(
+        label: Text(
+          filter['label']!,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+            color: isActive
+                ? Colors.white
+                : ThemeService.isDarkMode
+                    ? Colors.grey[300]
+                    : Colors.grey[700],
           ),
-          selected: isActive,
-          onSelected: (selected) {
-            if (selected) {
-              filterService.setFilter(filterKey, filterValue);
-            } else {
-              filterService.removeFilter(filterKey);
-            }
-          },
-          backgroundColor:
-              ThemeService.isDarkMode ? Colors.grey[800] : Colors.grey[200],
-          selectedColor: _getUserTypeColor(userType),
-          checkmarkColor: Colors.white,
-          side: BorderSide(
-            color: isActive ? _getUserTypeColor(userType) : Colors.transparent,
-            width: 1,
-          ),
-        );
-      });
-    }).toList();
+        ),
+        selected: isActive,
+        onSelected: (selected) {
+          if (selected) {
+            filterService.setFilter(filterKey, filterValue);
+          } else {
+            filterService.removeFilter(filterKey);
+          }
+        },
+        backgroundColor:
+            ThemeService.isDarkMode ? Colors.grey[800] : Colors.grey[100],
+        selectedColor: _getUserTypeColor(userType ?? UserType.driver),
+        checkmarkColor: Colors.white,
+        side: BorderSide(
+          color: isActive
+              ? _getUserTypeColor(userType ?? UserType.driver)
+              : ThemeService.isDarkMode
+                  ? Colors.grey[600]!
+                  : Colors.grey[300]!,
+          width: 1,
+        ),
+        elevation: isActive ? 2 : 0,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      );
+    });
+  }
+
+  /// Get icon for filter section based on user type
+  IconData _getFilterIcon(UserType? userType) {
+    switch (userType) {
+      case UserType.driver:
+        return FontAwesomeIcons.truck;
+      case UserType.fleetOwner:
+        return Icons.business;
+      case UserType.broker:
+        return Icons.business_center;
+      case UserType.transporter:
+        return Icons.local_shipping;
+      default:
+        return Icons.filter_list;
+    }
+  }
+
+  /// Get filter section title based on user type
+  String _getFilterSectionTitle(UserType? userType) {
+    switch (userType) {
+      case UserType.driver:
+        return 'Vehicle Types';
+      case UserType.fleetOwner:
+        return 'Fleet & Vehicles';
+      case UserType.broker:
+        return 'Specializations';
+      case UserType.transporter:
+        return 'Service Types';
+      default:
+        return 'Quick Filters';
+    }
   }
 
   List<Map<String, dynamic>> _getFiltersForUserType(UserType userType) {

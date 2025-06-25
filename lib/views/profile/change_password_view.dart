@@ -105,7 +105,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 obscureText: _obscureCurrentPassword,
                 style: TextStyle(color: textColor),
                 decoration: InputDecoration(
-                  labelText: 'Current Password',
+                  labelText: 'current_password'.tr,
                   labelStyle: TextStyle(color: textColor),
                   prefixIcon: Icon(Icons.lock_outline, color: iconColor),
                   suffixIcon: IconButton(
@@ -136,7 +136,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 obscureText: _obscureNewPassword,
                 style: TextStyle(color: textColor),
                 decoration: InputDecoration(
-                  labelText: 'New Password',
+                  labelText: 'new_password'.tr,
                   labelStyle: TextStyle(color: textColor),
                   prefixIcon: Icon(Icons.lock, color: iconColor),
                   suffixIcon: IconButton(
@@ -167,7 +167,7 @@ class _ChangePasswordViewState extends State<ChangePasswordView> {
                 obscureText: _obscureConfirmPassword,
                 style: TextStyle(color: textColor),
                 decoration: InputDecoration(
-                  labelText: 'Confirm New Password',
+                  labelText: 'confirm_new_password'.tr,
                   labelStyle: TextStyle(color: textColor),
                   prefixIcon: Icon(Icons.lock, color: iconColor),
                   suffixIcon: IconButton(

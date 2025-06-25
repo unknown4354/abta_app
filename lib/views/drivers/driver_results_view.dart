@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'driver_detail_view.dart';
+import '../common/user_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/theme_controller.dart';
 import '../../services/search_filter_service.dart';
@@ -32,12 +32,25 @@ class DriverResultsController extends GetxController with SearchableMixin {
   Future<void> _loadDrivers() async {
     isLoading.value = true;
     try {
+      debugPrint('🔍 DriverResultsController: Loading drivers...');
       final users = await userService.searchUsers(
         '',
         userType: UserType.driver,
       );
+      debugPrint('🔍 DriverResultsController: Found ${users.length} drivers');
+
+      // Debug: Check for specific user
+      for (var user in users) {
+        if (user['phoneNumber']?.toString().contains('7019853528') == true) {
+          debugPrint(
+              '✅ DriverResultsController: Found user ${user['name']} with phone 7019853528');
+          debugPrint('   Roles: ${user['userRoles'] ?? [user['userType']]}');
+        }
+      }
+
       updateData(users);
     } catch (e) {
+      debugPrint('❌ DriverResultsController: Error loading drivers: $e');
       Get.snackbar(
         'Error',
         'Failed to load drivers: ${e.toString()}',
@@ -68,18 +81,24 @@ class DriverResultsController extends GetxController with SearchableMixin {
       }
     }
 
-    Get.to(() => DriverDetailView(
-          name: driverData['name'] ?? 'Unknown Driver',
-          phone: driverData['phone'] ?? 'N/A',
-          licenseNumber: driverData['licenseNumber'] ?? 'N/A',
-          homeLocation: driverData['location'] ?? 'N/A',
-          languagesSpoken: driverData['languagesSpoken'] ?? 'N/A',
-          yearsOfExperience: driverData['experience'] ?? 0,
-          preferredTruckType: driverData['vehicleType'] ?? 'N/A',
-          preferredRoutes: driverData['preferredRoutes'] ?? 'N/A',
-          references: references,
-          imageUrl: driverData['imageUrl'] ?? '',
-        ));
+    Get.to(() => UserDetailView(userData: driverData));
+  }
+
+  String _formatLanguages(dynamic languages) {
+    if (languages == null) return 'N/A';
+    if (languages is List) {
+      return languages.join(', ');
+    }
+    return languages.toString();
+  }
+
+  String? _formatTruckTypes(dynamic truckTypes) {
+    if (truckTypes == null) return null;
+    if (truckTypes is List) {
+      return truckTypes.take(2).join(', ') +
+          (truckTypes.length > 2 ? '...' : '');
+    }
+    return truckTypes.toString();
   }
 }
 
@@ -130,7 +149,7 @@ class DriverResultsView extends StatelessWidget {
                 children: [
                   // Search Bar with Filter Icon
                   CompactSearchBar(
-                    hintText: 'Search drivers...',
+                    hintText: 'search_drivers'.tr,
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
                       userType: UserType.driver,

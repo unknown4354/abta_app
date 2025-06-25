@@ -299,7 +299,7 @@ class SecurityView extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => NavigationUtils.pop(context),
-          child: const Text('Cancel'),
+          child: Text('cancel'.tr),
         ),
         Obx(() => ElevatedButton(
               onPressed: profileService.isLoading.value
@@ -351,7 +351,7 @@ class SecurityView extends StatelessWidget {
                         strokeWidth: 2,
                       ),
                     )
-                  : const Text('Change Password'),
+                  : Text('change_password'.tr),
             )),
       ],
     );
@@ -363,7 +363,7 @@ class SecurityView extends StatelessWidget {
     NavigationUtils.showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Account'),
+        title: Text('delete_account'.tr),
         content: const Text(
           'Are you sure you want to permanently delete your account? This action cannot be undone.',
         ),
@@ -399,7 +399,8 @@ class SecurityView extends StatelessWidget {
                           strokeWidth: 2,
                         ),
                       )
-                    : const Text('Delete', style: TextStyle(color: Colors.red)),
+                    : Text('delete'.tr,
+                        style: const TextStyle(color: Colors.red)),
               )),
         ],
       ),

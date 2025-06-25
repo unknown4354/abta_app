@@ -249,5 +249,55 @@ void main() {
       expect(summary['branchOffices'], isNotNull);
       expect(summary['branchOffices']['description'], contains('Consolidated'));
     });
+
+    test('Reference fields are mandatory for all user types', () {
+      // Test with different user types to ensure references are always mandatory
+      final testUserTypes = [
+        {UserType.driver},
+        {UserType.fleetOwner},
+        {UserType.broker},
+        {UserType.transporter},
+        {UserType.driver, UserType.fleetOwner},
+        {UserType.broker, UserType.transporter},
+      ];
+
+      for (final userTypes in testUserTypes) {
+        final fields = SmartRegistrationFormFields.getCombinedFields(userTypes);
+
+        // Find reference fields
+        final reference1Name =
+            fields.firstWhere((f) => f.key == 'reference1Name');
+        final reference1Contact =
+            fields.firstWhere((f) => f.key == 'reference1Contact');
+        final reference2Name =
+            fields.firstWhere((f) => f.key == 'reference2Name');
+        final reference2Contact =
+            fields.firstWhere((f) => f.key == 'reference2Contact');
+
+        // All reference fields should be mandatory
+        expect(reference1Name.isRequired, true,
+            reason:
+                'Reference 1 Name should be mandatory for ${userTypes.join(", ")}');
+        expect(reference1Contact.isRequired, true,
+            reason:
+                'Reference 1 Contact should be mandatory for ${userTypes.join(", ")}');
+        expect(reference2Name.isRequired, true,
+            reason:
+                'Reference 2 Name should be mandatory for ${userTypes.join(", ")}');
+        expect(reference2Contact.isRequired, true,
+            reason:
+                'Reference 2 Contact should be mandatory for ${userTypes.join(", ")}');
+
+        // Check hint text indicates mandatory
+        expect(reference1Name.hint, contains('mandatory'),
+            reason: 'Reference 1 Name hint should indicate mandatory');
+        expect(reference1Contact.hint, contains('mandatory'),
+            reason: 'Reference 1 Contact hint should indicate mandatory');
+        expect(reference2Name.hint, contains('mandatory'),
+            reason: 'Reference 2 Name hint should indicate mandatory');
+        expect(reference2Contact.hint, contains('mandatory'),
+            reason: 'Reference 2 Contact hint should indicate mandatory');
+      }
+    });
   });
 }

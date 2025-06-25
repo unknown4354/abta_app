@@ -81,7 +81,14 @@ class RouteEntry {
   int get hashCode => fromCity.hashCode ^ toCity.hashCode ^ id.hashCode;
 
   @override
-  String toString() => displayString;
+  String toString() {
+    try {
+      return displayString;
+    } catch (e) {
+      // Fallback to a safe string representation
+      return 'Route(${fromCity ?? 'Unknown'} → ${toCity ?? 'Unknown'})';
+    }
+  }
 
   /// Helper methods for handling mixed data formats
   static List<RouteEntry> fromMixedList(List<dynamic> routes) {

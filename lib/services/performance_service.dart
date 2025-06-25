@@ -23,7 +23,7 @@ class PerformanceService extends GetxService {
 
   // Performance warning throttling
   DateTime? _lastPerformanceWarning;
-  static const Duration _warningCooldown = Duration(seconds: 30);
+  static const Duration _warningCooldown = Duration(minutes: 5);
 
   // Getters
   double get averageFrameTime => _averageFrameTime.value;
@@ -165,10 +165,8 @@ class PerformanceService extends GetxService {
         _averageFrameTime.value = totalFrameTime / validFrames;
         _frameCount.value += validFrames;
 
-        // Log performance issues only if significantly above target (increased threshold)
-        // and not recently warned
-        if (_averageFrameTime.value > 33.33 && _canShowPerformanceWarning()) {
-          // 30 FPS threshold instead of 60 FPS
+        // Much higher threshold and less frequent warnings to prevent spam
+        if (_averageFrameTime.value > 100.0 && _canShowPerformanceWarning()) {
           debugPrint(
               '$_logTag Performance warning: Average frame time ${_averageFrameTime.value.toStringAsFixed(2)}ms (target: 16.67ms)');
           _lastPerformanceWarning = DateTime.now();
@@ -206,10 +204,9 @@ class PerformanceService extends GetxService {
 
   /// Schedule regular performance checks
   void _schedulePerformanceChecks() {
-    Future.delayed(const Duration(minutes: 2), () {
-      // Increased interval
+    Future.delayed(const Duration(minutes: 10), () {
       _performPerformanceCheck();
-      _schedulePerformanceChecks(); // Schedule next check
+      _schedulePerformanceChecks();
     });
   }
 
@@ -217,8 +214,7 @@ class PerformanceService extends GetxService {
   void _performPerformanceCheck() {
     try {
       // Check if performance is significantly degraded (increased threshold)
-      if (_averageFrameTime.value > 50.0) {
-        // 20 FPS threshold instead of ~50 FPS
+      if (_averageFrameTime.value > 100.0) {
         _applyPerformanceBoost();
       }
     } catch (e) {
@@ -253,9 +249,9 @@ class PerformanceService extends GetxService {
 
   /// Schedule regular memory cleanup
   void _scheduleMemoryCleanup() {
-    Future.delayed(const Duration(minutes: 5), () {
+    Future.delayed(const Duration(minutes: 15), () {
       _performMemoryCleanup();
-      _scheduleMemoryCleanup(); // Schedule next cleanup
+      _scheduleMemoryCleanup();
     });
   }
 
@@ -266,7 +262,8 @@ class PerformanceService extends GetxService {
       imageCache.clear();
       imageCache.clearLiveImages();
 
-      if (kDebugMode) {
+      // Only log occasionally to prevent spam
+      if (kDebugMode && DateTime.now().millisecondsSinceEpoch % 5 == 0) {
         debugPrint('$_logTag Memory cleanup performed');
       }
     } catch (e) {

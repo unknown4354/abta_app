@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller_firebase.dart';
 import '../../controllers/theme_controller.dart';
 import '../../models/user_type.dart';
 import '../../widgets/multiple_role_selector.dart';
+import '../../routes/app_routes.dart';
 
 class RegistrationViewFirebase extends StatefulWidget {
   const RegistrationViewFirebase({Key? key}) : super(key: key);
@@ -51,39 +53,52 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
   void dispose() {
     nameController.dispose();
     emailController.dispose();
-    // Dispose all controllers for all user types
-    for (var userTypeControllers in specificFieldControllers.values) {
-      for (var controller in userTypeControllers.values) {
-        controller.dispose();
-      }
-    }
+    // Dispose all controllers for all user types safely
+    _disposeSpecificFieldControllers();
     super.dispose();
   }
 
   void _initializeSpecificFields() {
-    // Clear existing controllers
-    for (var userTypeControllers in specificFieldControllers.values) {
-      for (var controller in userTypeControllers.values) {
-        controller.dispose();
-      }
-    }
-    specificFieldControllers.clear();
+    // Clear existing controllers safely
+    _disposeSpecificFieldControllers();
 
     // Initialize controllers for all selected user types
     for (UserType userType in selectedUserTypes) {
       specificFieldControllers[userType] = {};
       for (String field in userType.specificFields) {
+        // Create controller without the unused key variable
         specificFieldControllers[userType]![field] = TextEditingController();
       }
     }
   }
 
+  void _disposeSpecificFieldControllers() {
+    // Safely dispose existing controllers
+    for (var userTypeControllers in specificFieldControllers.values) {
+      for (var controller in userTypeControllers.values) {
+        try {
+          controller.dispose();
+        } catch (e) {
+          // Ignore disposal errors for already disposed controllers
+        }
+      }
+    }
+    specificFieldControllers.clear();
+  }
+
   void _onUserTypesChanged(Set<UserType> userTypes) {
     if (userTypes != selectedUserTypes) {
-      setState(() {
-        selectedUserTypes = Set.from(userTypes);
-        _initializeSpecificFields();
-      });
+      // Prevent unnecessary rebuilds by checking if there's actual change
+      final hasActualChange =
+          !userTypes.every((type) => selectedUserTypes.contains(type)) ||
+              !selectedUserTypes.every((type) => userTypes.contains(type));
+
+      if (hasActualChange) {
+        setState(() {
+          selectedUserTypes = Set.from(userTypes);
+          _initializeSpecificFields();
+        });
+      }
     }
   }
 
@@ -230,8 +245,8 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
                     TextFormField(
                       controller: nameController,
                       decoration: InputDecoration(
-                        labelText: 'Full Name',
-                        hintText: 'Enter your full name',
+                        labelText: 'full_name'.tr,
+                        hintText: 'enter_full_name'.tr,
                         prefixIcon: Icon(Icons.person, color: primaryColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -259,8 +274,8 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Email Address',
-                        hintText: 'Enter your email address',
+                        labelText: 'email_address'.tr,
+                        hintText: 'enter_email_address'.tr,
                         prefixIcon: Icon(Icons.email, color: primaryColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -371,14 +386,50 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
                             : Colors.grey[50],
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(
-                        'By completing registration, you agree to our Terms of Service and Privacy Policy. Your information will be securely stored and used only for ABTA services.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: isDark ? Colors.grey[400] : Colors.grey[600],
-                          height: 1.4,
-                        ),
+                      child: RichText(
                         textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: isDark ? Colors.grey[400] : Colors.grey[600],
+                            height: 1.4,
+                          ),
+                          children: [
+                            const TextSpan(
+                              text:
+                                  'By completing registration, you agree to our ',
+                            ),
+                            TextSpan(
+                              text: 'Terms of Service',
+                              style: TextStyle(
+                                color: primaryColor,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Get.toNamed(AppRoutes.TERMS_OF_SERVICE);
+                                },
+                            ),
+                            const TextSpan(text: ' and '),
+                            TextSpan(
+                              text: 'Privacy Policy',
+                              style: TextStyle(
+                                color: primaryColor,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () {
+                                  Get.toNamed(AppRoutes.PRIVACY_POLICY);
+                                },
+                            ),
+                            const TextSpan(
+                              text:
+                                  '. Your information will be securely stored and used only for ABTA services.',
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
