@@ -15,7 +15,10 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
   /// Safe navigation to unified search with user type
   void _navigateToSearch(UserType userType, String title) {
     try {
-      Get.toNamed('/search', arguments: {'userType': userType});
+      Get.toNamed('/search', arguments: {
+        'userType': userType,
+        'fromHome': true, // Enable auto-loading for home tile navigation
+      });
       showSimpleSnackBar(
         message: 'Searching for $title...',
         isSuccess: true,
@@ -179,7 +182,7 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Find the right transport service for your needs. We help connect truck drivers, fleet owners, brokers, and transporters across India.',
+          'Find the right transport service for your needs.q',
           style: theme.textTheme.bodyLarge?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
             height: 1.5,
@@ -243,7 +246,7 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
         'description':
             'Professional drivers for your transport needs. Find experienced drivers who can handle your goods safely.',
         'icon': Icons.person,
-        'color': Colors.orange,
+        'color': const Color(0xFFEA580C),
         'userType': UserType.driver,
       },
       {
@@ -251,7 +254,7 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
         'description':
             'Companies with multiple trucks for large shipments. Perfect for big orders and regular transport needs.',
         'icon': Icons.business,
-        'color': Colors.blue,
+        'color': const Color(0xFF2563EB),
         'userType': UserType.fleetOwner,
       },
       {
@@ -259,7 +262,7 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
         'description':
             'Intermediaries who arrange transport services. They can help you find the right transport at good prices.',
         'icon': Icons.handshake,
-        'color': Colors.teal,
+        'color': const Color(0xFF0D9488),
         'userType': UserType.broker,
       },
       {
@@ -267,7 +270,7 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
         'description':
             'Complete logistics solutions from pickup to delivery. One-stop solution for all your transport needs.',
         'icon': Icons.local_shipping,
-        'color': Colors.amber,
+        'color': const Color(0xFF7C3AED),
         'userType': UserType.transporter,
       },
     ];
@@ -313,14 +316,6 @@ class _HomeViewSimplifiedState extends State<HomeViewSimplified> {
           ),
         ),
         const SizedBox(height: 16),
-        SimpleActionCard(
-          title: 'View All Members',
-          description:
-              'See everyone in our transport directory. Browse all available services and contacts.',
-          icon: Icons.people,
-          color: Colors.green,
-          onTap: () => _navigateToRoute('/user-database', 'All Members'),
-        ),
         SimpleActionCard(
           title: 'Get Help & Support',
           description:

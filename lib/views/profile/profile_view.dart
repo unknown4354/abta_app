@@ -8,6 +8,8 @@ import '../../models/user_type.dart';
 import '../../services/navigation_service.dart';
 import '../../services/profile_service.dart';
 import '../../utils/navigation_utils.dart';
+import '../../widgets/user_friendly_card.dart';
+import '../../widgets/simple_ui_components.dart';
 
 import 'edit_profile_view.dart';
 import 'notifications_view.dart';
@@ -18,383 +20,644 @@ class ProfileView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Get the auth controller and profile service
     final authController = Get.find<AuthControllerFirebase>();
     final profileService = Get.put(ProfileService());
+    final theme = Theme.of(context);
 
-    // Get theme colors from context
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textColor = isDark ? Colors.white : const Color(0xFF212121);
-    final iconColor = isDark ? Colors.white : const Color(0xFF212121);
-    final cardColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final dividerColor = isDark ? Colors.white24 : Colors.black12;
+    // Verify services are available and debug user data
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!profileService.servicesAvailable) {
+        debugPrint(
+            'Missing profile services: ${profileService.missingServices}');
+      }
+      debugPrint('Current user data: ${authController.userData}');
+      debugPrint('Address value: "${authController.userData['address']}"');
+    });
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          Get.locale?.languageCode == 'hi' ? 'प्रोफ़ाइल' : 'Profile',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: textColor,
-          ),
-        ),
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: iconColor),
-          onPressed: () {
-            try {
-              NavigationUtils.pop(context);
-            } catch (e) {
-              debugPrint('Error during navigation: $e');
-              Navigator.of(context).pop();
-            }
-          },
-        ),
-        actions: [
-          Obx(
-            () => profileService.isLoading.value
-                ? Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 16.0),
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.0,
-                      valueColor: AlwaysStoppedAnimation<Color>(iconColor),
-                    ),
-                  )
-                : IconButton(
-                    icon: Icon(Icons.refresh, color: iconColor),
-                    onPressed: () => profileService.refreshProfile(),
-                    tooltip: Get.locale?.languageCode == 'hi'
-                        ? 'प्रोफाइल डेटा रिफ्रेश करें'
-                        : 'Refresh Profile Data',
+      body: CustomScrollView(
+        slivers: [
+          // Modern App Bar with Profile Header
+          SliverAppBar(
+            expandedHeight: 300,
+            floating: false,
+            pinned: true,
+            elevation: 0,
+            backgroundColor: theme.colorScheme.surface,
+            foregroundColor: theme.colorScheme.onSurface,
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      theme.colorScheme.primary.withOpacity(0.1),
+                      theme.colorScheme.surface,
+                    ],
                   ),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 80), // Space for app bar
+                      Flexible(
+                        child: _buildProfileHeader(
+                            context, authController, profileService),
+                      ),
+                      const SizedBox(height: 20), // Bottom padding
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back),
+              onPressed: () => NavigationUtils.pop(context),
+            ),
+            actions: [
+              Obx(() => profileService.isLoading.value
+                  ? Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 16.0),
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2.0),
+                    )
+                  : IconButton(
+                      icon: Icon(Icons.refresh),
+                      onPressed: () => profileService.refreshProfile(),
+                      tooltip: 'refresh_profile_data'.tr,
+                    )),
+            ],
+          ),
+
+          // Profile Content
+          SliverPadding(
+            padding: const EdgeInsets.all(16.0),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                // Quick Stats Section
+                _buildQuickStats(context, authController),
+                const SizedBox(height: 24),
+
+                // Profile Actions Section
+                _buildProfileActions(context),
+                const SizedBox(height: 24),
+
+                // Settings Section
+                _buildSettingsSection(context),
+                const SizedBox(height: 24),
+
+                // Account Section
+                _buildAccountSection(context, authController),
+                const SizedBox(height: 100), // Bottom padding
+              ]),
+            ),
           ),
         ],
       ),
-      body: Obx(() => SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                children: [
-                  // Profile picture - show actual photo if available
-                  Obx(() => Stack(
-                        children: [
-                          CircleAvatar(
-                            radius: 50,
-                            backgroundColor:
-                                isDark ? Colors.grey[700] : Colors.grey[300],
-                            backgroundImage: (profileService
-                                    .profileImageUrl.value.isNotEmpty)
-                                ? profileService.profileImageUrl.value
-                                        .startsWith('data:')
-                                    ? MemoryImage(_decodeBase64Image(
-                                        profileService.profileImageUrl.value))
-                                    : NetworkImage(profileService
-                                        .profileImageUrl.value) as ImageProvider
-                                : null,
-                            child: (profileService
-                                    .profileImageUrl.value.isEmpty)
-                                ? Icon(Icons.person,
-                                    size: 50,
-                                    color: isDark ? Colors.black : Colors.white)
-                                : null,
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor,
-                                shape: BoxShape.circle,
-                              ),
-                              child: IconButton(
-                                icon: const Icon(Icons.camera_alt,
-                                    color: Colors.white, size: 20),
-                                onPressed: () {
-                                  profileService
-                                      .showImagePickerOptions(context);
-                                },
-                              ),
-                            ),
-                          ),
-                        ],
-                      )),
-                  const SizedBox(height: 16),
-                  // User's name - using displayName or name from Firestore
-                  Text(
-                    authController.userData.containsKey('displayName')
-                        ? authController.userData['displayName'] ??
-                            (Get.locale?.languageCode == 'hi'
-                                ? 'उपयोगकर्ता'
-                                : 'User')
-                        : (authController.userData.containsKey('name')
-                            ? authController.userData['name'] ??
-                                (Get.locale?.languageCode == 'hi'
-                                    ? 'उपयोगकर्ता'
-                                    : 'User')
-                            : (Get.locale?.languageCode == 'hi'
-                                ? 'उपयोगकर्ता'
-                                : 'User')),
-                    style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: textColor,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  // User's email
-                  if (authController.userData.containsKey('email') &&
-                      authController.userData['email'] != null)
-                    Text(
-                      authController.userData['email'],
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: isDark ? Colors.grey[400] : Colors.grey[700],
-                      ),
-                    ),
-                  const SizedBox(height: 6),
-                  // User's phone number
-                  if ((authController.userData.containsKey('phone') &&
-                          authController.userData['phone'] != null) ||
-                      (authController.userData.containsKey('phoneNumber') &&
-                          authController.userData['phoneNumber'] != null))
-                    Text(
-                      authController.userData.containsKey('phone') &&
-                              authController.userData['phone'] != null
-                          ? authController.userData['phone']
-                          : authController.userData['phoneNumber'] ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: isDark ? Colors.grey[400] : Colors.grey[700],
-                      ),
-                    ),
-
-                  // Additional user information if available
-                  if (authController.userData.containsKey('address') &&
-                      authController.userData['address'] != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6.0),
-                      child: Text(
-                        authController.userData['address'],
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: isDark ? Colors.grey[400] : Colors.grey[700],
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-
-                  // User type information if available
-                  // Display user roles (supporting multiple roles)
-                  if (authController.isAuthenticated)
-                    Container(
-                      margin: const EdgeInsets.only(top: 12.0),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children:
-                            authController.getUserRoles().map((roleString) {
-                          // Convert string to UserType enum
-                          UserType role;
-                          switch (roleString) {
-                            case 'UserType.driver':
-                              role = UserType.driver;
-                              break;
-                            case 'UserType.fleetOwner':
-                              role = UserType.fleetOwner;
-                              break;
-                            case 'UserType.broker':
-                              role = UserType.broker;
-                              break;
-                            case 'UserType.transporter':
-                              role = UserType.transporter;
-                              break;
-                            default:
-                              role = UserType.driver;
-                          }
-                          Color roleColor = Colors.grey; // Default color
-                          switch (role) {
-                            case UserType.driver:
-                              roleColor = Colors.orange;
-                              break;
-                            case UserType.fleetOwner:
-                              roleColor = Colors.blue;
-                              break;
-                            case UserType.broker:
-                              roleColor = Colors.teal;
-                              break;
-                            case UserType.transporter:
-                              roleColor = Colors.amber;
-                              break;
-                          }
-
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12.0, vertical: 6.0),
-                            decoration: BoxDecoration(
-                              color: roleColor.withOpacity(0.2),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: roleColor.withOpacity(0.5),
-                                width: 1,
-                              ),
-                            ),
-                            child: Text(
-                              role.displayName,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: roleColor.withOpacity(0.9),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-
-                  const SizedBox(height: 32),
-                  _buildProfileItem(
-                      context,
-                      Icons.person_outline,
-                      Get.locale?.languageCode == 'hi'
-                          ? 'प्रोफाइल संपादित करें'
-                          : 'Edit Profile',
-                      cardColor: cardColor,
-                      textColor: textColor,
-                      iconColor: iconColor,
-                      dividerColor: dividerColor, onTap: () {
-                    try {
-                      NavigationService.to.navigateToPage(EditProfileView());
-                    } catch (e) {
-                      debugPrint('Error navigating to edit profile: $e');
-                      NavigationUtils.showErrorSnackBar(
-                        context,
-                        message: 'failed_to_open_edit_profile'.tr,
-                      );
-                    }
-                  }),
-                  _buildProfileItem(
-                      context,
-                      Icons.notifications_outlined,
-                      Get.locale?.languageCode == 'hi'
-                          ? 'अधिसूचनाएं'
-                          : 'Notifications',
-                      cardColor: cardColor,
-                      textColor: textColor,
-                      iconColor: iconColor,
-                      dividerColor: dividerColor, onTap: () {
-                    NavigationService.to.navigateToPage(NotificationsView());
-                  }),
-                  _buildProfileItem(context, Icons.security_outlined,
-                      Get.locale?.languageCode == 'hi' ? 'सुरक्षा' : 'Security',
-                      cardColor: cardColor,
-                      textColor: textColor,
-                      iconColor: iconColor,
-                      dividerColor: dividerColor, onTap: () {
-                    NavigationService.to.navigateToPage(SecurityView());
-                  }),
-                  _buildProfileItem(
-                      context,
-                      Icons.help_outline,
-                      Get.locale?.languageCode == 'hi'
-                          ? 'सहायता और समर्थन'
-                          : 'Help & Support',
-                      cardColor: cardColor,
-                      textColor: textColor,
-                      iconColor: iconColor,
-                      dividerColor: dividerColor, onTap: () {
-                    NavigationService.to.toHelp();
-                  }),
-                  // Enhanced logout functionality
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: cardColor,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: dividerColor),
-                    ),
-                    child: ListTile(
-                      leading: Icon(
-                        Icons.logout,
-                        color: Colors.red,
-                      ),
-                      title: Text(
-                        Get.locale?.languageCode == 'hi' ? 'लॉगआउट' : 'Logout',
-                        style: TextStyle(
-                          color: Colors.red,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      subtitle: Text(
-                        Get.locale?.languageCode == 'hi'
-                            ? 'अपने खाते से साइन आउट करें'
-                            : 'Sign out of your account',
-                      ),
-                      onTap: () async {
-                        try {
-                          final authController =
-                              Get.find<AuthControllerFirebase>();
-                          await authController.logout();
-                          debugPrint('logout_successful_from_profile'.tr);
-                        } catch (e) {
-                          NavigationUtils.showErrorSnackBar(
-                            context,
-                            message: 'failed_to_logout'.tr,
-                          );
-                        }
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          )),
     );
   }
 
-  // Helper method to decode base64 images
+  Widget _buildProfileHeader(BuildContext context,
+      AuthControllerFirebase authController, ProfileService profileService) {
+    final theme = Theme.of(context);
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Profile Picture with Camera Button (Smaller)
+        Obx(() => Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: theme.colorScheme.shadow.withOpacity(0.2),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: 50, // Reduced from 60 to 50
+                    backgroundColor: theme.colorScheme.primaryContainer,
+                    backgroundImage: profileService
+                            .profileImageUrl.value.isNotEmpty
+                        ? profileService.profileImageUrl.value
+                                .startsWith('data:')
+                            ? MemoryImage(_decodeBase64Image(
+                                profileService.profileImageUrl.value))
+                            : NetworkImage(profileService.profileImageUrl.value)
+                                as ImageProvider
+                        : null,
+                    child: profileService.profileImageUrl.value.isEmpty
+                        ? Icon(
+                            Icons.person,
+                            size: 50, // Reduced from 60 to 50
+                            color: theme.colorScheme.onPrimaryContainer,
+                          )
+                        : null,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 40, // Reduced from 48 to 40
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: theme.colorScheme.shadow.withOpacity(0.3),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.camera_alt,
+                          color: Colors.white, size: 18), // Reduced icon size
+                      onPressed: () =>
+                          profileService.showImagePickerOptions(context),
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+              ],
+            )),
+
+        const SizedBox(height: 12), // Reduced from 16 to 12
+
+        // User Name
+        Text(
+          authController.userData.containsKey('displayName')
+              ? authController.userData['displayName'] ?? 'user'.tr
+              : (authController.userData.containsKey('name')
+                  ? authController.userData['name'] ?? 'user'.tr
+                  : 'user'.tr),
+          style: theme.textTheme.titleLarge?.copyWith(
+            // Changed from headlineSmall to titleLarge
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onSurface,
+          ),
+        ),
+
+        const SizedBox(height: 6), // Reduced from 8 to 6
+
+        // User Roles (More compact)
+        if (authController.isAuthenticated)
+          Wrap(
+            spacing: 6, // Reduced from 8 to 6
+            runSpacing: 6, // Reduced from 8 to 6
+            children: authController.getUserRoles().map((roleString) {
+              UserType role = _parseUserRole(roleString);
+              Color roleColor = _getRoleColor(role);
+
+              return Container(
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 12, vertical: 6), // Reduced padding
+                decoration: BoxDecoration(
+                  color: roleColor.withOpacity(0.1),
+                  borderRadius:
+                      BorderRadius.circular(16), // Reduced from 20 to 16
+                  border: Border.all(
+                    color: roleColor.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _getRoleIcon(role),
+                      size: 14, // Reduced from 16 to 14
+                      color: roleColor,
+                    ),
+                    const SizedBox(width: 4), // Reduced from 6 to 4
+                    Text(
+                      role.displayName,
+                      style: TextStyle(
+                        fontSize: 12, // Reduced from 14 to 12
+                        fontWeight: FontWeight.w600,
+                        color: roleColor,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildQuickStats(
+      BuildContext context, AuthControllerFirebase authController) {
+    final theme = Theme.of(context);
+
+    return Card(
+      elevation: 2,
+      shadowColor: theme.colorScheme.shadow.withOpacity(0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      color: theme.colorScheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.primary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.account_circle_outlined,
+                    size: 24,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  'account_details'.tr,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurface,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 20),
+
+            // Stats
+            _buildStatItem(
+              context,
+              Icons.email_outlined,
+              'email'.tr,
+              authController.userData['email'] ?? 'Not provided',
+              theme.colorScheme.secondary,
+            ),
+
+            const SizedBox(height: 16),
+
+            _buildStatItem(
+              context,
+              Icons.phone_outlined,
+              'phone'.tr,
+              authController.userData['phone'] ??
+                  authController.userData['phoneNumber'] ??
+                  'not_provided'.tr,
+              theme.colorScheme.tertiary,
+            ),
+
+            const SizedBox(height: 16),
+
+            _buildStatItem(
+              context,
+              Icons.location_on_outlined,
+              'address'.tr,
+              _getDisplayAddress(authController.userData),
+              theme.colorScheme.primary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatItem(BuildContext context, IconData icon, String title,
+      String value, Color color) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: color.withOpacity(0.2),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileActions(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'profile_actions'.tr,
+          style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+        ),
+        const SizedBox(height: 16),
+        SimpleActionCard(
+          title: 'edit_profile'.tr,
+          description: 'update_personal_information'.tr,
+          icon: Icons.edit_outlined,
+          onTap: () {
+            try {
+              Get.to(() => EditProfileView());
+            } catch (e) {
+              NavigationUtils.showErrorSnackBar(
+                context,
+                message: 'failed_to_open_edit_profile'.tr,
+              );
+            }
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSettingsSection(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'settings'.tr,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+        ActionCard(
+          title: 'notifications'.tr,
+          subtitle: 'manage_notification_preferences'.tr,
+          icon: Icons.notifications_outlined,
+          iconColor: theme.colorScheme.secondary,
+          onTap: () => Get.to(() => NotificationsView()),
+        ),
+        const SizedBox(height: 12),
+        ActionCard(
+          title: 'security'.tr,
+          subtitle: 'password_security_settings'.tr,
+          icon: Icons.security_outlined,
+          iconColor: theme.colorScheme.tertiary,
+          onTap: () => Get.to(() => SecurityView()),
+        ),
+        const SizedBox(height: 12),
+        ActionCard(
+          title: 'help_support'.tr,
+          subtitle: 'get_help_send_feedback'.tr,
+          icon: Icons.help_outline,
+          iconColor: theme.colorScheme.primary,
+          onTap: () => NavigationService.to.toHelp(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAccountSection(
+      BuildContext context, AuthControllerFirebase authController) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'account'.tr,
+          style: theme.textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Logout Card
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.errorContainer.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: theme.colorScheme.error.withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          child: ListTile(
+            contentPadding: const EdgeInsets.all(16),
+            leading: Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.error.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                Icons.logout,
+                color: theme.colorScheme.error,
+                size: 24,
+              ),
+            ),
+            title: Text(
+              'logout'.tr,
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.error,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            subtitle: Text(
+              'sign_out_of_your_account'.tr,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            onTap: () async {
+              // Show confirmation dialog
+              final shouldLogout = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text('confirm_logout'.tr),
+                  content: Text('are_you_sure_you_want_to_logout'.tr),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: Text('cancel'.tr),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.error,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text('logout'.tr),
+                    ),
+                  ],
+                ),
+              );
+
+              if (shouldLogout == true) {
+                try {
+                  await authController.logout();
+                } catch (e) {
+                  NavigationUtils.showErrorSnackBar(
+                    context,
+                    message: 'failed_to_logout'.tr,
+                  );
+                }
+              }
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Helper methods
   Uint8List _decodeBase64Image(String base64String) {
-    // Remove the data URL prefix if present
     final base64Data = base64String.split(',').last;
     return base64Decode(base64Data);
   }
 
-  Widget _buildProfileItem(
-    BuildContext context,
-    IconData icon,
-    String title, {
-    required Color cardColor,
-    required Color textColor,
-    required Color iconColor,
-    required Color dividerColor,
-    bool isLogout = false,
-    VoidCallback? onTap,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: dividerColor),
-      ),
-      child: ListTile(
-        leading: Icon(
-          icon,
-          color: isLogout ? Colors.red : iconColor,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: isLogout ? Colors.red : textColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        trailing: isLogout ? null : Icon(Icons.chevron_right, color: iconColor),
-        onTap: onTap,
-      ),
-    );
+  String _getDisplayAddress(Map<String, dynamic> userData) {
+    // Get user's primary type/roles to determine which address to show
+    final userType = userData['userType']?.toString() ?? '';
+    final selectedRoles = userData['selectedRoles'] as List<dynamic>? ?? [];
+
+    // For drivers, prioritize home address; for business roles, prioritize business address
+    final bool isDriverPrimary = userType.contains('driver') ||
+        selectedRoles.contains('UserType.driver');
+    final bool hasBusinessRoles = selectedRoles.any((role) =>
+        role.toString().contains('fleetOwner') ||
+        role.toString().contains('broker') ||
+        role.toString().contains('transporter'));
+
+    List<String?> addressPriority = [];
+
+    if (isDriverPrimary && !hasBusinessRoles) {
+      // Pure driver - show home address
+      addressPriority = [
+        userData['homeAddress']?.toString().trim(),
+        userData['address']?.toString().trim(),
+      ];
+    } else if (hasBusinessRoles && !isDriverPrimary) {
+      // Pure business roles - show business address
+      addressPriority = [
+        userData['businessAddress']?.toString().trim(),
+        userData['address']?.toString().trim(),
+      ];
+    } else {
+      // Mixed roles - show both or most relevant
+      final homeAddr = userData['homeAddress']?.toString().trim();
+      final businessAddr = userData['businessAddress']?.toString().trim();
+
+      if ((homeAddr?.isNotEmpty ?? false) &&
+          (businessAddr?.isNotEmpty ?? false)) {
+        // Both exist - show business for business context
+        return '$businessAddr (Business)';
+      } else {
+        // Show whichever exists
+        addressPriority = [
+          businessAddr,
+          homeAddr,
+          userData['address']?.toString().trim(),
+        ];
+      }
+    }
+
+    // Find the first non-empty address
+    for (final address in addressPriority) {
+      if (address != null && address.isNotEmpty) {
+        return address;
+      }
+    }
+
+    // If no address found, return appropriate message
+    return 'address_not_provided'.tr;
+  }
+
+  UserType _parseUserRole(String roleString) {
+    // Handle both "UserType.driver" and "driver" formats
+    final cleanRole = roleString.replaceFirst('UserType.', '');
+
+    switch (cleanRole) {
+      case 'driver':
+        return UserType.driver;
+      case 'fleetOwner':
+        return UserType.fleetOwner;
+      case 'broker':
+        return UserType.broker;
+      case 'transporter':
+        return UserType.transporter;
+      default:
+        // Log the unrecognized role for debugging
+        debugPrint(
+            '⚠️ Unrecognized role format: "$roleString" (cleaned: "$cleanRole")');
+        return UserType.driver;
+    }
+  }
+
+  Color _getRoleColor(UserType role) {
+    switch (role) {
+      case UserType.driver:
+        return const Color(0xFFEA580C);
+      case UserType.fleetOwner:
+        return const Color(0xFF2563EB);
+      case UserType.broker:
+        return const Color(0xFF0D9488);
+      case UserType.transporter:
+        return const Color(0xFF7C3AED);
+    }
+  }
+
+  IconData _getRoleIcon(UserType role) {
+    switch (role) {
+      case UserType.driver:
+        return Icons.drive_eta;
+      case UserType.fleetOwner:
+        return Icons.business;
+      case UserType.broker:
+        return Icons.badge;
+      case UserType.transporter:
+        return Icons.local_shipping;
+    }
   }
 }

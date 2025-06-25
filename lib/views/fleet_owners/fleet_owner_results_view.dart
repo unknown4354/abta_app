@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'fleet_owner_detail_view.dart';
+import '../common/user_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../services/search_filter_service.dart';
 import '../../services/user_database_service.dart';
@@ -30,12 +30,31 @@ class FleetOwnerResultsController extends GetxController with SearchableMixin {
   Future<void> _loadFleetOwners() async {
     isLoading.value = true;
     try {
+      debugPrint('🔍 FleetOwnerResultsController: Loading fleet owners...');
+
+      // Debug: Check specific user roles first
+      await userService.checkUserRoles('7019853528');
+
       final users = await userService.searchUsers(
         '',
         userType: UserType.fleetOwner,
       );
+      debugPrint(
+          '🔍 FleetOwnerResultsController: Found ${users.length} fleet owners');
+
+      // Debug: Check for specific user
+      for (var user in users) {
+        if (user['phoneNumber']?.toString().contains('7019853528') == true) {
+          debugPrint(
+              '✅ FleetOwnerResultsController: Found user ${user['name']} with phone 7019853528');
+          debugPrint('   Roles: ${user['userRoles'] ?? [user['userType']]}');
+        }
+      }
+
       updateData(users);
     } catch (e) {
+      debugPrint(
+          '❌ FleetOwnerResultsController: Error loading fleet owners: $e');
       Get.snackbar(
         'Error',
         'Failed to load fleet owners: ${e.toString()}',
@@ -66,19 +85,7 @@ class FleetOwnerResultsController extends GetxController with SearchableMixin {
       }
     }
 
-    Get.to(() => FleetOwnerDetailView(
-          name: fleetOwnerData['name'] ?? 'Unknown Fleet Owner',
-          phone: fleetOwnerData['phone'] ?? 'N/A',
-          fleetSize: fleetOwnerData['fleetSize'] ?? 0,
-          homeLocation: fleetOwnerData['location'] ?? 'N/A',
-          languagesSpoken: fleetOwnerData['languagesSpoken'] ?? 'N/A',
-          yearsOfExperience: fleetOwnerData['experience'] ?? 0,
-          preferredRoutes: fleetOwnerData['preferredRoutes'] ??
-              fleetOwnerData['operatingAreas'] ??
-              'N/A',
-          references: references,
-          imageUrl: fleetOwnerData['imageUrl'] ?? '',
-        ));
+    Get.to(() => UserDetailView(userData: fleetOwnerData));
   }
 }
 
@@ -128,7 +135,7 @@ class FleetOwnerResultsView extends StatelessWidget {
               children: [
                 // Search Bar with Filter Icon
                 CompactSearchBar(
-                  hintText: 'Search fleet owners...',
+                  hintText: 'search_fleet_owners'.tr,
                   onFilterTap: () => AdvancedFilterSheet.show(
                     context,
                     userType: UserType.fleetOwner,

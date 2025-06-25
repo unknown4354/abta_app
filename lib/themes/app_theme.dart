@@ -70,6 +70,119 @@ class AppColors {
   static const Color overlayLight = Color(0x60000000);
   static const Color scrim = Color(0x60000000);
 
+  // Modern Role-Based Colors - Clean and Contemporary
+  static const Color driverPrimary = Color(0xFF3B82F6); // Modern blue
+  static const Color driverSecondary = Color(0xFF1E40AF); // Deeper blue
+  static const Color driverAccent = Color(0xFFDDEAFE); // Light blue background
+  static const Color driverGradient1 = Color(0xFF60A5FA); // Light blue gradient
+  static const Color driverGradient2 =
+      Color(0xFF2563EB); // Medium blue gradient
+
+  // Dark theme variants for driver colors
+  static const Color driverPrimaryDark =
+      Color(0xFF60A5FA); // Lighter blue for dark mode
+  static const Color driverSecondaryDark =
+      Color(0xFF3B82F6); // Medium blue for dark mode
+  static const Color driverAccentDark =
+      Color(0xFF1E3A8A); // Dark blue background for dark mode
+  static const Color driverGradient1Dark =
+      Color(0xFF93C5FD); // Very light blue gradient for dark
+  static const Color driverGradient2Dark =
+      Color(0xFF60A5FA); // Light blue gradient for dark
+
+  static const Color fleetOwnerPrimary = Color(0xFF059669); // Modern teal
+  static const Color fleetOwnerSecondary = Color(0xFF047857); // Deeper teal
+  static const Color fleetOwnerAccent =
+      Color(0xFFD1FAE5); // Light teal background
+  static const Color fleetOwnerGradient1 =
+      Color(0xFF34D399); // Light teal gradient
+  static const Color fleetOwnerGradient2 =
+      Color(0xFF10B981); // Medium teal gradient
+
+  // Dark theme variants for fleet owner colors
+  static const Color fleetOwnerPrimaryDark =
+      Color(0xFF34D399); // Lighter teal for dark mode
+  static const Color fleetOwnerSecondaryDark =
+      Color(0xFF10B981); // Medium teal for dark mode
+  static const Color fleetOwnerAccentDark =
+      Color(0xFF064E3B); // Dark teal background for dark mode
+  static const Color fleetOwnerGradient1Dark =
+      Color(0xFF6EE7B7); // Very light teal gradient for dark
+  static const Color fleetOwnerGradient2Dark =
+      Color(0xFF34D399); // Light teal gradient for dark
+
+  static const Color brokerPrimary = Color(0xFF7C3AED); // Modern purple
+  static const Color brokerSecondary = Color(0xFF6D28D9); // Deeper purple
+  static const Color brokerAccent =
+      Color(0xFFE9D5FF); // Light purple background
+  static const Color brokerGradient1 =
+      Color(0xFF8B5CF6); // Light purple gradient
+  static const Color brokerGradient2 =
+      Color(0xFF7C3AED); // Medium purple gradient
+
+  // Dark theme variants for broker colors
+  static const Color brokerPrimaryDark =
+      Color(0xFFA78BFA); // Lighter purple for dark mode
+  static const Color brokerSecondaryDark =
+      Color(0xFF8B5CF6); // Medium purple for dark mode
+  static const Color brokerAccentDark =
+      Color(0xFF581C87); // Dark purple background for dark mode
+  static const Color brokerGradient1Dark =
+      Color(0xFFC4B5FD); // Very light purple gradient for dark
+  static const Color brokerGradient2Dark =
+      Color(0xFFA78BFA); // Light purple gradient for dark
+
+  static const Color transporterPrimary = Color(0xFFDC2626); // Modern red
+  static const Color transporterSecondary = Color(0xFFB91C1C); // Deeper red
+  static const Color transporterAccent =
+      Color(0xFFFFE5E5); // Light red background
+  static const Color transporterGradient1 =
+      Color(0xFFEF4444); // Light red gradient
+  static const Color transporterGradient2 =
+      Color(0xFFDC2626); // Medium red gradient
+
+  // Dark theme variants for transporter colors
+  static const Color transporterPrimaryDark =
+      Color(0xFFF87171); // Lighter red for dark mode
+  static const Color transporterSecondaryDark =
+      Color(0xFFEF4444); // Medium red for dark mode
+  static const Color transporterAccentDark =
+      Color(0xFF7F1D1D); // Dark red background for dark mode
+  static const Color transporterGradient1Dark =
+      Color(0xFFFCA5A5); // Very light red gradient for dark
+  static const Color transporterGradient2Dark =
+      Color(0xFFF87171); // Light red gradient for dark
+
+  // Modern Action Colors
+  static const Color callAction = Color(0xFF059669); // Clean green for call
+  static const Color whatsappAction = Color(0xFF25D366); // WhatsApp green
+  static const Color messageAction = Color(0xFF3B82F6); // Blue for message
+  static const Color shareAction = Color(0xFF6B7280); // Gray for share
+  static const Color favoriteAction = Color(0xFFEF4444); // Red for favorite
+
+  // Dark theme variants for action colors
+  static const Color callActionDark =
+      Color(0xFF34D399); // Lighter green for dark mode
+  static const Color whatsappActionDark =
+      Color(0xFF25D366); // WhatsApp green (same)
+  static const Color messageActionDark =
+      Color(0xFF60A5FA); // Lighter blue for dark mode
+  static const Color shareActionDark =
+      Color(0xFF9CA3AF); // Lighter gray for dark mode
+  static const Color favoriteActionDark =
+      Color(0xFFF87171); // Lighter red for dark mode
+
+  // Modern Rating Colors
+  static const Color ratingGold = Color(0xFFF59E0B); // Modern gold for stars
+  static const Color ratingBackground =
+      Color(0xFFFEF3C7); // Light gold background
+
+  // Dark theme variants for rating colors
+  static const Color ratingGoldDark =
+      Color(0xFFFBBF24); // Lighter gold for dark mode
+  static const Color ratingBackgroundDark =
+      Color(0xFF78350F); // Dark gold background for dark mode
+
   // Interactive Colors
   static const Color focus = Color(0x1F2196F3);
   static const Color focusDark = Color(0x2F90CAF9);

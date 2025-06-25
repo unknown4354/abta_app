@@ -49,20 +49,38 @@ class _DynamicRegistrationViewState extends State<DynamicRegistrationView> {
 
   void _onUserTypesChanged(Set<UserType> userTypes) {
     if (userTypes != selectedUserTypes) {
-      setState(() {
-        selectedUserTypes = Set.from(userTypes);
-        // Clear form data except for common fields when roles change
-        final commonKeys =
-            RegistrationFormFields.commonFields.map((f) => f.key).toSet();
-        formData.removeWhere((key, value) => !commonKeys.contains(key));
-      });
+      // Prevent unnecessary rebuilds by checking if there's actual change
+      final hasActualChange =
+          !userTypes.every((type) => selectedUserTypes.contains(type)) ||
+              !selectedUserTypes.every((type) => userTypes.contains(type));
+
+      if (hasActualChange) {
+        setState(() {
+          selectedUserTypes = Set.from(userTypes);
+          // Clear form data except for common fields when roles change
+          final commonKeys =
+              RegistrationFormFields.commonFields.map((f) => f.key).toSet();
+
+          // Preserve form data for fields that still exist in new role combination
+          final newFields =
+              RegistrationFormFields.getCombinedFields(selectedUserTypes);
+          final newFieldKeys = newFields.map((f) => f.key).toSet();
+
+          // Remove data for fields that no longer exist, keep common and still-relevant fields
+          formData.removeWhere((key, value) =>
+              !commonKeys.contains(key) && !newFieldKeys.contains(key));
+        });
+      }
     }
   }
 
   void _onFieldChanged(String key, dynamic value) {
-    setState(() {
-      formData[key] = value;
-    });
+    // Debounce field changes to prevent excessive rebuilds
+    if (mounted) {
+      setState(() {
+        formData[key] = value;
+      });
+    }
   }
 
   bool _validateForm() {
@@ -331,7 +349,7 @@ class _DynamicRegistrationViewState extends State<DynamicRegistrationView> {
                                       Icon(Icons.auto_awesome),
                                       const SizedBox(width: 8),
                                       Text(
-                                        'COMPLETE SMART REGISTRATION',
+                                        'complete_smart_registration'.tr,
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
@@ -464,7 +482,7 @@ class _DynamicRegistrationViewState extends State<DynamicRegistrationView> {
             Icon(Icons.help_outline,
                 color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 8),
-            Text('Smart Registration Help'),
+            Text('smart_registration_help'.tr),
           ],
         ),
         content: Column(
@@ -472,31 +490,31 @@ class _DynamicRegistrationViewState extends State<DynamicRegistrationView> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'How it works:',
+              'how_it_works'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text('• Select one or multiple roles that apply to you'),
-            Text('• The form automatically shows relevant fields'),
-            Text('• Common fields are never repeated'),
-            Text('• Smart logic combines fields intelligently'),
+            Text('• ${'select_one_or_multiple_roles'.tr}'),
+            Text('• ${'form_shows_relevant_fields'.tr}'),
+            Text('• ${'common_fields_never_repeated'.tr}'),
+            Text('• ${'smart_logic_combines_fields'.tr}'),
             const SizedBox(height: 16),
             Text(
-              'Example:',
+              'example'.tr,
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Text('If you select "Driver + Fleet Owner", you\'ll see:'),
-            Text('• Common fields (name, phone, etc.)'),
-            Text('• Driver-specific fields (license, experience)'),
-            Text('• Fleet Owner fields (truck count, GST)'),
-            Text('• Shared fields appear only once (PAN, address)'),
+            Text('driver_fleet_owner_example'.tr),
+            Text('• ${'common_fields_name_phone'.tr}'),
+            Text('• ${'driver_specific_fields'.tr}'),
+            Text('• ${'fleet_owner_fields'.tr}'),
+            Text('• ${'shared_fields_appear_once'.tr}'),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('Got it!'),
+            child: Text('got_it'.tr),
           ),
         ],
       ),

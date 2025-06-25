@@ -11,7 +11,7 @@ class ThemeDemoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Theme Demo'),
+        title: Text('theme_demo'.tr),
         actions: [
           ThemeToggleWidget(isCompact: true),
           const SizedBox(width: 8),
@@ -214,21 +214,21 @@ class ThemeDemoScreen extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {},
-                  child: const Text('Elevated'),
+                  child: Text('elevated'.tr),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {},
-                  child: const Text('Outlined'),
+                  child: Text('outlined'.tr),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextButton(
                   onPressed: () {},
-                  child: const Text('Text'),
+                  child: Text('text'.tr),
                 ),
               ),
             ],
@@ -263,9 +263,9 @@ class ThemeDemoScreen extends StatelessWidget {
 
           // Text Field
           TextField(
-            decoration: const InputDecoration(
-              labelText: 'Themed Text Field',
-              hintText: 'Enter some text...',
+            decoration: InputDecoration(
+              labelText: 'themed_text_field'.tr,
+              hintText: 'enter_some_text'.tr,
               prefixIcon: Icon(Icons.edit),
             ),
           ),

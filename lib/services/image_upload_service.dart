@@ -326,8 +326,8 @@ class ImageUploadService extends GetxController {
                     ),
                     child: const Icon(Icons.photo_library, color: Colors.blue),
                   ),
-                  title: const Text('Choose from Gallery'),
-                  subtitle: const Text('Select from your photo library'),
+                  title: Text('choose_from_gallery'.tr),
+                  subtitle: Text('gallery_feature_coming_soon'.tr),
                   onTap: () async {
                     Navigator.of(context).pop();
                     try {
@@ -365,8 +365,8 @@ class ImageUploadService extends GetxController {
                     ),
                     child: const Icon(Icons.photo_camera, color: Colors.green),
                   ),
-                  title: const Text('Take Photo'),
-                  subtitle: const Text('Capture with camera'),
+                  title: Text('take_photo'.tr),
+                  subtitle: Text('camera_feature_coming_soon'.tr),
                   onTap: () async {
                     Navigator.of(context).pop();
                     try {
@@ -405,8 +405,8 @@ class ImageUploadService extends GetxController {
                       ),
                       child: const Icon(Icons.delete, color: Colors.red),
                     ),
-                    title: const Text('Remove Photo'),
-                    subtitle: const Text('Remove current image'),
+                    title: Text('remove_photo'.tr),
+                    subtitle: Text('remove'.tr),
                     onTap: () {
                       Navigator.of(context).pop();
                       onImageSelected(null);
@@ -488,7 +488,7 @@ class ImageUploadService extends GetxController {
                     ),
                     child: const Icon(Icons.photo_library, color: Colors.blue),
                   ),
-                  title: const Text('Choose from Gallery'),
+                  title: Text('choose_from_gallery'.tr),
                   onTap: () async {
                     Navigator.of(context).pop();
                     try {
@@ -522,7 +522,7 @@ class ImageUploadService extends GetxController {
                     ),
                     child: const Icon(Icons.photo_camera, color: Colors.green),
                   ),
-                  title: const Text('Take Photo'),
+                  title: Text('take_photo'.tr),
                   onTap: () async {
                     Navigator.of(context).pop();
                     try {
@@ -558,7 +558,7 @@ class ImageUploadService extends GetxController {
                       ),
                       child: const Icon(Icons.delete, color: Colors.red),
                     ),
-                    title: const Text('Remove Document'),
+                    title: Text('remove_document'.tr),
                     onTap: () {
                       Navigator.of(context).pop();
                       onImageSelected(null);

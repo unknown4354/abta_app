@@ -60,14 +60,14 @@ class LogoutService extends GetxService {
       // Force clear all data immediately
       await _clearAllUserData();
 
-      // Navigate to login immediately
-      Get.offAllNamed('/login');
+      // Navigate to welcome immediately
+      Get.offAllNamed('/splash');
 
       debugPrint('Emergency logout performed: $reason');
     } catch (e) {
       debugPrint('Error during emergency logout: $e');
-      // Even if there's an error, navigate to login for security
-      Get.offAllNamed('/login');
+      // Even if there's an error, navigate to welcome for security
+      Get.offAllNamed('/splash');
     }
   }
 
@@ -95,6 +95,7 @@ class LogoutService extends GetxService {
         'theme_mode',
         'first_time_user',
         'app_version',
+        'first_language_selection_completed', // Keep language preference
       ];
 
       // Get all keys

@@ -1,0 +1,22 @@
+<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer white circle -->
+  <circle cx="50" cy="50" r="48" fill="white" stroke="#000" stroke-width="2"/>
+  
+  <!-- Pink segment (top) -->
+  <path d="M50 10 A40 40 0 0 1 82 35 L60 42 A18 18 0 0 0 50 32 Z" fill="#FF4081"/>
+  
+  <!-- Cyan segment (right) -->
+  <path d="M82 35 A40 40 0 0 1 82 65 L60 58 A18 18 0 0 0 60 42 Z" fill="#00BCD4"/>
+  
+  <!-- Green segment (bottom) -->
+  <path d="M82 65 A40 40 0 0 1 18 65 L40 58 A18 18 0 0 0 60 58 Z" fill="#4CAF50"/>
+  
+  <!-- Light green segment (left) -->
+  <path d="M18 65 A40 40 0 0 1 18 35 L40 42 A18 18 0 0 0 40 58 Z" fill="#8BC34A"/>
+  
+  <!-- Inner black circle -->
+  <circle cx="50" cy="50" r="18" fill="#000"/>
+  
+  <!-- White "K" letter -->
+  <text x="50" y="65" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="white" text-anchor="middle">K</text>
+</svg> 

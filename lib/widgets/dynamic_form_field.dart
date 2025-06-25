@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import '../models/registration_form_fields.dart';
+import '../models/india_cities.dart';
+import 'searchable_dropdown.dart';
+import 'package:flutter/foundation.dart';
 
 class DynamicFormField extends StatefulWidget {
   final FormFieldConfig config;
@@ -53,6 +57,8 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
         return _buildDropdownField();
       case FormFieldType.multiSelect:
         return _buildMultiSelectField();
+      case FormFieldType.compactMultiSelect:
+        return _buildCompactMultiSelectField();
       case FormFieldType.radio:
         return _buildRadioField();
       case FormFieldType.yesNo:
@@ -61,6 +67,8 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
         return _buildImageField();
       case FormFieldType.address:
         return _buildAddressField();
+      default:
+        return const SizedBox.shrink();
     }
   }
 
@@ -97,6 +105,13 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
         if (widget.config.isRequired &&
             (value == null || value.trim().isEmpty)) {
           return '${widget.config.label} is required';
+        }
+
+        // Skip PAN and GST validation in development mode
+        if (kDebugMode &&
+            (widget.config.key == 'panNumber' ||
+                widget.config.key == 'gstNumber')) {
+          return null; // Bypass validation in dev mode
         }
 
         if (widget.config.type == FormFieldType.email &&
@@ -263,6 +278,63 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
     );
   }
 
+  Widget _buildCompactMultiSelectField() {
+    final currentValues =
+        widget.formData[widget.config.key] as List<String>? ?? [];
+    final options = widget.config.options ?? [];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          widget.config.label,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: widget.isDark ? Colors.white : Colors.black87,
+          ),
+        ),
+        if (widget.config.isRequired)
+          Text(
+            ' *',
+            style: TextStyle(color: Colors.red, fontSize: 16),
+          ),
+        const SizedBox(height: 8),
+        Text(
+          widget.config.hint,
+          style: TextStyle(
+            fontSize: 12,
+            color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: options.map((option) {
+            final isSelected = currentValues.contains(option);
+            return FilterChip(
+              selected: isSelected,
+              label: Text(option),
+              onSelected: (bool selected) {
+                final newValues = List<String>.from(currentValues);
+                if (selected) {
+                  newValues.add(option);
+                } else {
+                  newValues.remove(option);
+                }
+                widget.onChanged(widget.config.key, newValues);
+              },
+              selectedColor:
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
+              checkmarkColor: Theme.of(context).colorScheme.primary,
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+
   Widget _buildRadioField() {
     final currentValue = widget.formData[widget.config.key] as String?;
     final options = widget.config.options ?? [];
@@ -339,7 +411,7 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
           children: [
             Expanded(
               child: RadioListTile<bool>(
-                title: Text('Yes'),
+                title: Text('yes'.tr),
                 value: true,
                 groupValue: currentValue,
                 onChanged: (bool? value) {
@@ -350,7 +422,7 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
             ),
             Expanded(
               child: RadioListTile<bool>(
-                title: Text('No'),
+                title: Text('no'.tr),
                 value: false,
                 groupValue: currentValue,
                 onChanged: (bool? value) {

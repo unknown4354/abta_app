@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/theme_service.dart';
+import '../../services/review_service.dart';
 
 class RateReviewDialog extends StatefulWidget {
   final VoidCallback? onSubmit;
-  const RateReviewDialog({Key? key, this.onSubmit}) : super(key: key);
+  final String? userId;
+  final String? userType;
+  const RateReviewDialog({
+    Key? key,
+    this.onSubmit,
+    this.userId,
+    this.userType,
+  }) : super(key: key);
 
   @override
   State<RateReviewDialog> createState() => _RateReviewDialogState();
@@ -95,7 +103,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
                 maxLines: 4,
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'Write your feedback (optional)',
+                  hintText: 'write_your_feedback_optional'.tr,
                   hintStyle: TextStyle(
                     color: ThemeService.isDarkMode
                         ? Colors.grey.shade500
@@ -186,10 +194,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () {
-                  widget.onSubmit?.call();
-                  Navigator.of(context).pop();
-                },
+                onPressed: () => _submitReview(),
                 style: ElevatedButton.styleFrom(
                   foregroundColor: Colors.white,
                   backgroundColor: ThemeService.primaryColor,
@@ -207,6 +212,90 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
         ),
       ),
     );
+  }
+
+  Future<void> _submitReview() async {
+    if (widget.userId == null || widget.userType == null) {
+      Get.snackbar(
+        'Error',
+        'Missing user information',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.8),
+        colorText: Colors.white,
+      );
+      return;
+    }
+
+    try {
+      final reviewService = Get.find<ReviewService>();
+
+      // Show loading indicator
+      Get.dialog(
+        const Center(
+          child: CircularProgressIndicator(),
+        ),
+        barrierDismissible: false,
+      );
+
+      final success = await reviewService.submitReview(
+        revieweeId: widget.userId!,
+        rating: _rating.toDouble(),
+        comment: _controller.text.trim(),
+        tags: _selectedTags.toList(),
+        userType: widget.userType!,
+      );
+
+      // Close loading dialog
+      Get.back();
+
+      if (success) {
+        // Close review dialog
+        Navigator.of(context).pop();
+
+        // Call the onSubmit callback to refresh the reviews
+        widget.onSubmit?.call();
+
+        // Show success message
+        Get.snackbar(
+          'Success',
+          'Review submitted successfully! Rating updated.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.green.withOpacity(0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 3),
+        );
+
+        // Small delay to ensure UI updates properly
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        // Force refresh of reviews for this user
+        await reviewService.loadReviewsForUser(widget.userId!);
+
+        debugPrint('✅ Review submitted and UI refreshed');
+      } else {
+        Get.snackbar(
+          'Error',
+          'Failed to submit review. Please try again.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.withOpacity(0.8),
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      // Close loading dialog if still open
+      if (Get.isDialogOpen == true) {
+        Get.back();
+      }
+
+      Get.snackbar(
+        'Error',
+        'Failed to submit review: ${e.toString()}',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red.withOpacity(0.8),
+        colorText: Colors.white,
+      );
+      debugPrint('❌ Error submitting review: $e');
+    }
   }
 
   void _showImagePickerOptions(BuildContext context) {
@@ -237,7 +326,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
                 // Here you would implement camera functionality
                 // For now, just show a message
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Camera feature coming soon')),
+                  SnackBar(content: Text('camera_feature_coming_soon'.tr)),
                 );
               },
             ),
@@ -249,7 +338,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
                 // Here you would implement gallery selection
                 // For now, just show a message
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Gallery feature coming soon')),
+                  SnackBar(content: Text('gallery_feature_coming_soon'.tr)),
                 );
               },
             ),

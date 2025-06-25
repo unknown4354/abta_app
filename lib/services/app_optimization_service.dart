@@ -32,7 +32,7 @@ class AppOptimizationService extends GetxService {
 
   // Emergency optimization throttling
   DateTime? _lastEmergencyOptimization;
-  static const Duration _emergencyOptimizationCooldown = Duration(minutes: 2);
+  static const Duration _emergencyOptimizationCooldown = Duration(minutes: 10);
 
   // Widget rebuild tracking
   final Map<String, int> _widgetRebuildCounts = {};
@@ -117,14 +117,14 @@ class AppOptimizationService extends GetxService {
   /// Setup comprehensive performance monitoring
   void _setupPerformanceMonitoring() {
     try {
-      // Monitor frame timing
+      // Monitor frame timing only in debug mode and with reduced frequency
       if (kDebugMode) {
         WidgetsBinding.instance.addTimingsCallback(_handleFrameTimings);
       }
 
-      // Regular performance checks
+      // Much less frequent performance checks to prevent spam
       _performanceMonitorTimer = Timer.periodic(
-        const Duration(seconds: 30),
+        const Duration(minutes: 5), // Increased from 30 seconds to 5 minutes
         (_) => _performPerformanceCheck(),
       );
 
@@ -167,9 +167,8 @@ class AppOptimizationService extends GetxService {
         // Update performance score based on frame drops
         _updatePerformanceScore(dropPercentage);
 
-        // Trigger optimization if performance is critically poor (increased threshold)
-        // and not recently triggered
-        if (dropPercentage > 25.0 && _canTriggerEmergencyOptimization()) {
+        // MUCH higher threshold and longer cooldown to prevent spam
+        if (dropPercentage > 50.0 && _canTriggerEmergencyOptimization()) {
           _triggerEmergencyOptimization();
         }
       }
@@ -181,13 +180,13 @@ class AppOptimizationService extends GetxService {
   /// Setup advanced memory management
   void _setupMemoryManagement() {
     try {
-      // Regular memory cleanup
+      // Much less frequent memory cleanup
       _memoryCleanupTimer = Timer.periodic(
-        const Duration(minutes: 3),
+        const Duration(minutes: 10), // Increased from 3 minutes to 10 minutes
         (_) => _performMemoryCleanup(),
       );
 
-      // Monitor image cache
+      // Monitor image cache less frequently
       _monitorImageCache();
 
       if (kDebugMode) {
@@ -201,9 +200,9 @@ class AppOptimizationService extends GetxService {
   /// Setup widget optimization systems
   void _setupWidgetOptimization() {
     try {
-      // Regular widget optimization checks
+      // Much less frequent widget optimization checks
       _widgetOptimizationTimer = Timer.periodic(
-        const Duration(minutes: 5),
+        const Duration(minutes: 15), // Increased from 5 minutes to 15 minutes
         (_) => _optimizeWidgetTree(),
       );
 
@@ -332,7 +331,8 @@ class AppOptimizationService extends GetxService {
       // Update overall performance score
       _calculateOverallPerformanceScore();
 
-      if (kDebugMode) {
+      // Only log performance checks occasionally to prevent spam
+      if (kDebugMode && DateTime.now().millisecondsSinceEpoch % 10 == 0) {
         debugPrint(
             '$_logTag Performance check completed - Score: ${_appPerformanceScore.value.toStringAsFixed(1)}');
       }
@@ -351,16 +351,11 @@ class AppOptimizationService extends GetxService {
         imageCache.clearLiveImages();
       }
 
-      // Force garbage collection
-      if (kDebugMode) {
-        // Only in debug mode to avoid performance impact in release
-        // System.gc() equivalent would be here if available
-      }
-
       // Update memory metrics
       _updateMemoryMetrics();
 
-      if (kDebugMode) {
+      // Only log memory cleanup occasionally to prevent spam
+      if (kDebugMode && DateTime.now().millisecondsSinceEpoch % 5 == 0) {
         debugPrint('$_logTag Memory cleanup performed');
       }
     } catch (e) {
@@ -380,7 +375,8 @@ class AppOptimizationService extends GetxService {
       // Update active widget count
       _activeWidgetCount.value = _widgetRebuildCounts.length;
 
-      if (kDebugMode) {
+      // Only log widget tree optimization occasionally to prevent spam
+      if (kDebugMode && DateTime.now().millisecondsSinceEpoch % 10 == 0) {
         debugPrint('$_logTag Widget tree optimization completed');
       }
     } catch (e) {
@@ -479,7 +475,9 @@ class AppOptimizationService extends GetxService {
   /// Monitor image cache usage
   void _monitorImageCache() {
     try {
-      Timer.periodic(const Duration(minutes: 1), (_) {
+      // Reduced frequency to prevent excessive logging
+      Timer.periodic(const Duration(minutes: 5), (_) {
+        // Increased from 1 minute to 5 minutes
         _imageCacheSize.value =
             imageCache.currentSizeBytes / (1024 * 1024); // Convert to MB
         _cachedImagesCount.value = imageCache.currentSize;

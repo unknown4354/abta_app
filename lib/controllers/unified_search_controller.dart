@@ -21,6 +21,7 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
   final RxString searchQuery = ''.obs;
   final RxBool isLoading = false.obs;
   final RxBool hasSearched = false.obs;
+  final RxBool autoLoadEnabled = false.obs;
   final RxList<Map<String, dynamic>> searchResults =
       <Map<String, dynamic>>[].obs;
 
@@ -33,10 +34,16 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
 
     // UserDatabaseService will be accessed lazily when needed
 
-    // Get user type from arguments if provided
+    // Get user type and auto-load preference from arguments if provided
     final args = Get.arguments as Map<String, dynamic>?;
-    if (args != null && args['userType'] != null) {
-      currentUserType.value = args['userType'] as UserType;
+    if (args != null) {
+      if (args['userType'] != null) {
+        currentUserType.value = args['userType'] as UserType;
+      }
+      // Check if this navigation came from home tiles (enable auto-load)
+      if (args['autoLoad'] == true || args['fromHome'] == true) {
+        autoLoadEnabled.value = true;
+      }
     }
 
     // Initialize searchable functionality with isolated state
@@ -56,10 +63,12 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
       searchResults.assignAll(data);
     });
 
-    // Load initial data only when needed (lazy loading)
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   loadInitialData();
-    // });
+    // Auto-load initial data if enabled (e.g., coming from home tiles)
+    if (autoLoadEnabled.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        loadInitialData();
+      });
+    }
   }
 
   @override
@@ -121,6 +130,8 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
 
   /// Load initial data to show users immediately
   Future<void> loadInitialData() async {
+    debugPrint(
+        'Auto-loading initial data for ${currentUserType.value?.displayName}');
     await searchUsers();
   }
 
@@ -159,60 +170,62 @@ class UnifiedSearchController extends GetxController with SearchableMixin {
 
       debugPrint('Transformed results: ${transformedResults.length} users');
 
-      // If no real data found, fall back to demo data for development
+      // Show message when no real data is found
       if (transformedResults.isEmpty) {
-        debugPrint('No Firebase data found, using demo data');
-        final demoResults = DemoDataService.getDataForUserType(
-          currentUserType.value!,
-          count: 10,
-        );
+        debugPrint('No Firebase data found');
 
-        Get.snackbar(
-          'Notice',
-          'No users found in database. Showing demo data.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.orange.withValues(alpha: 0.8),
-          colorText: Colors.white,
-          duration: const Duration(seconds: 3),
-        );
+        // Show appropriate message to user
+        if (!autoLoadEnabled.value) {
+          Get.snackbar(
+            'Info',
+            'No ${currentUserType.value?.displayName?.toLowerCase()}s found in database.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.blue.withValues(alpha: 0.8),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 3),
+          );
+        }
 
-        updateData(demoResults);
+        updateData([]); // Show empty list instead of demo data
       } else {
         debugPrint('Using Firebase data: ${transformedResults.length} users');
         // Update original data which will trigger filtering
         updateData(transformedResults);
 
-        Get.snackbar(
-          'Success',
-          'Found ${transformedResults.length} ${currentUserType.value?.displayName}(s) from database',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.green.withValues(alpha: 0.8),
-          colorText: Colors.white,
-          duration: const Duration(seconds: 2),
-        );
+        // Only show success snackbar if not auto-loading or if manually triggered
+        if (!autoLoadEnabled.value || searchQuery.value.isNotEmpty) {
+          Get.snackbar(
+            'Success',
+            'Found ${transformedResults.length} ${currentUserType.value?.displayName}(s) from database',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green.withValues(alpha: 0.8),
+            colorText: Colors.white,
+            duration: const Duration(seconds: 2),
+          );
+        }
       }
     } catch (e, stackTrace) {
       debugPrint('Error in searchUsers: $e');
       debugPrint('Stack trace: $stackTrace');
 
-      // Handle error - fall back to demo data
-      final demoResults = DemoDataService.getDataForUserType(
-        currentUserType.value!,
-        count: 10,
-      );
+      // Handle error - show empty list instead of demo data
+      updateData([]);
 
-      updateData(demoResults);
-
-      Get.snackbar(
-        'Error',
-        'Failed to fetch users from database. Showing demo data: ${e.toString()}',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.withValues(alpha: 0.8),
-        colorText: Colors.white,
-        duration: const Duration(seconds: 5),
-      );
+      // Only show error snackbar if not auto-loading
+      if (!autoLoadEnabled.value) {
+        Get.snackbar(
+          'Error',
+          'Failed to fetch users from database: ${e.toString()}',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.withValues(alpha: 0.8),
+          colorText: Colors.white,
+          duration: const Duration(seconds: 5),
+        );
+      }
     } finally {
       isLoading.value = false;
+      // Disable auto-load after first load to prevent interference with manual searches
+      autoLoadEnabled.value = false;
     }
   }
 

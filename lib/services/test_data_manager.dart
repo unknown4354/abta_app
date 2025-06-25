@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/user_type.dart';
 import 'user_database_service.dart';
 
@@ -115,15 +116,53 @@ class TestDataManager extends GetxService {
       debugPrint('⚠️ WARNING: This will delete ALL users from the database!');
       debugPrint('🗑️ Starting user cleanup...');
 
-      // This is a dangerous operation - you might want to add confirmation
-      // For now, we'll just clear the cache
+      // Clear from all relevant collections
+      await _clearCollection('users');
+      await _clearCollection('drivers');
+      await _clearCollection('brokers');
+      await _clearCollection('transporters');
+      await _clearCollection('fleet_owners');
+      await _clearCollection('fleetOwners');
+      await _clearCollection('reviews');
+      await _clearCollection('userSessions');
+
+      // Clear the cache as well
       _userDatabaseService.clearCache();
 
-      debugPrint('🧹 Cache cleared. Note: Users are still in the database.');
-      debugPrint(
-          '💡 To actually delete users, you would need to implement batch deletion.');
+      debugPrint('✅ All user data cleared from database');
     } catch (e) {
       debugPrint('❌ Error clearing test users: $e');
+      rethrow;
+    }
+  }
+
+  /// Clear all documents from a specific collection
+  Future<void> _clearCollection(String collectionName) async {
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final snapshot = await firestore.collection(collectionName).get();
+
+      final batch = firestore.batch();
+      int deleteCount = 0;
+
+      for (var doc in snapshot.docs) {
+        batch.delete(doc.reference);
+        deleteCount++;
+
+        // Commit batch every 500 operations (Firestore limit)
+        if (deleteCount % 500 == 0) {
+          await batch.commit();
+        }
+      }
+
+      // Commit remaining operations
+      if (deleteCount % 500 != 0) {
+        await batch.commit();
+      }
+
+      debugPrint('🗑️ Cleared $deleteCount documents from $collectionName');
+    } catch (e) {
+      debugPrint('⚠️ Error clearing collection $collectionName: $e');
     }
   }
 

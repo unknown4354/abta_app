@@ -54,6 +54,9 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
   }
 
   void _createOverlay() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
         width: _getTextFieldWidth(),
@@ -64,12 +67,15 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
           child: Material(
             elevation: 8,
             borderRadius: BorderRadius.circular(8),
+            shadowColor: colorScheme.shadow,
             child: Container(
               constraints: BoxConstraints(maxHeight: 200),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: colorScheme.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(
+                  color: colorScheme.outline.withOpacity(0.5),
+                ),
               ),
               child: _filteredItems.isEmpty
                   ? Padding(
@@ -77,7 +83,7 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                       child: Text(
                         'No cities found',
                         style: TextStyle(
-                          color: Colors.grey.shade600,
+                          color: colorScheme.onSurfaceVariant,
                           fontSize: 14,
                         ),
                       ),
@@ -92,6 +98,8 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                           onTap: () {
                             _selectItem(item);
                           },
+                          hoverColor:
+                              colorScheme.surfaceVariant.withOpacity(0.1),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -101,7 +109,8 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                               border: index != _filteredItems.length - 1
                                   ? Border(
                                       bottom: BorderSide(
-                                        color: Colors.grey.shade200,
+                                        color: colorScheme.outline
+                                            .withOpacity(0.2),
                                         width: 1,
                                       ),
                                     )
@@ -109,7 +118,10 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
                             ),
                             child: Text(
                               item,
-                              style: TextStyle(fontSize: 14),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: colorScheme.onSurface,
+                              ),
                             ),
                           ),
                         );
@@ -162,21 +174,39 @@ class _SearchableDropdownState extends State<SearchableDropdown> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return CompositedTransformTarget(
       link: _layerLink,
       child: TextFormField(
         key: _textFieldKey,
         controller: _searchController,
+        style: TextStyle(color: colorScheme.onSurface),
         decoration: InputDecoration(
           labelText: widget.labelText,
           hintText: widget.hintText,
           prefixIcon: widget.prefixIcon,
           suffixIcon: Icon(
             _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+            color: colorScheme.onSurfaceVariant,
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: colorScheme.outline),
           ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: colorScheme.outline),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8),
+            borderSide: BorderSide(color: colorScheme.primary, width: 2),
+          ),
+          filled: true,
+          fillColor: colorScheme.surface,
+          labelStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+          hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
         ),
         onTap: () {
           if (!_isOpen) {

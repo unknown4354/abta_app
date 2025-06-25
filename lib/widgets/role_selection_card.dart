@@ -155,9 +155,9 @@ class RoleSelectionCard extends StatelessWidget {
   Color _getIconColor() {
     switch (userType) {
       case UserType.driver:
-        return Colors.orange;
+        return const Color(0xFFEA580C);
       case UserType.fleetOwner:
-        return Colors.blue;
+        return const Color(0xFF2563EB);
       case UserType.broker:
         return Colors.teal;
       case UserType.transporter:

@@ -62,23 +62,43 @@ class UserDatabaseService extends GetxService {
     _lastError.value = '';
 
     try {
-      debugPrint('Querying Firestore for userType: ${userType.toString()}');
+      // Use .name instead of .toString() to match database format
+      final userTypeString =
+          userType.name; // This gives "fleetOwner" not "UserType.fleetOwner"
+      final userTypeToString =
+          userType.toString(); // This gives "UserType.fleetOwner"
+
+      debugPrint(
+          'Querying Firestore for userType: $userTypeString (name) vs $userTypeToString (toString)');
+      debugPrint('UserType enum value: $userType');
+      debugPrint('UserType displayName: ${userType.displayName}');
 
       // Query for users with multiple roles support
       final List<Map<String, dynamic>> allUsers = [];
 
-      // Query 1: Users with this role in their userRoles array
+      // Query 1: Users with this role in their userRoles array (using .name format)
       try {
+        debugPrint('🔍 Querying userRoles array for: $userTypeString');
         final multiRoleQuery = await _firestore
             .collection('users')
             .where('isActive', isEqualTo: true)
-            .where('userRoles', arrayContains: userType.toString())
+            .where('userRoles', arrayContains: userTypeString)
             .get();
+
+        debugPrint(
+            '🔍 Raw multi-role query returned ${multiRoleQuery.docs.length} documents');
 
         for (var doc in multiRoleQuery.docs) {
           final data = doc.data();
           data['id'] = doc.id;
           allUsers.add(data);
+
+          // Debug: Show user details
+          debugPrint(
+              '   Multi-role user: ${data['name'] ?? data['fullName']} (ID: ${doc.id})');
+          debugPrint('   Phone: ${data['phoneNumber']}');
+          debugPrint('   UserType: ${data['userType']}');
+          debugPrint('   UserRoles: ${data['userRoles']}');
         }
 
         debugPrint(
@@ -87,13 +107,17 @@ class UserDatabaseService extends GetxService {
         debugPrint('Error querying multiple roles: $e');
       }
 
-      // Query 2: Users with this as their primary userType (for backward compatibility)
+      // Query 2: Users with this as their primary userType (try both formats for backward compatibility)
       try {
+        debugPrint('🔍 Querying primary userType for: $userTypeString');
         final singleRoleQuery = await _firestore
             .collection('users')
             .where('isActive', isEqualTo: true)
-            .where('userType', isEqualTo: userType.toString())
+            .where('userType', isEqualTo: userTypeString)
             .get();
+
+        debugPrint(
+            '🔍 Raw single-role query returned ${singleRoleQuery.docs.length} documents');
 
         for (var doc in singleRoleQuery.docs) {
           final data = doc.data();
@@ -102,6 +126,41 @@ class UserDatabaseService extends GetxService {
           // Avoid duplicates (users already found in first query)
           if (!allUsers.any((user) => user['id'] == data['id'])) {
             allUsers.add(data);
+
+            // Debug: Show user details
+            debugPrint(
+                '   Single-role user: ${data['name'] ?? data['fullName']} (ID: ${doc.id})');
+            debugPrint('   Phone: ${data['phoneNumber']}');
+            debugPrint('   UserType: ${data['userType']}');
+            debugPrint('   UserRoles: ${data['userRoles']}');
+          } else {
+            debugPrint(
+                '   Skipping duplicate user: ${data['name'] ?? data['fullName']}');
+          }
+        }
+
+        // Also try the toString() format for backward compatibility
+        if (singleRoleQuery.docs.isEmpty) {
+          debugPrint(
+              '🔍 Trying alternative primary userType format: $userTypeToString');
+          final altQuery = await _firestore
+              .collection('users')
+              .where('isActive', isEqualTo: true)
+              .where('userType', isEqualTo: userTypeToString)
+              .get();
+
+          debugPrint(
+              '🔍 Alternative query returned ${altQuery.docs.length} documents');
+
+          for (var doc in altQuery.docs) {
+            final data = doc.data();
+            data['id'] = doc.id;
+
+            if (!allUsers.any((user) => user['id'] == data['id'])) {
+              allUsers.add(data);
+              debugPrint(
+                  '   Alt single-role user: ${data['name'] ?? data['fullName']} (ID: ${doc.id})');
+            }
           }
         }
 
@@ -109,6 +168,32 @@ class UserDatabaseService extends GetxService {
             'Found ${singleRoleQuery.docs.length} users with primary role ${userType.displayName}');
       } catch (e) {
         debugPrint('Error querying primary role: $e');
+      }
+
+      // Extra debug: Check all users to see what roles exist
+      if (allUsers.isEmpty) {
+        debugPrint(
+            '🔍 No users found for ${userType.displayName}, checking all users...');
+        try {
+          final allUsersQuery = await _firestore
+              .collection('users')
+              .where('isActive', isEqualTo: true)
+              .limit(10) // Limit to avoid too much output
+              .get();
+
+          debugPrint(
+              '🔍 Found ${allUsersQuery.docs.length} total active users:');
+          for (var doc in allUsersQuery.docs) {
+            final data = doc.data();
+            debugPrint('   User: ${data['name'] ?? data['fullName']}');
+            debugPrint('   Phone: ${data['phoneNumber']}');
+            debugPrint('   UserType: ${data['userType']}');
+            debugPrint('   UserRoles: ${data['userRoles']}');
+            debugPrint('   ---');
+          }
+        } catch (e) {
+          debugPrint('Error querying all users: $e');
+        }
       }
 
       debugPrint(
@@ -138,40 +223,154 @@ class UserDatabaseService extends GetxService {
     _lastError.value = '';
 
     try {
-      Query firestoreQuery =
-          _firestore.collection('users').where('isActive', isEqualTo: true);
+      List<Map<String, dynamic>> allUsers = [];
 
-      // Add user type filter if specified
       if (userType != null) {
-        firestoreQuery =
-            firestoreQuery.where('userType', isEqualTo: userType.toString());
+        // Use .name instead of .toString() to match database format
+        final userTypeString =
+            userType.name; // This gives "fleetOwner" not "UserType.fleetOwner"
+        final userTypeToString =
+            userType.toString(); // This gives "UserType.fleetOwner"
+
+        // Search users with multiple roles support
+        debugPrint(
+            'Searching for users with role: $userTypeString (name format)');
+
+        // Query 1: Users with this role in their userRoles array (try both formats)
+        try {
+          // Try with .name format (e.g., "fleetOwner")
+          final multiRoleQuery1 = await _firestore
+              .collection('users')
+              .where('isActive', isEqualTo: true)
+              .where('userRoles', arrayContains: userTypeString)
+              .get();
+
+          for (var doc in multiRoleQuery1.docs) {
+            final data = doc.data();
+            data['id'] = doc.id;
+            if (!allUsers.any((user) => user['id'] == doc.id)) {
+            allUsers.add(data);
+            }
+          }
+
+          debugPrint(
+              'Found ${multiRoleQuery1.docs.length} users with role "$userTypeString" in userRoles array');
+
+          // Try with .toString() format (e.g., "UserType.fleetOwner")
+          final multiRoleQuery2 = await _firestore
+              .collection('users')
+              .where('isActive', isEqualTo: true)
+              .where('userRoles', arrayContains: userTypeToString)
+              .get();
+
+          for (var doc in multiRoleQuery2.docs) {
+            final data = doc.data();
+            data['id'] = doc.id;
+            if (!allUsers.any((user) => user['id'] == doc.id)) {
+              allUsers.add(data);
+            }
+          }
+
+          debugPrint(
+              'Found ${multiRoleQuery2.docs.length} users with role "$userTypeToString" in userRoles array');
+        } catch (e) {
+          debugPrint('Error querying userRoles array: $e');
+        }
+
+        // Query 2: Users with this as their primary userType (try .name format first)
+        try {
+          final singleRoleQuery = await _firestore
+              .collection('users')
+              .where('isActive', isEqualTo: true)
+              .where('userType', isEqualTo: userTypeString)
+              .orderBy('createdAt', descending: true)
+              .get();
+
+          for (var doc in singleRoleQuery.docs) {
+            final data = doc.data();
+            data['id'] = doc.id;
+
+            // Avoid duplicates (users already found in first query)
+            if (!allUsers.any((user) => user['id'] == data['id'])) {
+              allUsers.add(data);
+            }
+          }
+
+          debugPrint(
+              'Found ${singleRoleQuery.docs.length} users with primary userType (.name format)');
+
+          // Also try toString() format for backward compatibility
+          if (singleRoleQuery.docs.isEmpty) {
+            final altQuery = await _firestore
+                .collection('users')
+                .where('isActive', isEqualTo: true)
+                .where('userType', isEqualTo: userTypeToString)
+                .orderBy('createdAt', descending: true)
+                .get();
+
+            for (var doc in altQuery.docs) {
+              final data = doc.data();
+              data['id'] = doc.id;
+
+              if (!allUsers.any((user) => user['id'] == data['id'])) {
+                allUsers.add(data);
+              }
+            }
+
+            debugPrint(
+                'Found ${altQuery.docs.length} additional users with primary userType (.toString format)');
+          }
+        } catch (e) {
+          debugPrint('Error querying primary userType: $e');
+        }
+      } else {
+        // Search all users if no specific userType is requested
+        final querySnapshot = await _firestore
+            .collection('users')
+            .where('isActive', isEqualTo: true)
+            .orderBy('createdAt', descending: true)
+            .get();
+
+        allUsers = querySnapshot.docs.map((doc) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          return data;
+        }).toList();
       }
-
-      final querySnapshot =
-          await firestoreQuery.orderBy('createdAt', descending: true).get();
-
-      List<Map<String, dynamic>> users = querySnapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        data['id'] = doc.id;
-        return data;
-      }).toList();
 
       // Apply text-based filtering on the client side
       if (query.isNotEmpty) {
         final lowercaseQuery = query.toLowerCase();
-        users = users.where((user) {
+        allUsers = allUsers.where((user) {
           final name = (user['name'] ?? '').toString().toLowerCase();
+          final fullName = (user['fullName'] ?? '').toString().toLowerCase();
           final email = (user['email'] ?? '').toString().toLowerCase();
           final phone = (user['phoneNumber'] ?? '').toString().toLowerCase();
 
           return name.contains(lowercaseQuery) ||
+              fullName.contains(lowercaseQuery) ||
               email.contains(lowercaseQuery) ||
               phone.contains(lowercaseQuery);
         }).toList();
       }
 
-      debugPrint('Search returned ${users.length} users');
-      return users;
+      debugPrint(
+          'Search returned ${allUsers.length} users for query: "$query" with userType: ${userType?.toString() ?? "all"}');
+
+      // Debug: Print specific user details for the phone number
+      if (query.contains('7019853528')) {
+        debugPrint('🔍 Searching for user with phone 7019853528...');
+        for (var user in allUsers) {
+          if (user['phoneNumber']?.toString().contains('7019853528') == true) {
+            debugPrint(
+                '✅ Found user: ${user['name']} - Roles: ${user['userRoles'] ?? [
+                      user['userType']
+                    ]}');
+          }
+        }
+      }
+
+      return allUsers;
     } catch (e) {
       _lastError.value = 'Error searching users: ${e.toString()}';
       debugPrint('Error searching users: $e');
@@ -270,10 +469,13 @@ class UserDatabaseService extends GetxService {
         userRoles = UserRoles.single(primaryUserType);
       }
 
-      // Create standardized display data
+      // Create standardized display data while preserving all original fields
       final displayData = <String, dynamic>{
+        // Add all original userData fields first
+        ...userData,
+        // Override with standardized fields
         'id': userData['id'],
-        'name': userData['name'] ?? 'Unknown User',
+        'name': userData['fullName'] ?? userData['name'] ?? 'Unknown User',
         'email': userData['email'] ?? '',
         'phone': userData['phoneNumber'] ?? '',
         'userType': primaryUserType?.toString() ?? UserType.driver.toString(),
@@ -748,5 +950,101 @@ class UserDatabaseService extends GetxService {
           };
       }
     });
+  }
+
+  /// Debug method to test multi-role search for specific phone number
+  Future<void> testMultiRoleSearch(String phoneNumber) async {
+    debugPrint('🧪 Testing multi-role search for phone: $phoneNumber');
+
+    try {
+      // Test search across all role types
+      for (UserType role in UserType.values) {
+        debugPrint('📋 Testing search for role: ${role.displayName}');
+        final users = await searchUsers('', userType: role);
+
+        final matchingUsers = users
+            .where((user) =>
+                user['phoneNumber']?.toString().contains(phoneNumber) == true)
+            .toList();
+
+        debugPrint('   Found ${matchingUsers.length} matching users');
+        for (var user in matchingUsers) {
+          debugPrint('   - ${user['name']} (Roles: ${user['userRoles'] ?? [
+                user['userType']
+              ]})');
+        }
+      }
+
+      // Test general search
+      debugPrint('📋 Testing general search');
+      final allUsers = await searchUsers(phoneNumber);
+      debugPrint('   Found ${allUsers.length} users in general search');
+    } catch (e) {
+      debugPrint('❌ Error in test: $e');
+    }
+  }
+
+  /// Debug method to check specific user's roles
+  Future<void> checkUserRoles(String phoneNumber) async {
+    debugPrint('🔍 Checking roles for user with phone: $phoneNumber');
+
+    try {
+      // Search for user by phone number
+      final allUsersQuery = await _firestore
+          .collection('users')
+          .where('isActive', isEqualTo: true)
+          .get();
+
+      bool userFound = false;
+      for (var doc in allUsersQuery.docs) {
+        final data = doc.data();
+        final userPhone = data['phoneNumber']?.toString() ?? '';
+
+        if (userPhone.contains(phoneNumber)) {
+          userFound = true;
+          debugPrint('✅ Found user: ${data['name'] ?? data['fullName']}');
+          debugPrint('   ID: ${doc.id}');
+          debugPrint('   Phone: ${data['phoneNumber']}');
+          debugPrint('   Email: ${data['email']}');
+          debugPrint('   UserType: ${data['userType']}');
+          debugPrint('   UserRoles: ${data['userRoles']}');
+          debugPrint('   IsActive: ${data['isActive']}');
+          debugPrint('   IsVerified: ${data['isVerified']}');
+          debugPrint('   CreatedAt: ${data['createdAt']}');
+
+          // Check what types of roles this user should match
+          final userRoles = data['userRoles'] as List?;
+          final primaryType = data['userType']?.toString();
+
+          debugPrint('🔬 Role Analysis:');
+          if (userRoles != null) {
+            for (String role in userRoles) {
+              debugPrint('   - Should appear in $role search results');
+            }
+          }
+          if (primaryType != null) {
+            debugPrint(
+                '   - Should appear in $primaryType search results (primary)');
+          }
+
+          break;
+        }
+      }
+
+      if (!userFound) {
+        debugPrint('❌ No user found with phone number: $phoneNumber');
+        debugPrint('🔍 Available users:');
+        int count = 0;
+        for (var doc in allUsersQuery.docs) {
+          if (count >= 5) break; // Limit output
+          final data = doc.data();
+          debugPrint(
+              '   - ${data['name'] ?? data['fullName']}: ${data['phoneNumber']}');
+          count++;
+        }
+      }
+    } catch (e) {
+      debugPrint('❌ Error checking user roles: $e');
+    }
   }
 }

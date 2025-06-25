@@ -16,11 +16,41 @@ class SettingsService extends GetxController {
   static SettingsService get to => Get.find();
 
   // Use lazy loading for controllers to avoid initialization order issues
-  ThemeController get _themeController => Get.find<ThemeController>();
-  LanguageController get _languageController => Get.find<LanguageController>();
-  AuthControllerFirebase get _authController =>
-      Get.find<AuthControllerFirebase>();
-  LogoutService get _logoutService => Get.find<LogoutService>();
+  ThemeController? get _themeController {
+    try {
+      return Get.find<ThemeController>();
+    } catch (e) {
+      debugPrint('ThemeController not found: $e');
+      return null;
+    }
+  }
+
+  LanguageController? get _languageController {
+    try {
+      return Get.find<LanguageController>();
+    } catch (e) {
+      debugPrint('LanguageController not found: $e');
+      return null;
+    }
+  }
+
+  AuthControllerFirebase? get _authController {
+    try {
+      return Get.find<AuthControllerFirebase>();
+    } catch (e) {
+      debugPrint('AuthControllerFirebase not found: $e');
+      return null;
+    }
+  }
+
+  LogoutService? get _logoutService {
+    try {
+      return Get.find<LogoutService>();
+    } catch (e) {
+      debugPrint('LogoutService not found: $e');
+      return null;
+    }
+  }
 
   // Observable variables
   final RxBool isLoading = false.obs;
@@ -45,10 +75,22 @@ class SettingsService extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _loadAppSettings();
-    _loadDeviceInfo();
-    _loadAppInfo();
-    _calculateStorageUsage();
+    _initializeSettings();
+  }
+
+  // Initialize settings safely
+  Future<void> _initializeSettings() async {
+    try {
+      await Future.wait([
+        _loadAppSettings(),
+        _loadDeviceInfo(),
+        _loadAppInfo(),
+        _calculateStorageUsage(),
+      ]);
+    } catch (e) {
+      debugPrint('Error initializing settings: $e');
+      // Continue even if some initialization fails
+    }
   }
 
   // Load app settings from SharedPreferences
@@ -345,7 +387,7 @@ class SettingsService extends GetxController {
 
   // Export settings
   Map<String, dynamic> exportSettings() {
-    return {
+    final settings = <String, dynamic>{
       'sound_effects_enabled': soundEffectsEnabled.value,
       'haptic_feedback_enabled': hapticFeedbackEnabled.value,
       'analytics_enabled': analyticsEnabled.value,
@@ -353,10 +395,22 @@ class SettingsService extends GetxController {
       'auto_update_enabled': autoUpdateEnabled.value,
       'background_refresh_enabled': backgroundRefreshEnabled.value,
       'data_usage_mode': dataUsageMode.value,
-      'theme_settings': _themeController.exportThemeSettings(),
-      'language_code': _languageController.currentLanguageCode.value,
       'export_timestamp': DateTime.now().toIso8601String(),
     };
+
+    // Add theme settings if controller is available
+    final themeSettings = _themeController?.exportThemeSettings();
+    if (themeSettings != null) {
+      settings['theme_settings'] = themeSettings;
+    }
+
+    // Add language code if controller is available
+    final languageCode = _languageController?.currentLanguageCode.value;
+    if (languageCode != null) {
+      settings['language_code'] = languageCode;
+    }
+
+    return settings;
   }
 
   // Import settings
@@ -385,11 +439,15 @@ class SettingsService extends GetxController {
       if (settings.containsKey('data_usage_mode')) {
         await setDataUsageMode(settings['data_usage_mode']);
       }
-      if (settings.containsKey('theme_settings')) {
-        await _themeController.importThemeSettings(settings['theme_settings']);
+      if (settings.containsKey('theme_settings') && _themeController != null) {
+        await _themeController!.importThemeSettings(settings['theme_settings']);
       }
-      if (settings.containsKey('language_code')) {
+      if (settings.containsKey('language_code') &&
+          _languageController != null) {
         // Import language setting if needed
+        // This would need to be implemented in the language controller
+        debugPrint(
+            'Language import not yet implemented: ${settings['language_code']}');
       }
 
       Get.snackbar(
@@ -418,12 +476,34 @@ class SettingsService extends GetxController {
 
   // Navigate to profile
   void navigateToProfile() {
-    Get.toNamed('/profile');
+    try {
+      Get.toNamed('/profile');
+    } catch (e) {
+      debugPrint('Error navigating to profile: $e');
+      Get.snackbar(
+        'Navigation Error',
+        'Could not open profile. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    }
   }
 
   // Navigate to help & support
   void navigateToHelp() {
-    Get.toNamed('/help');
+    try {
+      Get.toNamed('/help');
+    } catch (e) {
+      debugPrint('Error navigating to help: $e');
+      Get.snackbar(
+        'Navigation Error',
+        'Could not open help page. Please try again.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+      );
+    }
   }
 
   // Navigate to about page
@@ -585,7 +665,19 @@ class SettingsService extends GetxController {
   // Logout
   Future<void> logout() async {
     try {
-      await _logoutService.logout();
+      if (_logoutService == null) {
+        Get.snackbar(
+          'Service Error',
+          'Logout service not available. Please restart the app.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      isLoading.value = true;
+      await _logoutService!.logout();
     } catch (e) {
       debugPrint('Error during logout: $e');
       Get.snackbar(
@@ -595,6 +687,8 @@ class SettingsService extends GetxController {
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -664,18 +758,97 @@ class SettingsService extends GetxController {
     return '${cacheSize.value.toStringAsFixed(1)} MB';
   }
 
+  // Check if essential services are available
+  bool get areServicesAvailable {
+    return _themeController != null && _languageController != null;
+  }
+
+  // Get missing services list for debugging
+  List<String> get missingServices {
+    final missing = <String>[];
+    if (_themeController == null) missing.add('ThemeController');
+    if (_languageController == null) missing.add('LanguageController');
+    if (_authController == null) missing.add('AuthController');
+    if (_logoutService == null) missing.add('LogoutService');
+    return missing;
+  }
+
+  // Verify services and show user feedback if needed
+  void verifyServices() {
+    if (!areServicesAvailable) {
+      final missing = missingServices.join(', ');
+      debugPrint('Missing services: $missing');
+
+      Get.snackbar(
+        'Service Warning',
+        'Some app features may not work properly. Missing: $missing',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.orange,
+        colorText: Colors.white,
+        duration: const Duration(seconds: 3),
+      );
+    }
+  }
+
   // Refresh all data
   Future<void> refreshData() async {
     try {
       isLoading.value = true;
-      await _loadAppSettings();
-      await _loadDeviceInfo();
-      await _loadAppInfo();
-      await _calculateStorageUsage();
+      await _initializeSettings();
+      verifyServices();
     } catch (e) {
       debugPrint('Error refreshing data: $e');
+      Get.snackbar(
+        'Refresh Error',
+        'Failed to refresh settings data',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     } finally {
       isLoading.value = false;
+    }
+  }
+
+  // Debug method to test all functionality
+  Future<void> testAllFunctionality() async {
+    debugPrint('Testing Settings Service Functionality...');
+
+    try {
+      // Test toggle functions
+      await toggleSoundEffects(true);
+      await toggleHapticFeedback(true);
+      await toggleAutoUpdate(true);
+      await toggleBackgroundRefresh(true);
+
+      // Test data usage mode
+      await setDataUsageMode('smart');
+
+      // Test export/import
+      final exported = exportSettings();
+      await importSettings(exported);
+
+      // Test service availability
+      verifyServices();
+
+      debugPrint('All settings functionality tested successfully!');
+
+      Get.snackbar(
+        'Settings Test',
+        'All functionality tested successfully!',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      debugPrint('Settings test failed: $e');
+      Get.snackbar(
+        'Settings Test Failed',
+        'Some functionality is not working: $e',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     }
   }
 }

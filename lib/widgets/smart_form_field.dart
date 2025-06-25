@@ -7,6 +7,22 @@ import '../services/image_upload_service.dart';
 import '../services/route_data_service.dart';
 import '../controllers/auth_controller_firebase.dart';
 import 'searchable_dropdown.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
+
+/// Custom text formatter to convert input to uppercase
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    return TextEditingValue(
+      text: newValue.text.toUpperCase(),
+      selection: newValue.selection,
+    );
+  }
+}
 
 class SmartFormField extends StatelessWidget {
   final FormFieldConfig config;
@@ -26,7 +42,7 @@ class SmartFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primaryColor = Theme.of(context).colorScheme.primary;
+    Color primaryColor = Theme.of(context).primaryColor;
 
     switch (config.type) {
       case FormFieldType.text:
@@ -38,6 +54,8 @@ class SmartFormField extends StatelessWidget {
         return _buildDropdownField(context, primaryColor);
       case FormFieldType.multiSelect:
         return _buildMultiSelectField(context, primaryColor);
+      case FormFieldType.compactMultiSelect:
+        return _buildCompactMultiSelectField(context, primaryColor);
       case FormFieldType.radio:
         return _buildRadioField(context, primaryColor);
       case FormFieldType.yesNo:
@@ -50,16 +68,22 @@ class SmartFormField extends StatelessWidget {
         return _buildDateField(context, primaryColor);
       case FormFieldType.multipleRoutes:
         return _buildMultipleRoutesField(context, primaryColor);
+      default:
+        return const SizedBox.shrink();
     }
   }
 
   Widget _buildTextFormField(BuildContext context, Color primaryColor) {
     return TextFormField(
+      key: ValueKey('${config.key}_text_field'),
       controller: controller,
       focusNode: focusNode,
       keyboardType: _getKeyboardType(),
       maxLength: config.maxLength,
       readOnly: config.isReadOnly,
+      textInputAction: TextInputAction.next,
+      enableInteractiveSelection: true,
+      inputFormatters: _getInputFormatters(),
       decoration: InputDecoration(
         labelText: config.label,
         hintText: config.hint,
@@ -71,11 +95,29 @@ class SmartFormField extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: primaryColor, width: 2),
         ),
-        counterText: '', // Hide character counter
+        counterText: '',
       ),
       validator: (value) {
         if (config.isRequired && (value == null || value.trim().isEmpty)) {
           return 'This field is required';
+        }
+
+        // Skip PAN and GST validation in development mode
+        if (kDebugMode &&
+            (config.key == 'panNumber' || config.key == 'gstNumber')) {
+          return null; // Bypass validation in dev mode
+        }
+
+        if (config.key == 'gstNumber' && value != null && value.isNotEmpty) {
+          if (!_isValidGSTNumber(value)) {
+            return 'Please enter a valid GST number (15 characters)';
+          }
+        }
+
+        if (config.key == 'panNumber' && value != null && value.isNotEmpty) {
+          if (!_isValidPANNumber(value)) {
+            return 'Please enter a valid PAN number (10 characters)';
+          }
         }
 
         if (config.type == FormFieldType.email &&
@@ -96,7 +138,14 @@ class SmartFormField extends StatelessWidget {
 
         return null;
       },
-      onChanged: (value) => onChanged(value),
+      onChanged: (value) {
+        Future.microtask(() => onChanged(value));
+      },
+      onFieldSubmitted: (_) {
+        if (focusNode != null && focusNode!.canRequestFocus) {
+          FocusScope.of(context).nextFocus();
+        }
+      },
     );
   }
 
@@ -135,20 +184,21 @@ class SmartFormField extends StatelessWidget {
     final selectedValues = initialValue as List<String>? ?? [];
 
     return Column(
+      key: ValueKey('${config.key}_multiselect_field'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           config.label,
           style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w500,
-                color: Colors.grey.shade700,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
         ),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -159,12 +209,13 @@ class SmartFormField extends StatelessWidget {
                   runSpacing: 4,
                   children: selectedValues.map((value) {
                     return Chip(
+                      key: ValueKey('chip_$value'),
                       label: Text(value),
                       deleteIcon: const Icon(Icons.close, size: 18),
                       onDeleted: () {
                         final newList = List<String>.from(selectedValues);
                         newList.remove(value);
-                        onChanged(newList);
+                        Future.microtask(() => onChanged(newList));
                       },
                     );
                   }).toList(),
@@ -174,6 +225,7 @@ class SmartFormField extends StatelessWidget {
               ...config.options?.map((option) {
                     final isSelected = selectedValues.contains(option);
                     return CheckboxListTile(
+                      key: ValueKey('checkbox_$option'),
                       title: Text(option),
                       value: isSelected,
                       onChanged: (bool? value) {
@@ -183,7 +235,7 @@ class SmartFormField extends StatelessWidget {
                         } else {
                           newList.remove(option);
                         }
-                        onChanged(newList);
+                        Future.microtask(() => onChanged(newList));
                       },
                       controlAffinity: ListTileControlAffinity.leading,
                       contentPadding: EdgeInsets.zero,
@@ -199,12 +251,208 @@ class SmartFormField extends StatelessWidget {
             child: Text(
               'Please select at least one option',
               style: TextStyle(
-                color: Colors.red.shade700,
+                color: Theme.of(context).colorScheme.error,
                 fontSize: 12,
               ),
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildCompactMultiSelectField(
+      BuildContext context, Color primaryColor) {
+    final selectedValues = initialValue as List<String>? ?? [];
+    final theme = Theme.of(context);
+
+    return Column(
+      key: ValueKey('${config.key}_compact_multiselect_field'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Compact dropdown button
+        InkWell(
+          onTap: () => _showMultiSelectDialog(context, selectedValues),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.colorScheme.outline),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(_getIconData(), color: primaryColor),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        config.label,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.primary,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      if (selectedValues.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          selectedValues.length == 1
+                              ? selectedValues.first
+                              : '${selectedValues.length} items selected',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                      ] else ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          config.hint,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_drop_down,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Selected items preview (compact chips)
+        if (selectedValues.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: selectedValues.take(3).map((value) {
+              return Chip(
+                key: ValueKey('preview_chip_$value'),
+                label: Text(
+                  value,
+                  style: const TextStyle(fontSize: 12),
+                ),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                deleteIcon: const Icon(Icons.close, size: 14),
+                onDeleted: () {
+                  final newList = List<String>.from(selectedValues);
+                  newList.remove(value);
+                  Future.microtask(() => onChanged(newList));
+                },
+              );
+            }).toList()
+              ..addAll(selectedValues.length > 3
+                  ? [
+                      Chip(
+                        label: Text(
+                          '+${selectedValues.length - 3} more',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        visualDensity: VisualDensity.compact,
+                        onDeleted: () =>
+                            _showMultiSelectDialog(context, selectedValues),
+                        deleteIcon: const Icon(Icons.edit, size: 14),
+                      )
+                    ]
+                  : []),
+          ),
+        ],
+
+        // Validation error
+        if (config.isRequired && selectedValues.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Please select at least one option',
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _showMultiSelectDialog(
+      BuildContext context, List<String> selectedValues) {
+    final theme = Theme.of(context);
+    List<String> tempSelected = List.from(selectedValues);
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              backgroundColor: theme.colorScheme.surface,
+              surfaceTintColor: theme.colorScheme.surfaceTint,
+              title: Text(
+                config.label,
+                style: TextStyle(color: theme.colorScheme.onSurface),
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                height: 300,
+                child: ListView(
+                  children: config.options?.map((option) {
+                        final isSelected = tempSelected.contains(option);
+                        return CheckboxListTile(
+                          title: Text(
+                            option,
+                            style:
+                                TextStyle(color: theme.colorScheme.onSurface),
+                          ),
+                          value: isSelected,
+                          onChanged: (bool? value) {
+                            setState(() {
+                              if (value == true) {
+                                tempSelected.add(option);
+                              } else {
+                                tempSelected.remove(option);
+                              }
+                            });
+                          },
+                          activeColor: theme.colorScheme.primary,
+                          controlAffinity: ListTileControlAffinity.leading,
+                        );
+                      }).toList() ??
+                      [],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(
+                    'Cancel',
+                    style: TextStyle(color: theme.colorScheme.onSurface),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    Future.microtask(() => onChanged(tempSelected));
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: theme.colorScheme.primary,
+                  ),
+                  child: Text(
+                    'Done',
+                    style: TextStyle(color: theme.colorScheme.onPrimary),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
@@ -270,7 +518,7 @@ class SmartFormField extends StatelessWidget {
             children: [
               Expanded(
                 child: RadioListTile<bool>(
-                  title: const Text('Yes'),
+                  title: Text('yes'.tr),
                   value: true,
                   groupValue: selectedValue,
                   onChanged: (value) => onChanged(value),
@@ -280,7 +528,7 @@ class SmartFormField extends StatelessWidget {
               ),
               Expanded(
                 child: RadioListTile<bool>(
-                  title: const Text('No'),
+                  title: Text('no'.tr),
                   value: false,
                   groupValue: selectedValue,
                   onChanged: (value) => onChanged(value),
@@ -297,9 +545,12 @@ class SmartFormField extends StatelessWidget {
 
   Widget _buildAddressField(BuildContext context, Color primaryColor) {
     return TextFormField(
+      key: ValueKey('${config.key}_address_field'),
       controller: controller,
       focusNode: focusNode,
       maxLines: 3,
+      textInputAction: TextInputAction.newline,
+      enableInteractiveSelection: true,
       decoration: InputDecoration(
         labelText: config.label,
         hintText: config.hint,
@@ -315,11 +566,13 @@ class SmartFormField extends StatelessWidget {
       ),
       validator: (value) {
         if (config.isRequired && (value == null || value.trim().isEmpty)) {
-          return 'This field is required';
+          return 'field_required'.tr;
         }
         return null;
       },
-      onChanged: (value) => onChanged(value),
+      onChanged: (value) {
+        Future.microtask(() => onChanged(value));
+      },
     );
   }
 
@@ -329,7 +582,6 @@ class SmartFormField extends StatelessWidget {
     final currentImageUrl = initialValue as String?;
     final hasImage = currentImageUrl != null && currentImageUrl.isNotEmpty;
 
-    // Reset upload state if it's stuck on this field or no field is actively uploading
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (imageUploadService.isUploading.value &&
           imageUploadService.currentUploadField.value.isEmpty) {
@@ -340,7 +592,6 @@ class SmartFormField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Field label with status
         Row(
           children: [
             Expanded(
@@ -362,16 +613,16 @@ class SmartFormField extends StatelessWidget {
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  children: const [
-                    Icon(
+                  children: [
+                    const Icon(
                       Icons.check_circle,
                       color: Colors.green,
                       size: 14,
                     ),
-                    SizedBox(width: 4),
+                    const SizedBox(width: 4),
                     Text(
-                      'Uploaded',
-                      style: TextStyle(
+                      'uploaded'.tr,
+                      style: const TextStyle(
                         color: Colors.green,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -388,8 +639,8 @@ class SmartFormField extends StatelessWidget {
                   color: Colors.blue.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'Optional',
+                child: Text(
+                  'optional'.tr,
                   style: TextStyle(
                     color: Colors.blue,
                     fontSize: 10,
@@ -400,8 +651,6 @@ class SmartFormField extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-
-        // Upload status indicator
         Obx(() {
           if (imageUploadService.isFieldUploading(config.key)) {
             return Container(
@@ -430,7 +679,7 @@ class SmartFormField extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Uploading ${config.label.toLowerCase()}...',
+                          '${'uploading'.tr} ${config.label.toLowerCase()}...',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -461,12 +710,8 @@ class SmartFormField extends StatelessWidget {
           }
           return const SizedBox.shrink();
         }),
-
-        // Image container
         Container(
-          height: hasImage
-              ? 180
-              : 150, // Increased from 120 to 150 to prevent overflow
+          height: hasImage ? 180 : 150,
           width: double.infinity,
           decoration: BoxDecoration(
             border: Border.all(
@@ -488,7 +733,6 @@ class SmartFormField extends StatelessWidget {
                     DateTime.now().millisecondsSinceEpoch.toString();
 
                 if (config.key == 'profilePhoto') {
-                  // Profile photo upload
                   imageUploadService.showImagePickerOptions(
                     context,
                     onImageSelected: (imageUrl) {
@@ -499,7 +743,6 @@ class SmartFormField extends StatelessWidget {
                     showRemoveOption: hasImage,
                   );
                 } else {
-                  // Document upload
                   imageUploadService.showDocumentPickerOptions(
                     context,
                     onImageSelected: (imageUrl) {
@@ -518,7 +761,6 @@ class SmartFormField extends StatelessWidget {
                       borderRadius: BorderRadius.circular(11),
                       child: Stack(
                         children: [
-                          // Display uploaded image
                           Image.network(
                             currentImageUrl,
                             width: double.infinity,
@@ -588,8 +830,6 @@ class SmartFormField extends StatelessWidget {
                               );
                             },
                           ),
-
-                          // Gradient overlay for better text visibility
                           Positioned(
                             top: 0,
                             right: 0,
@@ -612,8 +852,6 @@ class SmartFormField extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                          // Edit icon
                           Positioned(
                             top: 8,
                             right: 8,
@@ -637,8 +875,6 @@ class SmartFormField extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                          // File size indicator (bottom right)
                           Positioned(
                             bottom: 8,
                             right: 8,
@@ -730,8 +966,6 @@ class SmartFormField extends StatelessWidget {
             ),
           ),
         ),
-
-        // Validation error
         if (config.isRequired && !hasImage)
           Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -817,7 +1051,7 @@ class SmartFormField extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () => _showAddRouteDialog(context, primaryColor),
               icon: Icon(Icons.add, size: 18),
-              label: Text('Add Route'),
+              label: Text('add_route'.tr),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
@@ -931,6 +1165,8 @@ class SmartFormField extends StatelessWidget {
     String? fromCity;
     String? toCity;
     final cities = IndiaCities.allCities;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
 
     showDialog(
       context: context,
@@ -938,24 +1174,33 @@ class SmartFormField extends StatelessWidget {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: Text('Add New Route'),
+              backgroundColor: colorScheme.surface,
+              surfaceTintColor: colorScheme.surfaceTint,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Text(
+                'Add New Route',
+                style: TextStyle(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               content: SizedBox(
                 width: double.maxFinite,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // From City Dropdown
                     SearchableDropdown(
                       items: cities,
                       value: fromCity,
-                      labelText: 'From City',
-                      hintText: 'Search and select departure city',
+                      labelText: 'from_city'.tr,
+                      hintText: 'search_departure_city'.tr,
                       prefixIcon: Icon(Icons.location_on, color: primaryColor),
                       isRequired: true,
                       onChanged: (value) {
                         setState(() {
                           fromCity = value;
-                          // Reset toCity if it's the same as fromCity
                           if (toCity == fromCity) {
                             toCity = null;
                           }
@@ -963,12 +1208,11 @@ class SmartFormField extends StatelessWidget {
                       },
                     ),
                     const SizedBox(height: 16),
-                    // To City Dropdown
                     SearchableDropdown(
                       items: cities.where((city) => city != fromCity).toList(),
                       value: toCity,
-                      labelText: 'To City',
-                      hintText: 'Search and select destination city',
+                      labelText: 'to_city'.tr,
+                      hintText: 'search_destination_city'.tr,
                       prefixIcon:
                           Icon(Icons.location_on_outlined, color: primaryColor),
                       isRequired: true,
@@ -984,7 +1228,10 @@ class SmartFormField extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text('Cancel'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: colorScheme.onSurfaceVariant,
+                  ),
+                  child: Text('cancel'.tr),
                 ),
                 ElevatedButton(
                   onPressed:
@@ -996,9 +1243,13 @@ class SmartFormField extends StatelessWidget {
                           : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
+                    foregroundColor: colorScheme.onPrimary,
+                    disabledBackgroundColor:
+                        colorScheme.onSurface.withOpacity(0.12),
+                    disabledForegroundColor:
+                        colorScheme.onSurface.withOpacity(0.38),
                   ),
-                  child: Text('Add Route'),
+                  child: Text('add_route'.tr),
                 ),
               ],
             );
@@ -1016,7 +1267,6 @@ class SmartFormField extends StatelessWidget {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
     );
 
-    // Check if route already exists using RouteDataService
     if (!RouteDataService.routeExists(selectedRoutes, newRoute)) {
       final newList = List<RouteEntry>.from(selectedRoutes);
       newList.add(newRoute);
@@ -1085,5 +1335,39 @@ class SmartFormField extends StatelessWidget {
       default:
         return Icons.text_fields;
     }
+  }
+
+  List<TextInputFormatter>? _getInputFormatters() {
+    if (config.key == 'gstNumber') {
+      return [
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Z]')),
+        LengthLimitingTextInputFormatter(15),
+        UpperCaseTextFormatter(),
+      ];
+    } else if (config.type == FormFieldType.phone) {
+      return [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(10),
+      ];
+    } else if (config.key == 'panNumber') {
+      return [
+        FilteringTextInputFormatter.allow(RegExp(r'[0-9A-Z]')),
+        LengthLimitingTextInputFormatter(10),
+        UpperCaseTextFormatter(),
+      ];
+    }
+    return null;
+  }
+
+  bool _isValidGSTNumber(String gst) {
+    if (gst.length != 15) return false;
+    final gstPattern = RegExp(r'^[0-9]{2}[A-Z0-9]{10}[0-9][A-Z][0-9]$');
+    return gstPattern.hasMatch(gst.toUpperCase());
+  }
+
+  bool _isValidPANNumber(String pan) {
+    if (pan.length != 10) return false;
+    final panPattern = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]{1}$');
+    return panPattern.hasMatch(pan.toUpperCase());
   }
 }

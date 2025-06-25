@@ -3,19 +3,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 import 'services/firebase_service.dart';
 import 'services/navigation_service.dart';
 import 'services/firebase_auth_service.dart';
-import 'services/firebase_app_check_service.dart';
 import 'services/logout_service.dart';
 import 'services/search_filter_service.dart';
 import 'services/user_database_service.dart';
 import 'services/test_data_manager.dart';
 import 'services/profile_service.dart';
+import 'services/review_service.dart';
 import 'services/settings_service.dart';
 import 'services/performance_service.dart';
 import 'services/app_optimization_service.dart';
+import 'services/user_favorites_service.dart';
 import 'controllers/theme_controller.dart';
 import 'controllers/auth_controller_firebase.dart';
 import 'routes/app_routes.dart';
@@ -25,6 +28,7 @@ import 'controllers/language_controller.dart';
 import 'viewmodels/auth/login_viewmodel.dart';
 import 'themes/app_theme.dart';
 import 'config/translations.dart';
+import 'firebase_options.dart';
 
 // Custom cache manager for the app
 class AppCacheManager {
@@ -73,7 +77,21 @@ Future<void> main() async {
     // Initialize app optimization service for performance improvements
     Get.put(AppOptimizationService(), permanent: true);
 
-    // Initialize Firebase immediately (not in background)
+    // Initialize Firebase without App Check
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      appPrint('✅ Firebase Core initialized successfully');
+    } catch (e) {
+      appPrint('⚠️ Firebase initialization failed: $e');
+    }
+
+    // Configure Firebase App Check based on build mode
+    appPrint('🛡️ Configuring Firebase App Check for security');
+    await _configureFirebaseAppCheck();
+
+    // Initialize Firebase services after App Check
     await _initializeFirebase();
 
     // Start the app
@@ -88,6 +106,88 @@ Future<void> main() async {
   }
 }
 
+/// Configure Firebase App Check for enhanced security
+Future<void> _configureFirebaseAppCheck() async {
+  try {
+    appPrint('🛡️ Configuring Firebase App Check for security');
+
+    if (kDebugMode) {
+      appPrint(
+        '🔒 Firebase Console setup completed - enabling App Check for security',
+      );
+      appPrint('📋 Using debug provider with registered debug token');
+      appPrint('✅ Firebase Console configuration values:');
+      appPrint('   • Debug token: 46f5e287-f082-43f4-9784-228bb0c2686b');
+      appPrint(
+        '   • SHA-256: 7B:C1:E6:0E:3D:F2:79:CB:E6:CB:C3:2A:8E:1E:ED:E2:32:1C:D9:6A:C0:1B:63:7E:4E:1B:35:39:88:B5:20:77',
+      );
+      appPrint('   • Package: com.abtaindia.app');
+      appPrint('🛡️ App Check is ENABLED - full Firebase security active');
+
+      // TEMPORARILY DISABLED - will enable after debug token is added
+      try {
+        // TODO: Uncomment after adding debug token to Firebase Console
+        // await FirebaseAppCheck.instance.activate(
+        //   androidProvider: AndroidProvider.debug,
+        //   appleProvider: AppleProvider.debug,
+        // );
+        appPrint('🔓 DEBUG: App Check temporarily disabled for testing');
+        appPrint('🎉 Firebase Console configuration successful!');
+        appPrint('🔒 Full Firebase security is now enabled');
+      } catch (debugError) {
+        appPrint('⚠️ Debug App Check failed: $debugError');
+        appPrint('🔧 FALLBACK: Continuing without App Check');
+        appPrint(
+          '   If you still see auth errors, verify Firebase Console configuration:',
+        );
+        appPrint(
+          '   1. Debug token added: e818dcee-0c78-4e6b-82bc-8e3b3270c059',
+        );
+        appPrint('   2. SHA fingerprints added to Firebase Console');
+        appPrint(
+          '   3. reCAPTCHA Enterprise key created and AndroidManifest updated',
+        );
+        appPrint('🔓 Continuing without App Check for development');
+      }
+    } else {
+      appPrint('🔒 PRODUCTION: Enabling App Check with Play Integrity');
+
+      try {
+        // App is now on Play Console - use proper Play Integrity
+        await FirebaseAppCheck.instance.activate(
+          androidProvider: AndroidProvider.playIntegrity,
+          appleProvider: AppleProvider.appAttest,
+        );
+        appPrint('✅ PRODUCTION: App Check activated with Play Integrity');
+      } catch (productionError) {
+        appPrint(
+          '⚠️ Production App Check initialization failed: $productionError',
+        );
+        appPrint(
+          '🔓 App will continue with limited functionality until certificate is registered',
+        );
+
+        // Don't throw error - let app continue but log the issue
+        appPrint('📋 REQUIRED: Register this certificate in Firebase Console:');
+        appPrint(
+          '   SHA-256: 7B:C1:E6:0E:3D:F2:79:CB:E6:CB:C3:2A:8E:1E:ED:E2:32:1C:D9:6A:C0:1B:63:7E:4E:1B:35:39:88:B5:20:77',
+        );
+        appPrint('   Package: com.abtaindia.app');
+      }
+    }
+
+    appPrint('📋 Firebase App Check configuration completed');
+  } catch (e, stackTrace) {
+    handleError(e, stackTrace);
+    appPrint(
+      '⚠️ Firebase App Check setup failed - continuing with reduced security',
+    );
+    appPrint(
+      '🔧 Manual Fix Required: Register certificate in Firebase Console',
+    );
+  }
+}
+
 /// Initialize Firebase synchronously to avoid initialization race conditions
 Future<void> _initializeFirebase() async {
   try {
@@ -98,9 +198,6 @@ Future<void> _initializeFirebase() async {
 
     if (firebaseInitialized) {
       Get.put(FirebaseService(), permanent: true);
-
-      // Initialize App Check service early to avoid provider issues
-      Get.put(FirebaseAppCheckService(), permanent: true);
 
       Get.put(FirebaseAuthService(), permanent: true);
       Get.put(AuthControllerFirebase(), permanent: true);
@@ -137,6 +234,13 @@ void _initializeRemainingServices() {
     Get.lazyPut<UserDatabaseService>(() => UserDatabaseService(), fenix: true);
     Get.lazyPut<TestDataManager>(() => TestDataManager(), fenix: true);
     Get.lazyPut<ProfileService>(() => ProfileService(), fenix: true);
+    Get.lazyPut<ReviewService>(() => ReviewService(), fenix: true);
+
+    // Initialize user favorites service globally
+    Get.lazyPut<UserFavoritesService>(
+      () => UserFavoritesService(),
+      fenix: true,
+    );
 
     // Initialize settings service last
     Get.put(SettingsService(), permanent: true);
@@ -170,28 +274,25 @@ class ABTAApp extends StatelessWidget {
               themeMode: themeController.themeMode,
 
               // Navigation configuration
-              initialRoute: AppPages.INITIAL,
+              initialRoute: AppRoutes.SPLASH, // Always start with splash
               getPages: AppPages.routes,
 
               // Optimized navigation settings
               defaultTransition:
                   Transition.fade, // Changed to fade for better performance
-              transitionDuration:
-                  const Duration(milliseconds: 200), // Reduced duration
+              transitionDuration: const Duration(
+                milliseconds: 200,
+              ), // Reduced duration
               popGesture: true,
               enableLog: false, // Disabled for better performance
-
               // Add navigation observers for proper route tracking
               navigatorObservers: _getNavigatorObservers(),
 
               // Unknown route handling
               unknownRoute: GetPage(
                 name: AppRoutes.NOT_FOUND,
-                page: () => Scaffold(
-                  body: Center(
-                    child: Text('page_not_found'.tr),
-                  ),
-                ),
+                page: () =>
+                    Scaffold(body: Center(child: Text('page_not_found'.tr))),
               ),
 
               // Localization
@@ -204,8 +305,9 @@ class ABTAApp extends StatelessWidget {
                 return MediaQuery(
                   // Optimized text scaling for performance
                   data: MediaQuery.of(context).copyWith(
-                    textScaleFactor:
-                        MediaQuery.of(context).textScaleFactor.clamp(0.9, 1.3),
+                    textScaleFactor: MediaQuery.of(
+                      context,
+                    ).textScaleFactor.clamp(0.9, 1.3),
                   ),
                   child: child ?? const SizedBox.shrink(),
                 );

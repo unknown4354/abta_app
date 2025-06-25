@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../controllers/auth_controller_firebase.dart';
 import '../../controllers/theme_controller.dart';
+import '../../routes/app_routes.dart';
 
 class LoginViewFirebase extends StatefulWidget {
   const LoginViewFirebase({Key? key}) : super(key: key);
@@ -312,8 +313,8 @@ class _LoginViewFirebaseState extends State<LoginViewFirebase> {
                           FilteringTextInputFormatter.digitsOnly,
                           LengthLimitingTextInputFormatter(10),
                         ],
-                        decoration: const InputDecoration(
-                          hintText: 'Enter 10-digit number',
+                        decoration: InputDecoration(
+                          hintText: 'enter_10_digit_number'.tr,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,
@@ -393,7 +394,9 @@ class _LoginViewFirebaseState extends State<LoginViewFirebase> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              Get.toNamed(AppRoutes.TERMS_OF_SERVICE);
+                            },
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
                               minimumSize: Size.zero,
@@ -416,7 +419,9 @@ class _LoginViewFirebaseState extends State<LoginViewFirebase> {
                                     ),
                           ),
                           TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              Get.toNamed(AppRoutes.PRIVACY_POLICY);
+                            },
                             style: TextButton.styleFrom(
                               padding: EdgeInsets.zero,
                               minimumSize: Size.zero,
@@ -526,45 +531,49 @@ class _LoginViewFirebaseState extends State<LoginViewFirebase> {
               ),
               const SizedBox(height: 16),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: List.generate(6, (index) {
-                  return Container(
-                    width: 48,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: otpControllers[index].text.isNotEmpty
-                            ? primaryColor
-                            : Colors.grey.shade300,
-                        width: 2,
+                  return Flexible(
+                    child: Container(
+                      width: 40,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: otpControllers[index].text.isNotEmpty
+                              ? primaryColor
+                              : Colors.grey.shade300,
+                          width: 2,
+                        ),
                       ),
-                    ),
-                    child: TextField(
-                      controller: otpControllers[index],
-                      focusNode: otpFocusNodes[index],
-                      keyboardType: TextInputType.number,
-                      textAlign: TextAlign.center,
-                      maxLength: 1,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        counterText: '',
-                        contentPadding: EdgeInsets.zero,
+                      child: TextField(
+                        controller: otpControllers[index],
+                        focusNode: otpFocusNodes[index],
+                        keyboardType: TextInputType.number,
+                        textAlign: TextAlign.center,
+                        maxLength: 1,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly
+                        ],
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          counterText: '',
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        style:
+                            Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                        onChanged: (value) => _onOtpChanged(index, value),
+                        // Performance optimizations
+                        enableInteractiveSelection: false,
+                        enableSuggestions: false,
+                        autocorrect: false,
+                        autofocus: index == 0,
+                        textInputAction: index == 5
+                            ? TextInputAction.done
+                            : TextInputAction.next,
                       ),
-                      style:
-                          Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
-                      onChanged: (value) => _onOtpChanged(index, value),
-                      // Performance optimizations
-                      enableInteractiveSelection: false,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      autofocus: index == 0,
-                      textInputAction: index == 5
-                          ? TextInputAction.done
-                          : TextInputAction.next,
                     ),
                   );
                 }),

@@ -19,10 +19,13 @@ class LanguageModel {
 
 class LanguageController extends GetxController {
   static const String _prefsKey = 'language_locale';
+  static const String _firstLanguageSelectionKey =
+      'first_language_selection_completed';
   static const String _defaultLanguageCode = 'en_US';
 
   final RxString _currentLanguageCode = _defaultLanguageCode.obs;
   final RxBool _isInitialized = false.obs;
+  final RxBool _isFirstTimeLanguageSelection = true.obs;
 
   // 10 most popular languages in India
   final List<LanguageModel> _supportedLanguages = [
@@ -92,6 +95,7 @@ class LanguageController extends GetxController {
   RxString get currentLanguageCode => _currentLanguageCode;
   List<LanguageModel> get supportedLanguages => _supportedLanguages;
   RxBool get isInitialized => _isInitialized;
+  RxBool get isFirstTimeLanguageSelection => _isFirstTimeLanguageSelection;
 
   LanguageModel get currentLanguage {
     return _supportedLanguages.firstWhere(
@@ -119,6 +123,16 @@ class LanguageController extends GetxController {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedLanguageCode = prefs.getString(_prefsKey);
+      final firstLanguageSelectionCompleted =
+          prefs.getBool(_firstLanguageSelectionKey) ?? false;
+
+      // Update first-time language selection status
+      _isFirstTimeLanguageSelection.value = !firstLanguageSelectionCompleted;
+
+      debugPrint(
+          '🌐 First language selection completed: $firstLanguageSelectionCompleted');
+      debugPrint(
+          '🌐 Is first time selection: ${_isFirstTimeLanguageSelection.value}');
 
       if (savedLanguageCode != null &&
           _supportedLanguages.any((lang) => lang.code == savedLanguageCode)) {
@@ -140,11 +154,13 @@ class LanguageController extends GetxController {
     } catch (e) {
       debugPrint('Error loading saved language: $e');
       _isInitialized.value = true;
+      _isFirstTimeLanguageSelection.value = true;
       update();
     }
   }
 
-  Future<void> changeLanguage(String languageCode) async {
+  Future<void> changeLanguage(String languageCode,
+      {bool isFirstTimeSelection = false}) async {
     final language = _supportedLanguages.firstWhereOrNull(
       (lang) => lang.code == languageCode,
     );
@@ -159,6 +175,13 @@ class LanguageController extends GetxController {
       // Save to preferences first
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_prefsKey, languageCode);
+
+      // If this is the first time language selection, mark it as completed
+      if (isFirstTimeSelection) {
+        await prefs.setBool(_firstLanguageSelectionKey, true);
+        _isFirstTimeLanguageSelection.value = false;
+        debugPrint('🌐 First time language selection completed');
+      }
 
       // Update current language
       _currentLanguageCode.value = languageCode;
@@ -180,21 +203,42 @@ class LanguageController extends GetxController {
       debugPrint(
           '🌐 Language changed to: ${language.nativeName} (${language.code})');
 
-      // Show success message in new language
-      Future.delayed(const Duration(milliseconds: 100), () {
-        _showSuccessSnackbar(
-          'language_changed'.tr,
-          'language_updated_to'.trParams({'language': language.nativeName}),
-        );
-      });
+      // Show success message in new language (only if not first time selection)
+      if (!isFirstTimeSelection) {
+        Future.delayed(const Duration(milliseconds: 100), () {
+          _showSuccessSnackbar(
+            'language_changed'.tr,
+            'language_updated_to'.trParams({'language': language.nativeName}),
+          );
+        });
+      }
     } catch (e) {
       debugPrint('Error changing language: $e');
       _showErrorSnackbar('Failed to change language. Please try again.');
     }
   }
 
-  Future<void> changeLanguageByModel(LanguageModel language) async {
-    await changeLanguage(language.code);
+  Future<void> changeLanguageByModel(LanguageModel language,
+      {bool isFirstTimeSelection = false}) async {
+    await changeLanguage(language.code,
+        isFirstTimeSelection: isFirstTimeSelection);
+  }
+
+  /// Check if the user has completed first-time language selection
+  bool hasCompletedFirstTimeLanguageSelection() {
+    return !_isFirstTimeLanguageSelection.value;
+  }
+
+  /// Reset first-time language selection (for testing purposes)
+  Future<void> resetFirstTimeLanguageSelection() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_firstLanguageSelectionKey, false);
+      _isFirstTimeLanguageSelection.value = true;
+      debugPrint('🌐 First time language selection reset');
+    } catch (e) {
+      debugPrint('Error resetting first time language selection: $e');
+    }
   }
 
   void _showSuccessSnackbar(String title, String message) {

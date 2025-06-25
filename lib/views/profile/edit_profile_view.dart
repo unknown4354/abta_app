@@ -13,6 +13,7 @@ class EditProfileView extends StatelessWidget {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _addressController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +26,25 @@ class EditProfileView extends StatelessWidget {
     _nameController.text = authController.userData['name'] ?? '';
     _emailController.text = authController.userData['email'] ?? '';
     _phoneController.text = authController.userData['phone'] ?? '';
+    // Determine which address field to edit based on user roles (matching registration logic)
+    final selectedRoles =
+        authController.userData['selectedRoles'] as List<dynamic>? ?? [];
+    final bool hasBusinessRoles = selectedRoles.any((role) =>
+        role.toString().contains('fleetOwner') ||
+        role.toString().contains('broker') ||
+        role.toString().contains('transporter'));
+
+    if (hasBusinessRoles) {
+      // Show business address for business roles
+      _addressController.text = authController.userData['businessAddress'] ??
+          authController.userData['address'] ??
+          '';
+    } else {
+      // Show home address for drivers
+      _addressController.text = authController.userData['homeAddress'] ??
+          authController.userData['address'] ??
+          '';
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -117,6 +137,14 @@ class EditProfileView extends StatelessWidget {
                   keyboardType: TextInputType.phone,
                   validator: profileService.validatePhone,
                 ),
+                const SizedBox(height: 16),
+                _buildTextField(
+                  controller: _addressController,
+                  label: hasBusinessRoles ? 'Business Address' : 'Home Address',
+                  icon: hasBusinessRoles ? Icons.business : Icons.home,
+                  keyboardType: TextInputType.streetAddress,
+                  validator: null, // Address is optional
+                ),
                 const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
@@ -131,6 +159,10 @@ class EditProfileView extends StatelessWidget {
                                       name: _nameController.text,
                                       email: _emailController.text,
                                       phone: _phoneController.text,
+                                      address:
+                                          _addressController.text.isNotEmpty
+                                              ? _addressController.text
+                                              : null,
                                     );
 
                                     // Show success message

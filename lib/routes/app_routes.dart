@@ -29,6 +29,7 @@ abstract class AppRoutes {
   // User Management Routes
   static const String PROFILE = '/profile';
   static const String EDIT_PROFILE = '/profile/edit';
+  static const String FAVORITES = '/profile/favorites';
   static const String SETTINGS = '/settings';
 
   // Business Feature Routes
@@ -70,6 +71,7 @@ abstract class AppRoutes {
 
   // Language and Localization
   static const String LANGUAGE = '/language';
+  static const String FIRST_TIME_LANGUAGE = '/first-time-language';
 
   // Error Routes
   static const String NOT_FOUND = '/404';
@@ -95,6 +97,7 @@ abstract class AppRoutes {
         DASHBOARD,
         PROFILE,
         EDIT_PROFILE,
+        FAVORITES,
         SETTINGS,
         BROKERS,
         BROKER_DETAILS,
@@ -126,6 +129,7 @@ abstract class AppRoutes {
         PRIVACY_POLICY,
         TERMS_OF_SERVICE,
         LANGUAGE,
+        FIRST_TIME_LANGUAGE,
         THEME_DEMO,
         NOT_FOUND,
         ERROR,

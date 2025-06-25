@@ -69,30 +69,7 @@ keytool -list -v -keystore path/to/your/release-keystore.jks -alias your-alias
 
 Copy the SHA-256 fingerprint and add it to your reCAPTCHA Enterprise key configuration.
 
-### Step 6: Update Firebase App Check Service
 
-Your `FirebaseAppCheckService` is already prepared. Update it to enable production mode:
-
-```dart
-// In lib/services/firebase_app_check_service.dart
-// Update the _configureAppCheckFallback method:
-
-Future<void> _configureAppCheckFallback() async {
-  try {
-    if (kDebugMode) {
-      // In debug mode, use debug provider
-      debugPrint('$_logTag Using debug configuration for App Check');
-      _isAppCheckEnabled.value = true; // Enable for testing
-    } else {
-      // In production, App Check should be properly configured
-      debugPrint('$_logTag Production App Check configuration active');
-      _isAppCheckEnabled.value = true; // Enable for production
-    }
-  } catch (e) {
-    debugPrint('$_logTag Error configuring App Check fallback: $e');
-  }
-}
-```
 
 ## 🔧 Testing reCAPTCHA Configuration
 
@@ -103,19 +80,10 @@ Future<void> _configureAppCheckFallback() async {
 3. Check logs for reCAPTCHA status:
 
 ```bash
-adb logcat | grep -i "recaptcha\|app_check"
+adb logcat | grep -i "recaptcha"
 ```
 
-### Verify Configuration
 
-Your app includes a built-in verification method:
-
-```dart
-// Check if reCAPTCHA is configured
-final appCheckService = Get.find<FirebaseAppCheckService>();
-final debugInfo = appCheckService.getDebugInfo();
-print('reCAPTCHA Status: ${debugInfo['recaptchaConfigured']}');
-```
 
 ## 🛠️ Troubleshooting
 
@@ -137,7 +105,7 @@ print('reCAPTCHA Status: ${debugInfo['recaptchaConfigured']}');
 flutter pub run firebase_core:configure
 
 # View detailed logs
-adb logcat | grep -E "(firebase|recaptcha|app_check)"
+adb logcat | grep -E "(firebase|recaptcha)"
 
 # Test app signing certificate
 ./gradlew signingReport

@@ -4,7 +4,28 @@ import '../../routes/app_routes.dart';
 import '../../main.dart'; // For appPrint function
 
 class LoginViewModel extends GetxController {
-  final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
+  late final FirebaseAuthService _authService;
+
+  @override
+  void onInit() {
+    super.onInit();
+    _initializeController();
+  }
+
+  void _initializeController() {
+    try {
+      // Get the auth service - it should be available by now
+      _authService = Get.find<FirebaseAuthService>();
+      appPrint('LoginViewModel initialized with FirebaseAuthService');
+    } catch (e) {
+      appPrint('Error initializing LoginViewModel: $e');
+      // Create a fallback service if needed
+      if (!Get.isRegistered<FirebaseAuthService>()) {
+        Get.put<FirebaseAuthService>(FirebaseAuthService(), permanent: true);
+        _authService = Get.find<FirebaseAuthService>();
+      }
+    }
+  }
 
   // Observable properties
   final RxString phoneNumber = ''.obs;
@@ -15,17 +36,6 @@ class LoginViewModel extends GetxController {
 
   // Phone number validation
   bool get isPhoneNumberValid => phoneNumber.value.length == 10;
-
-  @override
-  void onInit() {
-    super.onInit();
-    _initializeController();
-  }
-
-  void _initializeController() {
-    // Initialize any required services or data
-    appPrint('LoginViewModel initialized');
-  }
 
   /// Send OTP to the provided phone number
   Future<void> sendOTP() async {

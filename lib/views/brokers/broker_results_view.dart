@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'broker_detail_view.dart';
+import '../common/user_detail_view.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/theme_controller.dart';
 import '../../services/search_filter_service.dart';
@@ -32,12 +32,25 @@ class BrokerResultsController extends GetxController with SearchableMixin {
   Future<void> _loadBrokers() async {
     isLoading.value = true;
     try {
+      debugPrint('🔍 BrokerResultsController: Loading brokers...');
       final users = await userService.searchUsers(
         '',
         userType: UserType.broker,
       );
+      debugPrint('🔍 BrokerResultsController: Found ${users.length} brokers');
+
+      // Debug: Check for specific user
+      for (var user in users) {
+        if (user['phoneNumber']?.toString().contains('7019853528') == true) {
+          debugPrint(
+              '✅ BrokerResultsController: Found user ${user['name']} with phone 7019853528');
+          debugPrint('   Roles: ${user['userRoles'] ?? [user['userType']]}');
+        }
+      }
+
       updateData(users);
     } catch (e) {
+      debugPrint('❌ BrokerResultsController: Error loading brokers: $e');
       Get.snackbar(
         'Error',
         'Failed to load brokers: ${e.toString()}',
@@ -68,20 +81,7 @@ class BrokerResultsController extends GetxController with SearchableMixin {
       }
     }
 
-    Get.to(() => BrokerDetailView(
-          name: brokerData['name'] ?? 'Unknown Broker',
-          phone: brokerData['phone'] ?? 'N/A',
-          licenseNumber: brokerData['licenseNumber'] ?? 'N/A',
-          homeLocation: brokerData['location'] ?? 'N/A',
-          languagesSpoken: brokerData['languagesSpoken'] ?? 'N/A',
-          yearsOfExperience: brokerData['experience'] ?? 0,
-          preferredTruckType: brokerData['vehicleType'] ?? 'N/A',
-          preferredRoutes: brokerData['preferredRoutes'] ??
-              brokerData['operatingAreas'] ??
-              'N/A',
-          references: references,
-          imageUrl: brokerData['imageUrl'] ?? '',
-        ));
+    Get.to(() => UserDetailView(userData: brokerData));
   }
 }
 
@@ -132,7 +132,7 @@ class BrokerResultsView extends StatelessWidget {
                 children: [
                   // Search Bar with Filter Icon
                   CompactSearchBar(
-                    hintText: 'Search brokers...',
+                    hintText: 'search_brokers'.tr,
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
                       userType: UserType.broker,

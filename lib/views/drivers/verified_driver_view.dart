@@ -36,7 +36,7 @@ class VerifiedDriverView extends StatelessWidget {
                 Icon(
                   Icons.engineering,
                   size: 80,
-                  color: Colors.orange,
+                  color: Color(0xFF2196F3),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -59,7 +59,7 @@ class VerifiedDriverView extends StatelessWidget {
                 const SizedBox(height: 32),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
+                    backgroundColor: Color(0xFF2196F3),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                         horizontal: 32, vertical: 16),
@@ -69,8 +69,8 @@ class VerifiedDriverView extends StatelessWidget {
                       'Coming Soon',
                       'Driver features are under development',
                       snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: Colors.orange.withOpacity(0.1),
-                      colorText: Colors.orange[800],
+                      backgroundColor: Color(0xFF2196F3).withOpacity(0.1),
+                      colorText: Color(0xFF1565C0),
                     );
                   },
                   child: Text('explore_features'.tr),

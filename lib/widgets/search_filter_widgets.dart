@@ -276,36 +276,91 @@ class SearchResultSummary extends StatelessWidget {
     final searchService = Get.find<SearchFilterService>();
 
     return Obx(() {
-      if (!searchService.searchQuery.value.isNotEmpty &&
-          !searchService.hasActiveFilters) {
-        return const SizedBox.shrink();
-      }
-
+      // Always show total results, even when no filters applied
       return Container(
-        padding:
-            padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.grey[50],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey.withOpacity(0.2), width: 1),
+        ),
         child: Row(
           children: [
-            Expanded(
-              child: Text(
-                _buildSummaryText(),
-                style: TextStyle(
-                  color: ThemeService.onSurfaceVariant,
-                  fontSize: 12,
-                ),
+            // Results count icon
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: ThemeService.primaryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.search,
+                color: ThemeService.primaryColor,
+                size: 16,
               ),
             ),
+            const SizedBox(width: 12),
+
+            // Results text
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _buildResultsText(),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF1A1A1A),
+                    ),
+                  ),
+                  if (_buildFilterText().isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      _buildFilterText(),
+                style: TextStyle(
+                  fontSize: 12,
+                        color: Colors.grey[600],
+                      ),
+                ),
+                  ],
+                ],
+              ),
+            ),
+
+            // Clear filters button
             if (searchService.hasActiveFilters ||
                 searchService.searchQuery.value.isNotEmpty)
-              TextButton(
-                onPressed: () {
-                  searchService.reset();
-                },
-                child: Text(
-                  'Clear All',
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.red.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border:
+                      Border.all(color: Colors.red.withOpacity(0.3), width: 1),
+                ),
+                child: InkWell(
+                  onTap: () => searchService.reset(),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.clear,
+                        color: Colors.red[600],
+                        size: 14,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Clear',
                   style: TextStyle(
-                    color: ThemeService.primaryColor,
+                          color: Colors.red[600],
                     fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -315,7 +370,15 @@ class SearchResultSummary extends StatelessWidget {
     });
   }
 
-  String _buildSummaryText() {
+  String _buildResultsText() {
+    if (filteredResults != totalResults) {
+      return 'Showing $filteredResults of $totalResults results';
+    } else {
+      return '$totalResults results found';
+    }
+  }
+
+  String _buildFilterText() {
     final searchService = Get.find<SearchFilterService>();
     final parts = <String>[];
 
@@ -324,11 +387,10 @@ class SearchResultSummary extends StatelessWidget {
     }
 
     if (searchService.hasActiveFilters) {
-      parts.add('${searchService.activeFilterCount} filter(s)');
+      parts.add('${searchService.activeFilterCount} filter(s) active');
     }
 
-    final summary = parts.join(', ');
-    return '$summary • Showing $filteredResults of $totalResults results';
+    return parts.join(' • ');
   }
 }
 
