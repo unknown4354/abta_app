@@ -12,7 +12,7 @@ class HelpView extends StatelessWidget {
 
     // Debug: Print translation test
     debugPrint('=== TRANSLATION DEBUG ===');
-    debugPrint('help_support translation: ${'help_support'.tr}');
+    debugPrint('help_support translation: Help & Support');
     debugPrint('Current locale: ${Get.locale}');
     debugPrint('Fallback locale: ${Get.fallbackLocale}');
     debugPrint('========================');
@@ -49,7 +49,7 @@ class HelpView extends StatelessWidget {
                   margin: EdgeInsets.only(bottom: 16),
                   color: Colors.blue.withOpacity(0.1),
                   child: Text(
-                    'Debug: Locale is Hindi. Translation test: ${'help_support'.tr}',
+                    'Debug: Locale is Hindi. Translation test: Help & Support',
                     style: TextStyle(fontSize: 12, color: Colors.blue),
                   ),
                 ),

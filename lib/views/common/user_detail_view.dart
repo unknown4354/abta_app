@@ -12,6 +12,7 @@ import '../../services/user_favorites_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../themes/app_theme.dart';
+import '../../utils/security_utils.dart';
 
 class UserDetailView extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -1281,8 +1282,9 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'License Number',
-                'value': widget.userData['drivingLicenseNumber'] ??
-                    widget.userData['licenseNumber'],
+                'value': _maskIdValue('License Number', 
+                    widget.userData['drivingLicenseNumber'] ??
+                    widget.userData['licenseNumber']),
               },
               {
                 'icon': FontAwesomeIcons.truck,
@@ -1350,17 +1352,17 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.receipt,
                 'label': 'GST Number',
-                'value': widget.userData['gstNumber'],
+                'value': _maskIdValue('GST Number', widget.userData['gstNumber']),
               },
               {
                 'icon': Icons.credit_card,
                 'label': 'PAN Number',
-                'value': widget.userData['panNumber'],
+                'value': _maskIdValue('PAN Number', widget.userData['panNumber']),
               },
               {
                 'icon': Icons.domain_verification,
                 'label': 'Business Registration',
-                'value': widget.userData['businessRegistrationNumber'],
+                'value': _maskIdValue('Business Registration', widget.userData['businessRegistrationNumber']),
               },
             ],
           },
@@ -1392,7 +1394,7 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'Broker License',
-                'value': widget.userData['brokerLicenseNumber'],
+                'value': _maskIdValue('Broker License', widget.userData['brokerLicenseNumber']),
               },
               {
                 'icon': FontAwesomeIcons.truck,
@@ -1422,12 +1424,12 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'Transport License',
-                'value': widget.userData['transportLicenseNumber'],
+                'value': _maskIdValue('Transport License', widget.userData['transportLicenseNumber']),
               },
               {
                 'icon': Icons.receipt,
                 'label': 'GST Number',
-                'value': widget.userData['gstNumber'],
+                'value': _maskIdValue('GST Number', widget.userData['gstNumber']),
               },
               {
                 'icon': Icons.map,
@@ -1475,6 +1477,19 @@ class _UserDetailViewState extends State<UserDetailView> {
       default:
         return status.toString();
     }
+  }
+
+  /// Masks ID numbers for public profile viewing
+  String? _maskIdValue(String fieldLabel, dynamic value) {
+    if (value == null || value.toString().isEmpty) return null;
+
+    // Check if this field should be masked
+    if (SecurityUtils.shouldMaskField(fieldLabel)) {
+      // Use formatted masking for better readability
+      return SecurityUtils.maskIdNumberFormatted(value.toString());
+    }
+
+    return value.toString();
   }
 
   // Action methods

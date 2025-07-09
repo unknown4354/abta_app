@@ -245,8 +245,8 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
                     TextFormField(
                       controller: nameController,
                       decoration: InputDecoration(
-                        labelText: 'full_name'.tr,
-                        hintText: 'enter_full_name'.tr,
+                                              labelText: 'Full Name',
+                      hintText: 'Enter your full name',
                         prefixIcon: Icon(Icons.person, color: primaryColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -274,8 +274,8 @@ class _RegistrationViewFirebaseState extends State<RegistrationViewFirebase> {
                       controller: emailController,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'email_address'.tr,
-                        hintText: 'enter_email_address'.tr,
+                                              labelText: 'Email Address',
+                      hintText: 'Enter your email address',
                         prefixIcon: Icon(Icons.email, color: primaryColor),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),

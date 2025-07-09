@@ -73,7 +73,7 @@ class VerifiedFleetOwnerView extends StatelessWidget {
                       colorText: const Color(0xFF1E40AF),
                     );
                   },
-                  child: Text('explore_features'.tr),
+                  child: Text('Explore Features'),
                 ),
               ],
             ),

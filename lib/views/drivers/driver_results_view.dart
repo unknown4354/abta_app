@@ -118,22 +118,25 @@ class DriverResultsView extends StatelessWidget {
       builder: (themeController) => Scaffold(
         appBar: AppBar(
           title: Text(
-            'Verified Drivers',
+            'Drivers',
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: ThemeService.textColor,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
-          backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+          backgroundColor: ThemeService.cardColor,
           elevation: 0,
+          toolbarHeight: 56,
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
             onPressed: () => Get.back(),
           ),
           actions: [
             IconButton(
-              icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+              icon:
+                  Icon(Icons.refresh, color: ThemeService.iconColor, size: 20),
               onPressed: controller.refreshDrivers,
               tooltip: 'Refresh',
             ),
@@ -149,7 +152,7 @@ class DriverResultsView extends StatelessWidget {
                 children: [
                   // Search Bar with Filter Icon
                   CompactSearchBar(
-                    hintText: 'search_drivers'.tr,
+                    hintText: 'Search drivers...',
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
                       userType: UserType.driver,

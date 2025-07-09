@@ -518,7 +518,7 @@ class SmartFormField extends StatelessWidget {
             children: [
               Expanded(
                 child: RadioListTile<bool>(
-                  title: Text('yes'.tr),
+                  title: Text('Yes'),
                   value: true,
                   groupValue: selectedValue,
                   onChanged: (value) => onChanged(value),
@@ -528,7 +528,7 @@ class SmartFormField extends StatelessWidget {
               ),
               Expanded(
                 child: RadioListTile<bool>(
-                  title: Text('no'.tr),
+                  title: Text('No'),
                   value: false,
                   groupValue: selectedValue,
                   onChanged: (value) => onChanged(value),
@@ -566,7 +566,7 @@ class SmartFormField extends StatelessWidget {
       ),
       validator: (value) {
         if (config.isRequired && (value == null || value.trim().isEmpty)) {
-          return 'field_required'.tr;
+          return 'This field is required';
         }
         return null;
       },
@@ -621,7 +621,7 @@ class SmartFormField extends StatelessWidget {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      'uploaded'.tr,
+                      'Uploaded',
                       style: const TextStyle(
                         color: Colors.green,
                         fontSize: 11,
@@ -640,7 +640,7 @@ class SmartFormField extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'optional'.tr,
+                  'Optional',
                   style: TextStyle(
                     color: Colors.blue,
                     fontSize: 10,
@@ -679,7 +679,7 @@ class SmartFormField extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          '${'uploading'.tr} ${config.label.toLowerCase()}...',
+                          'Uploading ${config.label.toLowerCase()}...',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -1051,7 +1051,7 @@ class SmartFormField extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: () => _showAddRouteDialog(context, primaryColor),
               icon: Icon(Icons.add, size: 18),
-              label: Text('add_route'.tr),
+              label: Text('Add Route'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: primaryColor,
                 foregroundColor: Colors.white,
@@ -1194,8 +1194,8 @@ class SmartFormField extends StatelessWidget {
                     SearchableDropdown(
                       items: cities,
                       value: fromCity,
-                      labelText: 'from_city'.tr,
-                      hintText: 'search_departure_city'.tr,
+                      labelText: 'From City',
+                      hintText: 'Search departure city',
                       prefixIcon: Icon(Icons.location_on, color: primaryColor),
                       isRequired: true,
                       onChanged: (value) {
@@ -1211,8 +1211,8 @@ class SmartFormField extends StatelessWidget {
                     SearchableDropdown(
                       items: cities.where((city) => city != fromCity).toList(),
                       value: toCity,
-                      labelText: 'to_city'.tr,
-                      hintText: 'search_destination_city'.tr,
+                      labelText: 'To City',
+                      hintText: 'Search destination city',
                       prefixIcon:
                           Icon(Icons.location_on_outlined, color: primaryColor),
                       isRequired: true,
@@ -1231,7 +1231,7 @@ class SmartFormField extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: colorScheme.onSurfaceVariant,
                   ),
-                  child: Text('cancel'.tr),
+                  child: Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed:
@@ -1249,7 +1249,7 @@ class SmartFormField extends StatelessWidget {
                     disabledForegroundColor:
                         colorScheme.onSurface.withOpacity(0.38),
                   ),
-                  child: Text('add_route'.tr),
+                  child: Text('Add Route'),
                 ),
               ],
             );

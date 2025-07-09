@@ -314,7 +314,7 @@ class _LoginViewFirebaseState extends State<LoginViewFirebase> {
                           LengthLimitingTextInputFormatter(10),
                         ],
                         decoration: InputDecoration(
-                          hintText: 'enter_10_digit_number'.tr,
+                          hintText: 'Enter your 10-digit mobile number',
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,

@@ -7,6 +7,7 @@ import '../../services/navigation_service.dart';
 import '../../services/review_service.dart';
 import '../../widgets/review_widgets.dart';
 import '../../themes/app_theme.dart';
+import '../../utils/security_utils.dart';
 
 class DriverDetailsView extends StatelessWidget {
   const DriverDetailsView({Key? key}) : super(key: key);
@@ -408,20 +409,19 @@ class DriverDetailsView extends StatelessWidget {
                   _buildInfoRow(
                     icon: Icons.credit_card,
                     label: 'Aadhaar Number',
-                    value:
-                        '****-****-${data['aadhaarNumber'].toString().substring(data['aadhaarNumber'].toString().length - 4)}',
+                    value: SecurityUtils.maskIdNumberFormatted(data['aadhaarNumber']),
                   ),
                 if (data['panNumber'] != null &&
                     data['panNumber'].toString().isNotEmpty)
                   _buildInfoRow(
                     icon: Icons.credit_card,
                     label: 'PAN Number',
-                    value: data['panNumber'],
+                    value: SecurityUtils.maskIdNumber(data['panNumber']),
                   ),
                 _buildInfoRow(
                   icon: Icons.card_membership,
                   label: 'Driving License',
-                  value: _getLicenseNumber(data),
+                  value: SecurityUtils.maskIdNumber(_getLicenseNumber(data)),
                 ),
                 if (data['yearsInTransport'] != null)
                   _buildInfoRow(

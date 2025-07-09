@@ -39,7 +39,7 @@ class VerifiedDriversView extends StatelessWidget {
                   ),
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: 'search_driver'.tr,
+                      hintText: 'Search drivers...',
                       prefixIcon: Icon(Icons.search,
                           color: ThemeService.isDarkMode
                               ? Colors.grey[400]

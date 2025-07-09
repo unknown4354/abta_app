@@ -8,10 +8,10 @@ class BrokersView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('brokers'.tr),
+        title: Text('Brokers'),
       ),
       body: Center(
-        child: Text('brokers_coming_soon'.tr),
+        child: Text('Brokers features coming soon'),
       ),
     );
   }

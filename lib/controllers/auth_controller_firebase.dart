@@ -320,6 +320,15 @@ class AuthControllerFirebase extends GetxController {
     try {
       _showLoading();
 
+      // Validate inputs before attempting registration
+      if (name.trim().isEmpty) {
+        throw Exception('Name is required');
+      }
+
+      if (!_authService.isAuthenticated && _authService.currentUser == null) {
+        throw Exception('Please verify your phone number first');
+      }
+
       final result = await _authService.registerUser(
         name: name,
         email: email,
@@ -327,7 +336,7 @@ class AuthControllerFirebase extends GetxController {
         specificFields: specificFields,
       );
 
-      if (result['success']) {
+      if (result['success'] == true) {
         _userData.value = result['userData'] ?? {};
         _isNewUser.value = false;
         _setAuthenticatedState(
@@ -340,14 +349,34 @@ class AuthControllerFirebase extends GetxController {
         );
         Get.offAllNamed(AppRoutes.HOME);
       } else {
-        throw Exception(result['message'] ?? 'Registration failed');
+        final errorMessage =
+            result['message'] ?? result['error'] ?? 'Registration failed';
+        throw Exception(errorMessage);
       }
     } catch (e) {
       _hideLoading();
+      String errorMessage = e.toString();
+
+      // Provide more user-friendly error messages
+      if (errorMessage.contains('permission-denied')) {
+        errorMessage =
+            'Permission denied. Please verify your phone number and try again.';
+      } else if (errorMessage.contains('network-request-failed')) {
+        errorMessage =
+            'Network error. Please check your internet connection and try again.';
+      } else if (errorMessage.contains('No authenticated user found')) {
+        errorMessage =
+            'Authentication required. Please verify your phone number first.';
+      } else if (errorMessage.contains('Name is required')) {
+        errorMessage = 'Please enter your full name.';
+      }
+
       NavigationUtils.showErrorSnackBar(
         Get.context!,
-        message: e.toString(),
+        message: errorMessage,
       );
+
+      debugPrint('Registration error: $e');
     }
   }
 

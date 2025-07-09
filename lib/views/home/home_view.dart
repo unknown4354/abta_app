@@ -109,7 +109,7 @@ class _HomeViewState extends State<HomeView> {
         ),
         const SizedBox(height: 8),
         Text(
-          'find_transport_service_tagline'.tr,
+                              'Find reliable transport services in your area',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w600,
             color: theme.colorScheme.onBackground,
@@ -143,15 +143,15 @@ class _HomeViewState extends State<HomeView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'how_to_use_app'.tr,
+                                              'How to Use App',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: theme.colorScheme.primary,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  'app_usage_instructions'.tr,
+                                  Text(
+                    'Choose your service type from the menu below to find verified professionals in your area',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.4,
@@ -201,7 +201,7 @@ class _HomeViewState extends State<HomeView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'what_do_you_need'.tr,
+                            'What do you need?',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
             color: theme.colorScheme.onBackground,

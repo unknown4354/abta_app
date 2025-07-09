@@ -8,7 +8,7 @@ class TermsOfServiceView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('terms_of_service'.tr),
+        title: Text('Terms of Service'),
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(

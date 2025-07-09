@@ -8,7 +8,7 @@ class PrivacyPolicyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('privacy_policy'.tr),
+        title: Text('Privacy Policy'),
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         leading: IconButton(
@@ -41,7 +41,7 @@ class PrivacyPolicyView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'privacy_policy'.tr,
+                    'Privacy Policy',
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: Theme.of(context).colorScheme.primary,
@@ -49,7 +49,7 @@ class PrivacyPolicyView extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${'last_updated'.tr}: ${DateTime.now().toString().split(' ')[0]}',
+                    'Last Updated: ${DateTime.now().toString().split(' ')[0]}',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: Theme.of(context)
                               .colorScheme
@@ -66,67 +66,67 @@ class PrivacyPolicyView extends StatelessWidget {
             // Content sections
             _buildSection(
               context,
-              'information_we_collect'.tr,
+              'Information We Collect',
               _getInformationWeCollectContent(),
             ),
 
             _buildSection(
               context,
-              'how_we_use_your_information'.tr,
+              'How We Use Your Information',
               _getHowWeUseInfoContent(),
             ),
 
             _buildSection(
               context,
-              'information_sharing_and_disclosure'.tr,
+              'Information Sharing and Disclosure',
               _getInformationSharingContent(),
             ),
 
             _buildSection(
               context,
-              'data_security'.tr,
+              'Data Security',
               _getDataSecurityContent(),
             ),
 
             _buildSection(
               context,
-              'data_retention'.tr,
+              'Data Retention',
               _getDataRetentionContent(),
             ),
 
             _buildSection(
               context,
-              'your_rights_and_choices'.tr,
+              'Your Rights and Choices',
               _getYourRightsContent(),
             ),
 
             _buildSection(
               context,
-              'childrens_privacy'.tr,
+              'Children\'s Privacy',
               _getChildrensPrivacyContent(),
             ),
 
             _buildSection(
               context,
-              'international_data_transfers'.tr,
+              'International Data Transfers',
               _getInternationalTransfersContent(),
             ),
 
             _buildSection(
               context,
-              'changes_to_privacy_policy'.tr,
+              'Changes to Privacy Policy',
               _getChangesToPolicyContent(),
             ),
 
             _buildSection(
               context,
-              'developer_rights_data_usage'.tr,
+              'Developer Rights & Data Usage',
               _getDeveloperRightsContent(),
             ),
 
             _buildSection(
               context,
-              'contact_us'.tr,
+              'Contact Us',
               _getContactContent(),
             ),
 

@@ -516,14 +516,14 @@ class ThemeDemoWidget extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {},
-                  child: Text('primary_button'.tr),
+                  child: Text('Primary Button'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {},
-                  child: Text('outlined_button'.tr),
+                  child: Text('Outlined Button'),
                 ),
               ),
             ],

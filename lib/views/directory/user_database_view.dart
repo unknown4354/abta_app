@@ -4,6 +4,7 @@ import '../../services/user_database_service.dart';
 import '../../widgets/user_database_tile.dart';
 import '../../models/user_type.dart';
 import '../../controllers/theme_service.dart';
+import '../../utils/security_utils.dart';
 
 class UserDatabaseView extends StatefulWidget {
   const UserDatabaseView({Key? key}) : super(key: key);
@@ -130,7 +131,7 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
                 TextField(
                   controller: _searchController,
                   decoration: InputDecoration(
-                    hintText: 'search_users'.tr,
+                    hintText: 'Search users...',
                     prefixIcon: const Icon(Icons.search),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -476,8 +477,8 @@ class _UserDatabaseViewState extends State<UserDatabaseView> {
               Icons.local_shipping, 'Vehicle Type', user['vehicleType']));
         if (user['licenseNumber'] != null &&
             user['licenseNumber'] != 'Not provided')
-          details.add(_buildDetailRow(
-              Icons.card_membership, 'License', user['licenseNumber']));
+          details.add(_buildDetailRow(Icons.card_membership, 'License',
+              SecurityUtils.maskIdNumber(user['licenseNumber'])));
         if (user['vehicleRegistration'] != null &&
             user['vehicleRegistration'] != 'Not provided')
           details.add(_buildDetailRow(Icons.confirmation_number, 'Registration',

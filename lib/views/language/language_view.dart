@@ -74,7 +74,7 @@ class _LanguageViewState extends State<LanguageView>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
                   // App Logo and Welcome Header
                   Center(
@@ -82,25 +82,25 @@ class _LanguageViewState extends State<LanguageView>
                       children: [
                         // App Logo
                         Container(
-                          width: 80,
-                          height: 80,
+                          width: 60,
+                          height: 60,
                           decoration: BoxDecoration(
                             color: ThemeService.primaryColor.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(16),
                           ),
                           child: Icon(
                             Icons.local_shipping,
-                            size: 40,
+                            size: 32,
                             color: ThemeService.primaryColor,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
 
                         // App Name
                         Text(
-                          'app_name'.tr,
+                          'ABTA',
                           style: TextStyle(
-                            fontSize: 32,
+                            fontSize: 24,
                             fontWeight: FontWeight.bold,
                             color: ThemeService.primaryColor,
                           ),
@@ -110,11 +110,11 @@ class _LanguageViewState extends State<LanguageView>
                         Obx(() => _viewModel.isFirstTimeSelection.value
                             ? Column(
                                 children: [
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 6),
                                   Text(
-                                    'welcome_to_abta'.tr,
+                                    'Welcome to ABTA',
                                     style: TextStyle(
-                                      fontSize: 18,
+                                      fontSize: 16,
                                       color: ThemeService.onSurfaceColor,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -126,7 +126,7 @@ class _LanguageViewState extends State<LanguageView>
                     ),
                   ),
 
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
                   // Dynamic header based on context
                   Obx(() => Column(
@@ -135,16 +135,16 @@ class _LanguageViewState extends State<LanguageView>
                           Text(
                             _viewModel.getWelcomeMessage(),
                             style: TextStyle(
-                              fontSize: 28,
+                              fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: ThemeService.onSurfaceColor,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           Text(
                             _viewModel.getSubtitleMessage(),
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               color: ThemeService.onSurfaceVariant,
                             ),
                           ),
@@ -154,13 +154,13 @@ class _LanguageViewState extends State<LanguageView>
                             if (_viewModel.isFirstTimeSelection.value) {
                               return Column(
                                 children: [
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 12),
                                   Container(
-                                    padding: const EdgeInsets.all(16),
+                                    padding: const EdgeInsets.all(12),
                                     decoration: BoxDecoration(
                                       color: ThemeService.primaryColor
                                           .withOpacity(0.1),
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                         color: ThemeService.primaryColor
                                             .withOpacity(0.3),
@@ -176,7 +176,7 @@ class _LanguageViewState extends State<LanguageView>
                                         const SizedBox(width: 12),
                                         Expanded(
                                           child: Text(
-                                            'language_can_be_changed_later'.tr,
+                                            'Language can be changed later from settings',
                                             style: TextStyle(
                                               fontSize: 14,
                                               color: ThemeService.primaryColor,

@@ -30,7 +30,14 @@ class FavoritesView extends StatelessWidget {
       body: Obx(() {
         if (favoritesService.isLoading.value) {
           return const Center(
-            child: CircularProgressIndicator(),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text('Loading your favorites...'),
+              ],
+            ),
           );
         }
 
@@ -39,12 +46,19 @@ class FavoritesView extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.favorite_border,
-                  size: 80,
-                  color: Colors.grey[400],
+                Container(
+                  padding: const EdgeInsets.all(32),
+                  decoration: BoxDecoration(
+                    color: Colors.pink.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.favorite_border,
+                    size: 64,
+                    color: Colors.pink[300],
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
                 Text(
                   'No Favorites Yet',
                   style: TextStyle(
@@ -59,6 +73,18 @@ class FavoritesView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     color: ThemeService.onSurfaceVariantColor,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () => Get.back(),
+                  icon: const Icon(Icons.search),
+                  label: const Text('Browse Profiles'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
                   ),
                 ),
               ],
@@ -131,22 +157,105 @@ class FavoritesView extends StatelessWidget {
               );
             }
 
-            return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: favorites.length,
-              itemBuilder: (context, index) {
-                final userData = favorites[index];
+            return Column(
+              children: [
+                // Summary Header
+                Container(
+                  margin: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.pink.withOpacity(0.1),
+                        Colors.purple.withOpacity(0.1)
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.pink.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.pink.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.favorite,
+                          color: Colors.pink[600],
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Your Favorites',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: ThemeService.textColor,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${favorites.length} ${favorites.length == 1 ? 'profile' : 'profiles'} saved',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: ThemeService.onSurfaceVariantColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () => _showFavoritesInfo(),
+                        icon: Icon(
+                          Icons.info_outline,
+                          color: Colors.pink[600],
+                        ),
+                        tooltip: 'About Favorites',
+                      ),
+                    ],
+                  ),
+                ),
 
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: UserDatabaseTile(
-                    userData: userData,
-                    onTap: () {
-                      Get.to(() => UserDetailView(userData: userData));
+                // Favorites List
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: favorites.length,
+                    itemBuilder: (context, index) {
+                      final userData = favorites[index];
+
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: UserDatabaseTile(
+                          userData: userData,
+                          onTap: () {
+                            Get.to(() => UserDetailView(userData: userData));
+                          },
+                        ),
+                      );
                     },
                   ),
-                );
-              },
+                ),
+              ],
             );
           },
         );
@@ -161,7 +270,7 @@ class FavoritesView extends StatelessWidget {
               }
             },
             icon: const Icon(Icons.share),
-            label: Text('share_all'.tr),
+            label: Text('Share All'),
             backgroundColor: Colors.blue,
           );
         }
@@ -224,5 +333,51 @@ class FavoritesView extends StatelessWidget {
         colorText: Colors.white,
       );
     }
+  }
+
+  void _showFavoritesInfo() {
+    showDialog(
+      context: Get.context!,
+      builder: (context) => AlertDialog(
+        title: Row(
+          children: [
+            Icon(Icons.favorite, color: Colors.pink[600]),
+            const SizedBox(width: 8),
+            const Text('About Favorites'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Your favorites list helps you keep track of professionals you\'ve liked or want to connect with later.',
+              style: TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Features:',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 8),
+            ...[
+              '• Quick access to liked profiles',
+              '• Share multiple favorites at once',
+              '• Automatically synced across devices',
+              '• Easy management and organization',
+            ].map((feature) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text(feature),
+                )),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
+    );
   }
 }

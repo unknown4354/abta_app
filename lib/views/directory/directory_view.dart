@@ -8,10 +8,10 @@ class DirectoryView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('directory'.tr),
+        title: Text('Directory'),
       ),
       body: Center(
-        child: Text('directory_coming_soon'.tr),
+        child: Text('Directory features coming soon'),
       ),
     );
   }

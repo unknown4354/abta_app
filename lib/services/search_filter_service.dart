@@ -205,6 +205,25 @@ class SearchFilterService extends GetxService {
         case 'transportType':
           filteredData = _filterByTransportType(filteredData, filterValue);
           break;
+        case 'fromCity':
+          filteredData = _filterByFromCity(filteredData, filterValue);
+          break;
+        case 'toCity':
+          filteredData = _filterByToCity(filteredData, filterValue);
+          break;
+        case 'truckTypes':
+          filteredData = _filterByTruckTypes(filteredData, filterValue);
+          break;
+        case 'aadharNumber':
+          filteredData = _filterByAadharNumber(filteredData, filterValue);
+          break;
+        case 'drivingLicenseNumber':
+          filteredData =
+              _filterByDrivingLicenseNumber(filteredData, filterValue);
+          break;
+        case 'customTruckType':
+          filteredData = _filterByCustomTruckType(filteredData, filterValue);
+          break;
       }
     });
 
@@ -771,5 +790,303 @@ class SearchFilterService extends GetxService {
     }
 
     return suggestions.take(5).toList();
+  }
+
+  /// Filter by from city
+  List<Map<String, dynamic>> _filterByFromCity(
+      List<Map<String, dynamic>> data, dynamic fromCityFilter) {
+    if (fromCityFilter is String && fromCityFilter.isNotEmpty) {
+      return data.where((item) {
+        final location = item['location']?.toString() ?? '';
+        final city = item['city']?.toString() ?? '';
+        final address = item['address']?.toString() ?? '';
+
+        return _matchesCityOrPincode(
+                location.toLowerCase(), fromCityFilter.toLowerCase()) ||
+            _matchesCityOrPincode(
+                city.toLowerCase(), fromCityFilter.toLowerCase()) ||
+            _matchesCityOrPincode(
+                address.toLowerCase(), fromCityFilter.toLowerCase());
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by to city
+  List<Map<String, dynamic>> _filterByToCity(
+      List<Map<String, dynamic>> data, dynamic toCityFilter) {
+    if (toCityFilter is String && toCityFilter.isNotEmpty) {
+      return data.where((item) {
+        final location = item['location']?.toString() ?? '';
+        final city = item['city']?.toString() ?? '';
+        final operatingRoutes = item['operatingRoutes'] as List?;
+        final operatingAreas = item['operatingAreas'] as List?;
+        final serviceAreas = item['serviceAreas'] as List?;
+        final branchOffices = item['branchOffices'] as List?;
+
+        // Check location and city
+        if (_matchesCityOrPincode(
+                location.toLowerCase(), toCityFilter.toLowerCase()) ||
+            _matchesCityOrPincode(
+                city.toLowerCase(), toCityFilter.toLowerCase())) {
+          return true;
+        }
+
+        // Check operating routes
+        if (operatingRoutes != null) {
+          for (final route in operatingRoutes) {
+            if (_matchesCityOrPincode(
+                route.toString().toLowerCase(), toCityFilter.toLowerCase())) {
+              return true;
+            }
+          }
+        }
+
+        // Check operating areas
+        if (operatingAreas != null) {
+          for (final area in operatingAreas) {
+            if (_matchesCityOrPincode(
+                area.toString().toLowerCase(), toCityFilter.toLowerCase())) {
+              return true;
+            }
+          }
+        }
+
+        // Check service areas
+        if (serviceAreas != null) {
+          for (final area in serviceAreas) {
+            if (_matchesCityOrPincode(
+                area.toString().toLowerCase(), toCityFilter.toLowerCase())) {
+              return true;
+            }
+          }
+        }
+
+        // Check branch offices
+        if (branchOffices != null) {
+          for (final office in branchOffices) {
+            if (_matchesCityOrPincode(
+                office.toString().toLowerCase(), toCityFilter.toLowerCase())) {
+              return true;
+            }
+          }
+        }
+
+        return false;
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by truck types (multiple selection)
+  List<Map<String, dynamic>> _filterByTruckTypes(
+      List<Map<String, dynamic>> data, dynamic truckTypesFilter) {
+    if (truckTypesFilter is List<String> && truckTypesFilter.isNotEmpty) {
+      return data.where((item) {
+        final vehicleType = item['vehicleType']?.toString() ?? '';
+        final truckType = item['truckType']?.toString() ?? '';
+        final vehicleTypes = item['vehicleTypes'] as List?;
+        final truckTypePreference = item['truckTypePreference'] as List?;
+        final vehicleTypesOwned = item['vehicleTypesOwned'] as List?;
+        final vehicleTypesHandled = item['vehicleTypesHandled'] as List?;
+
+        // Check if any selected truck type matches
+        for (final selectedType in truckTypesFilter) {
+          if (selectedType == 'Other')
+            continue; // Skip 'Other' as it's handled separately
+
+          // Check single vehicle/truck type
+          if (vehicleType.toLowerCase().contains(selectedType.toLowerCase()) ||
+              truckType.toLowerCase().contains(selectedType.toLowerCase())) {
+            return true;
+          }
+
+          // Check vehicle types list
+          if (vehicleTypes != null) {
+            for (final type in vehicleTypes) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(selectedType.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+
+          // Check truck type preference
+          if (truckTypePreference != null) {
+            for (final type in truckTypePreference) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(selectedType.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+
+          // Check vehicle types owned
+          if (vehicleTypesOwned != null) {
+            for (final type in vehicleTypesOwned) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(selectedType.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+
+          // Check vehicle types handled
+          if (vehicleTypesHandled != null) {
+            for (final type in vehicleTypesHandled) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(selectedType.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+        }
+
+        return false;
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by custom truck type (when "Other" is selected)
+  List<Map<String, dynamic>> _filterByCustomTruckType(
+      List<Map<String, dynamic>> data, dynamic customTruckTypeFilter) {
+    if (customTruckTypeFilter is String && customTruckTypeFilter.isNotEmpty) {
+      // Only apply if 'Other' is selected in truckTypes
+      final selectedTruckTypes = activeFilters['truckTypes'] as List<String>?;
+      if (selectedTruckTypes != null && selectedTruckTypes.contains('Other')) {
+        return data.where((item) {
+          final vehicleType = item['vehicleType']?.toString() ?? '';
+          final truckType = item['truckType']?.toString() ?? '';
+          final vehicleTypes = item['vehicleTypes'] as List?;
+          final truckTypePreference = item['truckTypePreference'] as List?;
+
+          // Check if custom type matches any vehicle type
+          if (vehicleType
+                  .toLowerCase()
+                  .contains(customTruckTypeFilter.toLowerCase()) ||
+              truckType
+                  .toLowerCase()
+                  .contains(customTruckTypeFilter.toLowerCase())) {
+            return true;
+          }
+
+          // Check vehicle types list
+          if (vehicleTypes != null) {
+            for (final type in vehicleTypes) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(customTruckTypeFilter.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+
+          // Check truck type preference
+          if (truckTypePreference != null) {
+            for (final type in truckTypePreference) {
+              if (type
+                  .toString()
+                  .toLowerCase()
+                  .contains(customTruckTypeFilter.toLowerCase())) {
+                return true;
+              }
+            }
+          }
+
+          return false;
+        }).toList();
+      }
+    }
+    return data;
+  }
+
+  /// Filter by Aadhar number (exact match for drivers)
+  List<Map<String, dynamic>> _filterByAadharNumber(
+      List<Map<String, dynamic>> data, dynamic aadharFilter) {
+    if (aadharFilter is String && aadharFilter.isNotEmpty) {
+      return data.where((item) {
+        final aadharNumber = item['aadharNumber']?.toString() ?? '';
+        final documentId = item['documentId']?.toString() ?? '';
+        final idNumber = item['idNumber']?.toString() ?? '';
+
+        // Check if the entered Aadhar number matches
+        return aadharNumber == aadharFilter ||
+            documentId == aadharFilter ||
+            idNumber == aadharFilter ||
+            // Also check if it's a partial match for progressive search
+            aadharNumber.contains(aadharFilter) ||
+            documentId.contains(aadharFilter) ||
+            idNumber.contains(aadharFilter);
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Filter by driving license number (exact match for drivers)
+  List<Map<String, dynamic>> _filterByDrivingLicenseNumber(
+      List<Map<String, dynamic>> data, dynamic licenseFilter) {
+    if (licenseFilter is String && licenseFilter.isNotEmpty) {
+      return data.where((item) {
+        final licenseNumber = item['licenseNumber']?.toString() ?? '';
+        final drivingLicense = item['drivingLicense']?.toString() ?? '';
+        final dlNumber = item['dlNumber']?.toString() ?? '';
+        final licenseId = item['licenseId']?.toString() ?? '';
+
+        // Check if the entered license number matches
+        return licenseNumber == licenseFilter ||
+            drivingLicense == licenseFilter ||
+            dlNumber == licenseFilter ||
+            licenseId == licenseFilter ||
+            // Also check if it's a partial match for progressive search
+            licenseNumber.contains(licenseFilter) ||
+            drivingLicense.contains(licenseFilter) ||
+            dlNumber.contains(licenseFilter) ||
+            licenseId.contains(licenseFilter);
+      }).toList();
+    }
+    return data;
+  }
+
+  /// Helper method to match city names or pincodes
+  bool _matchesCityOrPincode(String itemLocation, String searchTerm) {
+    if (itemLocation.isEmpty || searchTerm.isEmpty) return false;
+
+    // Remove common separators and normalize
+    final normalizedItem =
+        itemLocation.replaceAll(RegExp(r'[,\-\s]+'), ' ').toLowerCase();
+    final normalizedSearch =
+        searchTerm.replaceAll(RegExp(r'[,\-\s]+'), ' ').toLowerCase();
+
+    // Check if the search term contains numbers (likely pincode)
+    final hasNumbers = RegExp(r'\d').hasMatch(normalizedSearch);
+
+    if (hasNumbers) {
+      // Extract numbers from both strings for pincode matching
+      final itemNumbers = RegExp(r'\d+')
+          .allMatches(normalizedItem)
+          .map((match) => match.group(0)!)
+          .join(' ');
+      final searchNumbers = RegExp(r'\d+')
+          .allMatches(normalizedSearch)
+          .map((match) => match.group(0)!)
+          .join(' ');
+
+      // Check if any number in search matches item numbers
+      return itemNumbers.contains(searchNumbers) ||
+          normalizedItem.contains(normalizedSearch);
+    } else {
+      // Text-based matching
+      return normalizedItem.contains(normalizedSearch);
+    }
   }
 }

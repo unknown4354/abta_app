@@ -213,4 +213,92 @@ class SecurityUtils {
 
     return false;
   }
+
+  /// Masks sensitive ID numbers showing only last 4 digits
+  /// Returns masked string with 'X' characters for privacy
+  /// Does NOT mask phone numbers - only ID/document numbers
+    static String maskIdNumber(String? value) {
+    if (value == null || value.isEmpty || value.trim().isEmpty) return 'N/A';
+    
+    final cleanValue = value.toString().trim();
+    if (cleanValue.length <= 4) {
+      return cleanValue; // Don't mask if too short
+    }
+
+    // Get last 4 digits
+    final last4 = cleanValue.substring(cleanValue.length - 4);
+
+    // Create mask with X characters
+    final maskLength = cleanValue.length - 4;
+    final mask = 'X' * maskLength;
+
+    return '$mask$last4';
+  }
+
+  /// Formats masked ID with appropriate spacing for readability
+  /// For Aadhaar-like numbers (12 digits): XXXX-XXXX-1234
+  /// For other IDs: Standard masking
+  static String maskIdNumberFormatted(String? value) {
+    if (value == null || value.isEmpty) return 'N/A';
+
+    final cleanValue = value.toString().replaceAll(RegExp(r'[^0-9A-Za-z]'), '');
+
+    if (cleanValue.length <= 4) {
+      return cleanValue; // Don't mask if too short
+    }
+
+    // Special formatting for Aadhaar numbers (12 digits)
+    if (cleanValue.length == 12 && RegExp(r'^\d+$').hasMatch(cleanValue)) {
+      final last4 = cleanValue.substring(8);
+      return 'XXXX-XXXX-$last4';
+    }
+
+    // Standard masking for other IDs
+    return maskIdNumber(cleanValue);
+  }
+
+  /// Checks if a field should be masked based on field name/type
+  /// Returns true for ID fields, false for phone numbers and other contact info
+  static bool shouldMaskField(String fieldName) {
+    final lowerFieldName = fieldName.toLowerCase();
+
+    // ID fields that should be masked
+    final maskableFields = [
+      'aadhaar',
+      'pan',
+      'gst',
+      'license',
+      'registration',
+      'permit',
+      'certificate',
+      'document',
+      'id',
+    ];
+
+    // Fields that should NOT be masked
+    final unmaskableFields = [
+      'phone',
+      'mobile',
+      'email',
+      'name',
+      'address',
+      'location',
+    ];
+
+    // Check if field should NOT be masked
+    for (final field in unmaskableFields) {
+      if (lowerFieldName.contains(field)) {
+        return false;
+      }
+    }
+
+    // Check if field should be masked
+    for (final field in maskableFields) {
+      if (lowerFieldName.contains(field)) {
+        return true;
+      }
+    }
+
+    return false; // Default to not masking
+  }
 }

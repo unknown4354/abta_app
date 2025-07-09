@@ -1,0 +1,36 @@
+﻿ABTA App Production Build
+========================
+
+Build Date: 06/30/2025 21:52:43
+Flutter Version: Flutter 3.32.0-1.0.pre.228 ΓÇó channel master ΓÇó https://github.com/flutter/flutter.git
+Git Commit: 71c386dda6d9199e34e79f60f99a89c30a99119d
+Git Branch: main
+
+Build Artifacts:
+
+
+    Directory: C:\Users\games\Documents\job sim\abta\abta_app\dist\20250630_215243
+
+
+Mode          LastWriteTime Length Name          
+----          ------------- ------ ----          
+d-----  6/30/2025   9:52 PM        android-bundle
+
+
+
+
+Platform Support:
+- Android: APK and App Bundle
+- Web: PWA with HTML renderer
+- Windows: Executable
+
+Deployment Notes:
+- Android: Upload app-release.aab to Google Play Console
+- Web: Deploy contents of web/ directory to web server
+- Windows: Distribute executable packages
+
+Security:
+- ProGuard enabled for Android
+- Code obfuscation enabled
+- Debug symbols stripped
+- Logging disabled in production

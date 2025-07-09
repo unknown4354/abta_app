@@ -6,6 +6,7 @@ import '../../controllers/theme_service.dart';
 import '../../services/review_service.dart';
 import '../../widgets/review_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import '../../utils/security_utils.dart';
 
 class BrokerDetailView extends StatelessWidget {
   final String name;
@@ -247,7 +248,8 @@ class BrokerDetailView extends StatelessWidget {
       Icons.business_center,
       [
         if (licenseNumber.isNotEmpty && licenseNumber != 'N/A')
-          _buildInfoRow(Icons.badge, 'License Number', licenseNumber),
+          _buildInfoRow(Icons.badge, 'License Number',
+              SecurityUtils.maskIdNumber(licenseNumber)),
         if (brokerLicense?.isNotEmpty == true)
           _buildInfoRow(Icons.verified, 'Broker License', brokerLicense!),
         if (businessRegistration?.isNotEmpty == true)

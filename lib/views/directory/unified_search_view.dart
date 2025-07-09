@@ -7,6 +7,7 @@ import '../../models/user_type.dart';
 
 import '../../widgets/search_filter_widgets.dart';
 import '../../widgets/user_database_tile.dart';
+import '../../widgets/route_truck_filter_widget.dart';
 import '../../services/search_filter_service.dart';
 import '../../services/test_data_manager.dart';
 
@@ -28,11 +29,17 @@ class UnifiedSearchView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Obx(() => Text(
-              '${'search'.tr} ${controller.currentUserType.value?.displayName ?? 'search_users'.tr}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
+              controller.currentUserType.value?.displayName ??
+                  'Search users...',
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: 18,
+              ),
+              overflow: TextOverflow.ellipsis,
             )),
         backgroundColor: ThemeService.cardColor,
         elevation: 0,
+        toolbarHeight: 56, // Standard compact height
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: ThemeService.textColor),
           onPressed: () => Get.back(),
@@ -127,9 +134,14 @@ class UnifiedSearchView extends StatelessWidget {
 
               const SizedBox(height: 12),
 
-              // Quick Filter Chips for Cities and Vehicle Types
-              Obx(() =>
-                  _buildQuickFilterSection(controller.currentUserType.value)),
+              // Route and Truck Type Filters
+              Obx(() => RouteTruckFilterWidget(
+                    userType: controller.currentUserType.value,
+                    onFiltersChanged: (filters) {
+                      // The widget handles its own filter updates
+                      // This callback can be used for additional logic if needed
+                    },
+                  )),
 
               const SizedBox(height: 12),
 
@@ -228,17 +240,34 @@ class UnifiedSearchView extends StatelessWidget {
                                   controller.currentUserType.value ??
                                       UserType.driver),
                               color: Colors.white),
-                      label: Text(
-                        controller.isLoading.value
-                            ? 'Loading ${controller.currentUserType.value?.displayName ?? 'Users'}...'
-                            : controller.hasSearched.value
-                                ? 'Refresh ${controller.currentUserType.value?.displayName ?? 'Users'}'
-                                : 'Show ${controller.currentUserType.value?.displayName ?? 'Users'}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
+                      label: LayoutBuilder(
+                        builder: (context, constraints) {
+                          // Use shorter text on smaller screens
+                          String text;
+                          if (constraints.maxWidth < 200) {
+                            text = controller.isLoading.value
+                                ? 'Loading...'
+                                : controller.hasSearched.value
+                                    ? 'Refresh'
+                                    : 'Search';
+                          } else {
+                            text = controller.isLoading.value
+                                ? 'Loading ${controller.currentUserType.value?.displayName ?? 'Users'}...'
+                                : controller.hasSearched.value
+                                    ? 'Refresh ${controller.currentUserType.value?.displayName ?? 'Users'}'
+                                    : 'Show ${controller.currentUserType.value?.displayName ?? 'Users'}';
+                          }
+
+                          return Text(
+                            text,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          );
+                        },
                       ),
                     ),
                   )),
@@ -553,7 +582,7 @@ class UnifiedSearchView extends StatelessWidget {
                         snackPosition: SnackPosition.BOTTOM,
                       );
                     },
-                    child: Text('view_details'.tr),
+                    child: Text('View Details'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -569,7 +598,7 @@ class UnifiedSearchView extends StatelessWidget {
                         colorText: Colors.white,
                       );
                     },
-                    child: Text('contact'.tr),
+                    child: Text('Contact'),
                   ),
                 ),
               ],
@@ -700,14 +729,14 @@ class UnifiedSearchView extends StatelessWidget {
                         Get.find<SearchFilterService>().clearAllFilters();
                         Get.back();
                       },
-                      child: Text('clear_all'.tr),
+                      child: Text('Clear All'),
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () => Get.back(),
-                      child: Text('apply'.tr),
+                      child: Text('Apply'),
                     ),
                   ),
                 ],
@@ -737,19 +766,19 @@ class UnifiedSearchView extends StatelessWidget {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: Text('insert_test_users'.tr),
+        title: Text('Insert Test Users'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('choose_test_users_count'.tr),
+              Text('Choose the number of test users to create:'),
               const SizedBox(height: 16),
 
               // Quick options
               ListTile(
                 leading: const Icon(Icons.flash_on, color: Colors.green),
-                title: Text('quick_setup'.tr),
-                subtitle: Text('users_each_type'.tr),
+                title: Text('Quick Setup'),
+                subtitle: Text('5 users of each type'),
                 onTap: () async {
                   Get.back();
                   Get.dialog(
@@ -788,24 +817,24 @@ class UnifiedSearchView extends StatelessWidget {
               ListTile(
                 leading: Icon(Icons.business,
                     color: _getUserTypeColor(UserType.fleetOwner)),
-                title: Text('fleet_owners_only'.tr),
-                subtitle: Text('create_fleet_owner_users'.tr),
+                title: Text('Fleet Owners Only'),
+                subtitle: Text('Create 10 fleet owner users'),
                 onTap: () => _createTestUsersForType(UserType.fleetOwner, 10),
               ),
 
               ListTile(
                 leading: Icon(Icons.badge,
                     color: _getUserTypeColor(UserType.broker)),
-                title: Text('brokers_only'.tr),
-                subtitle: Text('create_broker_users'.tr),
+                title: Text('Brokers Only'),
+                subtitle: Text('Create 10 broker users'),
                 onTap: () => _createTestUsersForType(UserType.broker, 10),
               ),
 
               ListTile(
                 leading: Icon(Icons.local_shipping,
                     color: _getUserTypeColor(UserType.transporter)),
-                title: Text('transporters_only'.tr),
-                subtitle: Text('create_transporter_users'.tr),
+                title: Text('Transporters Only'),
+                subtitle: Text('Create 10 transporter users'),
                 onTap: () => _createTestUsersForType(UserType.transporter, 10),
               ),
 
@@ -814,8 +843,8 @@ class UnifiedSearchView extends StatelessWidget {
               // Custom option
               ListTile(
                 leading: const Icon(Icons.settings, color: Colors.blue),
-                title: Text('custom_amount'.tr),
-                subtitle: Text('choose_custom_numbers'.tr),
+                title: Text('Custom Amount'),
+                subtitle: Text('Choose custom numbers for each type'),
                 onTap: () => _showCustomTestDataDialog(),
               ),
             ],
@@ -874,14 +903,14 @@ class UnifiedSearchView extends StatelessWidget {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: Text('custom_test_data'.tr),
+        title: Text('Custom Test Data'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: fleetCountController,
               decoration: InputDecoration(
-                labelText: 'fleet_owners'.tr,
+                labelText: 'Fleet Owners',
                 prefixIcon: Icon(Icons.business,
                     color: _getUserTypeColor(UserType.fleetOwner)),
               ),
@@ -891,7 +920,7 @@ class UnifiedSearchView extends StatelessWidget {
             TextField(
               controller: brokerCountController,
               decoration: InputDecoration(
-                labelText: 'brokers'.tr,
+                labelText: 'Brokers',
                 prefixIcon: Icon(Icons.badge,
                     color: _getUserTypeColor(UserType.broker)),
               ),
@@ -901,7 +930,7 @@ class UnifiedSearchView extends StatelessWidget {
             TextField(
               controller: transporterCountController,
               decoration: InputDecoration(
-                labelText: 'transporters'.tr,
+                labelText: 'Transporters',
                 prefixIcon: Icon(Icons.local_shipping,
                     color: _getUserTypeColor(UserType.transporter)),
               ),
@@ -962,7 +991,7 @@ class UnifiedSearchView extends StatelessWidget {
                 );
               }
             },
-            child: Text('create'.tr),
+            child: Text('Create'),
           ),
         ],
       ),
@@ -1102,274 +1131,6 @@ class UnifiedSearchView extends StatelessWidget {
         return Icons.badge;
       case UserType.transporter:
         return Icons.local_shipping;
-    }
-  }
-
-  /// Build quick filter section with cities and vehicle types
-  Widget _buildQuickFilterSection(UserType? userType) {
-    if (userType == null) return const SizedBox.shrink();
-
-    final filterService = Get.find<SearchFilterService>();
-
-    // Define city filters
-    final cityFilters = [
-      {'key': 'location', 'label': 'Mumbai', 'value': 'Mumbai'},
-      {'key': 'location', 'label': 'Delhi', 'value': 'Delhi'},
-      {'key': 'location', 'label': 'Bangalore', 'value': 'Bangalore'},
-      {'key': 'location', 'label': 'Chennai', 'value': 'Chennai'},
-      {'key': 'location', 'label': 'Pune', 'value': 'Pune'},
-      {'key': 'location', 'label': 'Kolkata', 'value': 'Kolkata'},
-    ];
-
-    // Define user type specific filters
-    List<Map<String, dynamic>> specificFilters = [];
-    switch (userType) {
-      case UserType.driver:
-        specificFilters = [
-          {
-            'key': 'vehicleType',
-            'label': '20 Feet Open',
-            'value': '20 Feet Open'
-          },
-          {
-            'key': 'vehicleType',
-            'label': '24 Feet Open',
-            'value': '24 Feet Open'
-          },
-          {
-            'key': 'vehicleType',
-            'label': '32 Feet Single Axle',
-            'value': '32 Feet Single Axle'
-          },
-          {'key': 'vehicleType', 'label': 'Container', 'value': 'Container'},
-          {
-            'key': 'vehicleType',
-            'label': '40ft Trailer',
-            'value': '40ft Trailer'
-          },
-          {
-            'key': 'vehicleType',
-            'label': 'Trala - 30MT',
-            'value': 'Trala - 30MT'
-          },
-        ];
-        break;
-      case UserType.fleetOwner:
-        specificFilters = [
-          {
-            'key': 'fleetSize',
-            'label': '10+ Vehicles',
-            'value': {'min': 10, 'max': 1000}
-          },
-          {
-            'key': 'fleetSize',
-            'label': '50+ Vehicles',
-            'value': {'min': 50, 'max': 1000}
-          },
-          {
-            'key': 'vehicleType',
-            'label': 'Large Fleet',
-            'value': '32 Feet Multi Axle'
-          },
-          {
-            'key': 'vehicleType',
-            'label': 'Mixed Fleet',
-            'value': 'Mixed Fleet'
-          },
-        ];
-        break;
-      case UserType.broker:
-        specificFilters = [
-          {
-            'key': 'specialization',
-            'label': 'International',
-            'value': 'International Freight'
-          },
-          {
-            'key': 'specialization',
-            'label': 'Domestic',
-            'value': 'Domestic Cargo'
-          },
-          {
-            'key': 'specialization',
-            'label': 'Heavy Machinery',
-            'value': 'Heavy Machinery'
-          },
-          {
-            'key': 'specialization',
-            'label': 'Perishables',
-            'value': 'Perishables'
-          },
-        ];
-        break;
-      case UserType.transporter:
-        specificFilters = [
-          {
-            'key': 'serviceType',
-            'label': 'Door-to-Door',
-            'value': 'Door-to-Door'
-          },
-          {
-            'key': 'serviceType',
-            'label': 'Warehouse',
-            'value': 'Warehouse to Warehouse'
-          },
-          {
-            'key': 'serviceType',
-            'label': 'Express',
-            'value': 'Express Delivery'
-          },
-          {
-            'key': 'serviceType',
-            'label': 'Bulk Transport',
-            'value': 'Bulk Transport'
-          },
-        ];
-        break;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Cities section
-          if (cityFilters.isNotEmpty) ...[
-            Row(
-              children: [
-                Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
-                const SizedBox(width: 8),
-                Text(
-                  'Popular Cities',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: ThemeService.textColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: cityFilters
-                  .map((filter) =>
-                      _buildFilterChip(filter, userType, filterService))
-                  .toList(),
-            ),
-            const SizedBox(height: 16),
-          ],
-
-          // User type specific filters section
-          if (specificFilters.isNotEmpty) ...[
-            Row(
-              children: [
-                Icon(_getFilterIcon(userType),
-                    size: 16, color: Colors.grey[600]),
-                const SizedBox(width: 8),
-                Text(
-                  _getFilterSectionTitle(userType),
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: ThemeService.textColor,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: specificFilters
-                  .map((filter) =>
-                      _buildFilterChip(filter, userType, filterService))
-                  .toList(),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  /// Build individual filter chip
-  Widget _buildFilterChip(Map<String, dynamic> filter, UserType? userType,
-      SearchFilterService filterService) {
-    return Obx(() {
-      final filterKey = filter['key'] as String;
-      final filterValue = filter['value'];
-      final isActive = filterService.activeFilters.containsKey(filterKey) &&
-          filterService.activeFilters[filterKey] == filterValue;
-
-      return FilterChip(
-        label: Text(
-          filter['label']!,
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-            color: isActive
-                ? Colors.white
-                : ThemeService.isDarkMode
-                    ? Colors.grey[300]
-                    : Colors.grey[700],
-          ),
-        ),
-        selected: isActive,
-        onSelected: (selected) {
-          if (selected) {
-            filterService.setFilter(filterKey, filterValue);
-          } else {
-            filterService.removeFilter(filterKey);
-          }
-        },
-        backgroundColor:
-            ThemeService.isDarkMode ? Colors.grey[800] : Colors.grey[100],
-        selectedColor: _getUserTypeColor(userType ?? UserType.driver),
-        checkmarkColor: Colors.white,
-        side: BorderSide(
-          color: isActive
-              ? _getUserTypeColor(userType ?? UserType.driver)
-              : ThemeService.isDarkMode
-                  ? Colors.grey[600]!
-                  : Colors.grey[300]!,
-          width: 1,
-        ),
-        elevation: isActive ? 2 : 0,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      );
-    });
-  }
-
-  /// Get icon for filter section based on user type
-  IconData _getFilterIcon(UserType? userType) {
-    switch (userType) {
-      case UserType.driver:
-        return FontAwesomeIcons.truck;
-      case UserType.fleetOwner:
-        return Icons.business;
-      case UserType.broker:
-        return Icons.business_center;
-      case UserType.transporter:
-        return Icons.local_shipping;
-      default:
-        return Icons.filter_list;
-    }
-  }
-
-  /// Get filter section title based on user type
-  String _getFilterSectionTitle(UserType? userType) {
-    switch (userType) {
-      case UserType.driver:
-        return 'Vehicle Types';
-      case UserType.fleetOwner:
-        return 'Fleet & Vehicles';
-      case UserType.broker:
-        return 'Specializations';
-      case UserType.transporter:
-        return 'Service Types';
-      default:
-        return 'Quick Filters';
     }
   }
 

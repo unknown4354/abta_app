@@ -40,7 +40,7 @@ class VerifiedTransportersView extends StatelessWidget {
                 ),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'search_transporter'.tr,
+                    hintText: 'Search transporters...',
                     prefixIcon: Icon(Icons.search,
                         color: ThemeService.isDarkMode
                             ? Colors.grey[400]
