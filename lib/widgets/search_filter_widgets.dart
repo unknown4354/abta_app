@@ -319,11 +319,11 @@ class SearchResultSummary extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       _buildFilterText(),
-                style: TextStyle(
-                  fontSize: 12,
+                      style: TextStyle(
+                        fontSize: 12,
                         color: Colors.grey[600],
                       ),
-                ),
+                    ),
                   ],
                 ],
               ),
@@ -354,9 +354,9 @@ class SearchResultSummary extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         'Clear',
-                  style: TextStyle(
+                        style: TextStyle(
                           color: Colors.red[600],
-                    fontSize: 12,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -452,14 +452,14 @@ class AdvancedFilterSheet extends StatelessWidget {
                     searchService.clearAllFilters();
                     Get.back();
                   },
-                  child: Text('clear_all'.tr),
+                  child: Text('Clear All'),
                 ),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Get.back(),
-                  child: Text('apply_filters'.tr),
+                  child: Text('Apply Filters'),
                 ),
               ),
             ],
@@ -555,7 +555,7 @@ class AdvancedFilterSheet extends StatelessWidget {
               items: [
                 DropdownMenuItem<String>(
                   value: null,
-                  child: Text('any'.tr),
+                  child: Text('Any'),
                 ),
                 ...options.map((option) => DropdownMenuItem<String>(
                       value: option,

@@ -102,22 +102,25 @@ class TransporterResultsView extends StatelessWidget {
       builder: (themeController) => Scaffold(
         appBar: AppBar(
           title: Text(
-            'Verified Transporters',
+            'Transporters',
             style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
               color: ThemeService.textColor,
             ),
+            overflow: TextOverflow.ellipsis,
           ),
-          backgroundColor: ThemeService.backgroundColor,
+          backgroundColor: ThemeService.cardColor,
           elevation: 0,
+          toolbarHeight: 56,
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
             onPressed: () => Get.back(),
           ),
           actions: [
             IconButton(
-              icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+              icon:
+                  Icon(Icons.refresh, color: ThemeService.iconColor, size: 20),
               onPressed: controller.refreshTransporters,
               tooltip: 'Refresh',
             ),
@@ -133,7 +136,7 @@ class TransporterResultsView extends StatelessWidget {
                 children: [
                   // Search Bar with Filter Icon
                   CompactSearchBar(
-                    hintText: 'search_transporters'.tr,
+                    hintText: 'Search transporters...',
                     onFilterTap: () => AdvancedFilterSheet.show(
                       context,
                       userType: UserType.transporter,

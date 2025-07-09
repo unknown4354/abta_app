@@ -104,22 +104,24 @@ class FleetOwnerResultsView extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Verified Fleet Owners',
+          'Fleet Owners',
           style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
             color: ThemeService.textColor,
           ),
+          overflow: TextOverflow.ellipsis,
         ),
         backgroundColor: ThemeService.cardColor,
         elevation: 0,
+        toolbarHeight: 56,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: ThemeService.iconColor),
           onPressed: () => Get.back(),
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: ThemeService.iconColor),
+            icon: Icon(Icons.refresh, color: ThemeService.iconColor, size: 20),
             onPressed: controller.refreshFleetOwners,
             tooltip: 'Refresh',
           ),
@@ -135,7 +137,7 @@ class FleetOwnerResultsView extends StatelessWidget {
               children: [
                 // Search Bar with Filter Icon
                 CompactSearchBar(
-                  hintText: 'search_fleet_owners'.tr,
+                  hintText: 'Search fleet owners...',
                   onFilterTap: () => AdvancedFilterSheet.show(
                     context,
                     userType: UserType.fleetOwner,

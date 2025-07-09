@@ -1,0 +1,26 @@
+FIREBASE DEBUG CERTIFICATES SETUP
+=================================
+
+Your debug certificates need to be added to Firebase Console.
+
+1. Get your debug SHA certificates by running:
+
+Windows PowerShell:
+keytool -list -v -keystore "%USERPROFILE%\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
+
+Mac/Linux Terminal:
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+
+2. Copy the SHA-1 and SHA-256 fingerprints from the output
+
+3. Add them to Firebase Console:
+   • Go to: https://console.firebase.google.com/project/abta-4ccf9/settings/general
+   • Click on your Android app
+   • Click "Add fingerprint"
+   • Paste SHA-1 and SHA-256 values
+
+4. App Check Debug Token:
+   Add this token to Firebase Console → App Check:
+   fa06e964-dc2f-41d9-a62f-6f5f86fbebb5
+
+Generated: 2025-07-09 23:38:11.591980

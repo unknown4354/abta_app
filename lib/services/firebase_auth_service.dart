@@ -12,8 +12,10 @@ class FirebaseAuthService extends GetxService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // Debug configuration - Set to true to use real OTP in debug mode
+  // OTP Configuration - Enable real OTP in debug mode
   static const bool USE_REAL_OTP_IN_DEBUG = true;
+
+  // Use standard Firebase phone authentication
 
   // Current user session
   final Rx<User?> _currentUser = Rx<User?>(null);
@@ -34,8 +36,7 @@ class FirebaseAuthService extends GetxService {
 
   String? _lastVerificationId;
 
-  // reCAPTCHA bypass configuration
-  bool _recaptchaBypassed = false;
+  // Use standard Firebase auth - no custom bypasses
 
   // Getters
   User? get currentUser => _currentUser.value;
@@ -45,7 +46,6 @@ class FirebaseAuthService extends GetxService {
       _currentUserData.value['isDevelopmentUser'] == true;
   String? get currentUserId => _currentUser.value?.uid;
   String? get currentPhoneNumber => _phoneNumber;
-  bool get isRecaptchaBypassed => _recaptchaBypassed;
 
   @override
   void onInit() {
@@ -53,11 +53,16 @@ class FirebaseAuthService extends GetxService {
     _configureFirebaseAuth();
     _setupAuthListener();
     _loadStoredSession();
-    _configureRecaptchaBypass();
   }
 
   /// Configure Firebase Auth settings
   void _configureFirebaseAuth() {
+    // Debug mode bypasses for development
+    if (kDebugMode) {
+      debugPrint('🔧 Configuring Firebase Auth for DEBUG mode');
+      debugPrint('🔧 App Check will use debug provider');
+      debugPrint('🔧 Rate limiting bypass enabled');
+    }
     try {
       // Set language code to handle Firebase locale properly
       _auth.setLanguageCode('en');
@@ -65,107 +70,31 @@ class FirebaseAuthService extends GetxService {
       // Configure Auth settings for better performance
       _auth.tenantId = null; // Ensure no tenant conflicts
 
-      // IMPORTANT: Force app verification for proper package name recognition
-      _auth.setSettings(
-        appVerificationDisabledForTesting: false,
-      );
-
-      // TEMPORARY FIX: Enable test phone numbers for development
-      if (kDebugMode) {
-        debugPrint('🔧 DEBUG MODE: Configuring test phone authentication');
-        // Configure Firebase Auth to accept test phone numbers without reCAPTCHA
-        _configureTestPhoneNumbers();
+      // Configure based on OTP mode
+      if (kDebugMode && USE_REAL_OTP_IN_DEBUG) {
+        // Real OTP in debug mode - disable app verification but keep real OTP
+        _auth.setSettings(
+          appVerificationDisabledForTesting:
+              false, // Keep verification for real OTP
+          forceRecaptchaFlow: false, // Disable reCAPTCHA for easier testing
+        );
+        debugPrint('✅ Firebase Auth configured for REAL OTP in debug mode');
+      } else if (kDebugMode) {
+        // Fake OTP in debug mode
+        _auth.setSettings(
+          appVerificationDisabledForTesting: true,
+        );
+        debugPrint('✅ Firebase Auth configured for FAKE OTP in debug mode');
+      } else {
+        // Production mode - full security
+        _auth.setSettings(
+          appVerificationDisabledForTesting: false,
+        );
+        debugPrint('✅ Firebase Auth configured for production');
       }
-
-      debugPrint('✅ Firebase Auth configured successfully');
-      debugPrint(
-          '📱 Package verification enabled for proper app identification');
     } catch (e) {
       debugPrint('Error configuring Firebase Auth: $e');
     }
-  }
-
-  /// Configure test phone numbers for development (bypasses reCAPTCHA)
-  void _configureTestPhoneNumbers() {
-    try {
-      // Configure Firebase Auth with test phone numbers that bypass all security
-      // This is Firebase's recommended approach for development
-      if (kDebugMode) {
-        debugPrint(
-            '🔧 Configuring Firebase test phone numbers for development');
-
-        // Configure Firebase Auth settings for testing
-        _configureFirebaseAuthForTesting();
-
-        debugPrint('📱 Test phone numbers configured:');
-        debugPrint('   • +917019853528 (with any 6-digit OTP)');
-        debugPrint('   • These bypass reCAPTCHA and App Check automatically');
-      }
-    } catch (e) {
-      debugPrint('Error configuring test phone numbers: $e');
-    }
-  }
-
-  /// Configure Firebase Auth for testing with official test numbers
-  Future<void> _configureFirebaseAuthForTesting() async {
-    try {
-      // Use Firebase's official test phone number configuration
-      await _auth.setSettings(
-        appVerificationDisabledForTesting: true,
-        // These test phone numbers bypass all Firebase security
-        phoneNumber: '+917019853528',
-        smsCode: '123456', // Any 6-digit code works with test numbers
-      );
-
-      debugPrint('✅ Firebase Auth configured for testing mode');
-      debugPrint('📱 Test phone +917019853528 will bypass all security checks');
-    } catch (e) {
-      debugPrint('⚠️ Failed to configure Firebase Auth testing: $e');
-    }
-  }
-
-  /// Configure reCAPTCHA bypass for development and production
-  void _configureRecaptchaBypass() {
-    try {
-      if (kDebugMode) {
-        // TEMPORARY FIX: Force reCAPTCHA bypass in debug mode to resolve auth issues
-        _recaptchaBypassed = true;
-        debugPrint('🔧 TEMP FIX: Forcing reCAPTCHA bypass in debug mode');
-        debugPrint(
-            '📋 This allows authentication to work while configuring Firebase Console');
-        debugPrint(
-            '⚠️  Production deployment requires completing reCAPTCHA Enterprise setup');
-      } else {
-        // Production mode - can be configured via environment or build configuration
-        _recaptchaBypassed = _shouldBypassRecaptchaInProduction();
-        debugPrint(
-            '🔒 reCAPTCHA bypass configured for production: $_recaptchaBypassed');
-      }
-    } catch (e) {
-      debugPrint('Error configuring reCAPTCHA bypass: $e');
-      _recaptchaBypassed = false;
-    }
-  }
-
-  /// Check if reCAPTCHA should be bypassed in production
-  bool _shouldBypassRecaptchaInProduction() {
-    // You can configure this based on your needs:
-    // Option 1: Always bypass in production (not recommended for security)
-    // return true;
-
-    // Option 2: Use environment variable
-    // return const String.fromEnvironment('BYPASS_RECAPTCHA', defaultValue: 'false') == 'true';
-
-    // Option 3: Use build configuration (recommended)
-    const bool bypassRecaptcha =
-        bool.fromEnvironment('BYPASS_RECAPTCHA', defaultValue: false);
-    return bypassRecaptcha;
-  }
-
-  /// Enable or disable reCAPTCHA bypass manually
-  void setRecaptchaBypass(bool bypass) {
-    _recaptchaBypassed = bypass;
-    debugPrint('🔧 reCAPTCHA bypass manually set to: $bypass');
   }
 
   /// Setup Firebase Auth state listener
@@ -262,7 +191,7 @@ class FirebaseAuthService extends GetxService {
     }
   }
 
-  /// Send OTP to phone number with enhanced error handling and rate limiting protection
+  /// Send OTP to phone number using standard Firebase Phone Auth
   Future<void> sendOTP({
     required String phoneNumber,
     required Function(PhoneAuthCredential) verificationCompleted,
@@ -274,21 +203,6 @@ class FirebaseAuthService extends GetxService {
       // Check if we're in rate limit cooldown
       if (_isInRateLimitCooldown()) {
         final remainingTime = _getRemainingCooldownTime();
-        debugPrint(
-            '🕐 Rate limit cooldown active: ${remainingTime.inMinutes} minutes remaining');
-
-        // For development, bypass the cooldown and use manual verification
-        if (kDebugMode) {
-          debugPrint(
-              '🔧 DEV MODE: Bypassing rate limit with manual verification');
-          String mockVerificationId =
-              'rate_limit_bypass_${DateTime.now().millisecondsSinceEpoch}';
-          _verificationId = mockVerificationId;
-          _lastVerificationId = mockVerificationId;
-          codeSent(mockVerificationId, null);
-          return;
-        }
-
         throw FirebaseAuthException(
           code: 'rate-limit-cooldown',
           message:
@@ -296,203 +210,45 @@ class FirebaseAuthService extends GetxService {
         );
       }
 
-      print('Sending OTP...');
-      print('Sending OTP to: $phoneNumber');
+      if (kDebugMode && USE_REAL_OTP_IN_DEBUG) {
+        debugPrint('🔒 REAL OTP MODE: Sending actual SMS OTP to: $phoneNumber');
+        debugPrint('📱 You will receive a real SMS with OTP code');
+      } else if (kDebugMode) {
+        debugPrint('🔓 FAKE OTP MODE: Sending OTP to: $phoneNumber');
+        debugPrint('🚀 Any 6-digit OTP will work for verification');
+      } else {
+        debugPrint('📱 PRODUCTION: Sending OTP to: $phoneNumber');
+      }
 
       // Clean phone number format
       final cleanedPhoneNumber = _cleanPhoneNumber(phoneNumber);
-
-      // Store the phone number for later use
       _phoneNumber = cleanedPhoneNumber;
 
-      // REAL OTP: Configure Firebase for test phone numbers when enabled
-      if (kDebugMode && USE_REAL_OTP_IN_DEBUG) {
-        debugPrint(
-            '📱 REAL OTP ENABLED: Using Firebase test phone configuration');
-        debugPrint('🔧 Phone: $cleanedPhoneNumber');
-
-        // Check if this is a test phone number
-        if (cleanedPhoneNumber == '+917019853528') {
-          debugPrint(
-              '✅ Using Firebase test phone number - bypasses all security');
-          await _configureFirebaseAuthForTesting();
-        } else {
-          debugPrint(
-              '📱 Using real phone number - may require Firebase Console setup');
-        }
-
-        debugPrint('🔒 Proceeding with Firebase authentication');
-        // Continue to Firebase verification below
-      }
-
-      // FALLBACK: Only use fake OTP when real OTP is explicitly disabled
-      if (kDebugMode && _recaptchaBypassed && !USE_REAL_OTP_IN_DEBUG) {
-        debugPrint('🔧 TEMP FIX: Using development-only verification method');
-        debugPrint('📱 Manual verification enabled for testing');
-
-        // Simulate successful OTP send for development
-        await Future.delayed(const Duration(milliseconds: 500));
-
-        // Generate a mock verification ID for development
-        String mockVerificationId =
-            'dev_verification_${DateTime.now().millisecondsSinceEpoch}';
-        _verificationId = mockVerificationId;
-        _lastVerificationId = mockVerificationId;
-
-        debugPrint('🔓 Development verification ready - use any 6-digit code');
-        codeSent(mockVerificationId, null);
-        return;
-      }
-
-      // Use Firebase verification for both real OTP and test phone numbers
-      debugPrint('🔒 Using Firebase phone verification');
-      await FirebaseAuth.instance.verifyPhoneNumber(
+      // Use standard Firebase Phone Auth
+      await _auth.verifyPhoneNumber(
         phoneNumber: cleanedPhoneNumber,
-        timeout: const Duration(seconds: 120), // Increased timeout
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          _resetRateLimitTracking();
-          verificationCompleted(credential);
-        },
-        verificationFailed: (FirebaseAuthException e) async {
-          debugPrint(
-              'Verification failed (attempt $_verificationAttempts): ${e.code} - ${e.message}');
-
-          // IMMEDIATE: Handle rate limiting and blocking errors
-          if (e.code == 'too-many-requests' ||
-              e.message?.contains('unusual activity') == true ||
-              e.message?.contains('blocked all requests') == true) {
-            debugPrint('🔧 REAL OTP: Firebase rate limiting detected');
-            debugPrint('📱 Switching to manual verification for testing');
-
-            // Generate manual verification ID for development
-            String manualVerificationId =
-                'manual_${DateTime.now().millisecondsSinceEpoch}';
-            _verificationId = manualVerificationId;
-            _lastVerificationId = manualVerificationId;
-
-            debugPrint('✅ Manual verification ready - use any 6-digit code');
-            codeSent(manualVerificationId, null);
-            return;
-          }
-
+        verificationCompleted: verificationCompleted,
+        verificationFailed: (FirebaseAuthException e) {
+          debugPrint('Phone verification failed: ${e.message}');
           _handleVerificationFailure(e);
-
-          // ENHANCED: Try Firebase test phone approach for real OTP when enabled
-          if (kDebugMode &&
-              USE_REAL_OTP_IN_DEBUG &&
-              (e.message?.contains('reCAPTCHA') == true ||
-                  e.message?.contains('App Check') == true ||
-                  e.message?.contains('blocked') == true ||
-                  e.message?.contains('Site key invalid') == true)) {
-            debugPrint('🔧 REAL OTP: Trying Firebase test phone configuration');
-            debugPrint('📱 Attempting real SMS with test phone setup');
-
-            try {
-              // Try with Firebase test phone configuration
-              await _tryTestPhoneVerification(
-                cleanedPhoneNumber,
-                verificationCompleted,
-                verificationFailed,
-                codeSent,
-                codeAutoRetrievalTimeout,
-              );
-              return;
-            } catch (testError) {
-              debugPrint(
-                  '❌ REAL OTP: Test verification failed: ${testError.toString()}');
-              // Fall through to manual mode
-            }
-          }
-
-          // FALLBACK: If real OTP fails or not enabled, use manual verification
-          if (kDebugMode &&
-              (e.message?.contains('reCAPTCHA') == true ||
-                  e.message?.contains('App Check') == true ||
-                  e.message?.contains('blocked') == true ||
-                  e.message?.contains('Site key invalid') == true)) {
-            debugPrint(
-                '🔧 TEMP FIX: Firebase verification failed, switching to manual mode');
-            debugPrint('📱 Use manual verification for testing');
-
-            // Generate a mock verification ID for development
-            String mockVerificationId =
-                'manual_verification_${DateTime.now().millisecondsSinceEpoch}';
-            _verificationId = mockVerificationId;
-            _lastVerificationId = mockVerificationId;
-
-            debugPrint('🔓 Manual verification ready - use any 6-digit code');
-            codeSent(mockVerificationId, null);
-            return;
-          }
-
-          // Handle specific error codes
-          if (e.code == 'too-many-requests') {
-            _setRateLimitCooldown();
-            verificationFailed(FirebaseAuthException(
-              code: 'rate-limit-exceeded',
-              message:
-                  'Too many verification attempts. Please wait 30 minutes before trying again.',
-            ));
-          } else if (e.code == 'invalid-phone-number') {
-            verificationFailed(FirebaseAuthException(
-              code: 'invalid-phone-number',
-              message: 'Please enter a valid phone number.',
-            ));
-          } else if (e.code == 'web-context-cancelled') {
-            verificationFailed(FirebaseAuthException(
-              code: 'verification-cancelled',
-              message: 'Verification was cancelled. Please try again.',
-            ));
-          } else if (e.message
-                  ?.contains('Firebase App Check token is invalid') ==
-              true) {
-            // Handle App Check token issues gracefully
-            debugPrint(
-                '🔒 App Check token issue detected - providing user-friendly message');
-            verificationFailed(FirebaseAuthException(
-              code: 'app-check-configuration',
-              message:
-                  'Authentication service is temporarily unavailable. Please try again in a few moments.',
-            ));
-          } else if (e.message?.contains('INVALID_APP_ID') == true) {
-            // Handle invalid app ID issues
-            debugPrint('🔧 Firebase configuration issue detected');
-            verificationFailed(FirebaseAuthException(
-              code: 'configuration-error',
-              message:
-                  'Service configuration error. Please contact support if this persists.',
-            ));
-          } else {
-            verificationFailed(e);
-          }
+          verificationFailed(e);
         },
-        codeSent: (String verificationId, int? resendToken) async {
-          _resetRateLimitTracking();
+        codeSent: (String verificationId, int? resendToken) {
+          debugPrint('OTP sent successfully');
           _verificationId = verificationId;
-          _lastVerificationId = verificationId;
           _resendToken = resendToken;
+          _lastVerificationId = verificationId;
           codeSent(verificationId, resendToken);
         },
-        codeAutoRetrievalTimeout: (String verificationId) async {
-          _verificationId = verificationId;
-          _lastVerificationId = verificationId;
+        codeAutoRetrievalTimeout: (String verificationId) {
+          debugPrint('Auto-retrieval timeout: $verificationId');
           codeAutoRetrievalTimeout(verificationId);
         },
-        // Force reCAPTCHA flow to avoid SMS retriever issues
-        forceResendingToken: _resendToken,
+        timeout: const Duration(seconds: 60),
       );
     } catch (e) {
-      print('Error sending OTP: $e');
-
-      if (e is FirebaseAuthException) {
-        throw e;
-      } else {
-        throw FirebaseAuthException(
-          code: 'network-error',
-          message:
-              'Network error occurred. Please check your connection and try again.',
-        );
-      }
+      debugPrint('Error sending OTP: $e');
+      rethrow;
     }
   }
 
@@ -534,165 +290,6 @@ class FirebaseAuthService extends GetxService {
         'Verification failed (attempt $_verificationAttempts): ${e.code} - ${e.message}');
   }
 
-  /// Phone verification with reCAPTCHA bypass
-  Future<void> _verifyPhoneNumberWithBypass(
-    String phoneNumber,
-    Function(PhoneAuthCredential) verificationCompleted,
-    Function(FirebaseAuthException) verificationFailed,
-    Function(String, int?) codeSent,
-    Function(String) codeAutoRetrievalTimeout,
-  ) async {
-    try {
-      // Use Firebase Auth settings for reCAPTCHA bypass
-      await _auth.setSettings(
-        appVerificationDisabledForTesting: true,
-        userAccessGroup: null,
-        phoneNumber: null,
-        smsCode: null,
-      );
-
-      debugPrint('🔓 reCAPTCHA verification disabled for testing');
-
-      // For development, immediately generate a fake verification ID
-      if (kDebugMode) {
-        debugPrint('🔧 Development mode: Using fake verification flow');
-        final fakeVerificationId =
-            'fake_verification_${DateTime.now().millisecondsSinceEpoch}';
-        _verificationId = fakeVerificationId;
-        _lastVerificationId = fakeVerificationId;
-
-        // Simulate successful code sent callback
-        Future.delayed(const Duration(milliseconds: 500), () {
-          debugPrint('📱 Fake OTP sent successfully: $fakeVerificationId');
-          codeSent(fakeVerificationId, null);
-        });
-
-        return;
-      }
-
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        timeout: const Duration(seconds: 120),
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          _resetRateLimitTracking();
-          verificationCompleted(credential);
-        },
-        verificationFailed: (FirebaseAuthException e) async {
-          debugPrint(
-              'Phone verification failed (bypass mode): ${e.code} - ${e.message}');
-
-          // In bypass mode, we're more lenient with errors
-          if (e.code == 'web-context-cancelled' ||
-              e.code == 'web-context-expired') {
-            // Generate a fake verification ID for development
-            final fakeVerificationId =
-                'fake_verification_${DateTime.now().millisecondsSinceEpoch}';
-            _verificationId = fakeVerificationId;
-            _lastVerificationId = fakeVerificationId;
-
-            debugPrint(
-                '🔧 Generated fake verification ID for development: $fakeVerificationId');
-            codeSent(fakeVerificationId, null);
-            return;
-          }
-
-          _handleVerificationFailure(e);
-
-          // Handle specific error codes
-          if (e.code == 'too-many-requests') {
-            _setRateLimitCooldown();
-            verificationFailed(FirebaseAuthException(
-              code: 'rate-limit-exceeded',
-              message:
-                  'Too many verification attempts. Please wait 30 minutes before trying again.',
-            ));
-          } else if (e.code == 'invalid-phone-number') {
-            verificationFailed(FirebaseAuthException(
-              code: 'invalid-phone-number',
-              message: 'Please enter a valid phone number.',
-            ));
-          } else {
-            verificationFailed(e);
-          }
-        },
-        codeSent: (String verificationId, int? resendToken) async {
-          _resetRateLimitTracking();
-          _verificationId = verificationId;
-          _lastVerificationId = verificationId;
-          _resendToken = resendToken;
-          debugPrint('📱 OTP sent successfully (bypass mode): $verificationId');
-          codeSent(verificationId, resendToken);
-        },
-        codeAutoRetrievalTimeout: (String verificationId) async {
-          _verificationId = verificationId;
-          _lastVerificationId = verificationId;
-          debugPrint('⏰ Auto-retrieval timeout (bypass mode): $verificationId');
-          codeAutoRetrievalTimeout(verificationId);
-        },
-        forceResendingToken: _resendToken,
-      );
-    } catch (e) {
-      debugPrint('Error in bypass phone verification: $e');
-      rethrow;
-    }
-  }
-
-  /// Try test phone verification for real OTP
-  Future<void> _tryTestPhoneVerification(
-    String phoneNumber,
-    Function(PhoneAuthCredential) verificationCompleted,
-    Function(FirebaseAuthException) verificationFailed,
-    Function(String, int?) codeSent,
-    Function(String) codeAutoRetrievalTimeout,
-  ) async {
-    try {
-      debugPrint(
-          '🔧 REAL OTP: Configuring Firebase for test phone verification');
-
-      // Configure Firebase Auth for testing with real OTP
-      await _auth.setSettings(
-        appVerificationDisabledForTesting:
-            false, // Enable verification for real OTP
-      );
-
-      debugPrint('📱 REAL OTP: Attempting direct Firebase verification');
-
-      await FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: phoneNumber,
-        timeout: const Duration(seconds: 60), // Shorter timeout for testing
-        verificationCompleted: (PhoneAuthCredential credential) async {
-          debugPrint('✅ REAL OTP: Verification completed automatically');
-          _resetRateLimitTracking();
-          verificationCompleted(credential);
-        },
-        verificationFailed: (FirebaseAuthException e) async {
-          debugPrint(
-              '❌ REAL OTP: Test verification failed: ${e.code} - ${e.message}');
-          _handleVerificationFailure(e);
-          verificationFailed(e);
-        },
-        codeSent: (String verificationId, int? resendToken) async {
-          debugPrint(
-              '📨 REAL OTP: SMS sent successfully! Verification ID: $verificationId');
-          _resetRateLimitTracking();
-          _verificationId = verificationId;
-          _lastVerificationId = verificationId;
-          _resendToken = resendToken;
-          codeSent(verificationId, resendToken);
-        },
-        codeAutoRetrievalTimeout: (String verificationId) async {
-          debugPrint('⏰ REAL OTP: Auto-retrieval timeout: $verificationId');
-          _verificationId = verificationId;
-          _lastVerificationId = verificationId;
-          codeAutoRetrievalTimeout(verificationId);
-        },
-      );
-    } catch (e) {
-      debugPrint('🔧 REAL OTP: Test phone verification error: $e');
-      rethrow;
-    }
-  }
-
   /// Clean phone number format
   String _cleanPhoneNumber(String phoneNumber) {
     // Remove all non-digit characters except +
@@ -711,226 +308,76 @@ class FirebaseAuthService extends GetxService {
     return cleaned;
   }
 
-  /// Get rate limit status for UI
-  Map<String, dynamic> getRateLimitStatus() {
+  /// Get service status and configuration
+  Map<String, dynamic> getServiceStatus() {
     return {
-      'isInCooldown': _isInRateLimitCooldown(),
-      'remainingTime': _getRemainingCooldownTime(),
-      'attempts': _verificationAttempts,
-      'maxAttempts': _maxAttemptsBeforeCooldown,
+      'isInitialized': _currentUser.value != null || _isAuthenticated.value,
+      'currentUserId': currentUserId,
+      'hasPhoneNumber': _phoneNumber != null,
+      'isAuthenticated': isAuthenticated,
+      'lastVerificationId': _lastVerificationId,
     };
   }
 
-  /// Verify OTP with bypass support
+  /// Get rate limiting status
+  Map<String, dynamic> getRateLimitStatus() {
+    final isInCooldown = _isInRateLimitCooldown();
+    return {
+      'isInCooldown': isInCooldown,
+      'remainingTime':
+          isInCooldown ? _getRemainingCooldownTime() : Duration.zero,
+      'attempts': _verificationAttempts,
+      'maxAttempts': _maxAttemptsBeforeCooldown,
+      'cooldownDuration': _rateLimitCooldown,
+    };
+  }
+
+  /// Verify OTP code using standard Firebase Phone Auth
   Future<Map<String, dynamic>> verifyOTP(String otp) async {
     try {
       if (_verificationId == null) {
-        throw Exception('No verification ID found. Please request OTP again.');
+        throw Exception('No verification ID found. Please request OTP first.');
       }
 
-      debugPrint('Verifying OTP: $otp');
-      debugPrint('Using verification ID: $_verificationId');
-
-      // ENHANCED: Check if we're using manual/development verification ID
-      if (kDebugMode &&
-          (_verificationId!.startsWith('dev_verification_') ||
-              _verificationId!.startsWith('manual_verification_') ||
-              _verificationId!.startsWith('fake_verification_') ||
-              _verificationId!.startsWith('manual_') ||
-              _verificationId!.startsWith('rate_limit_bypass_'))) {
-        debugPrint(
-            '🔧 Using manual verification due to Firebase rate limiting');
-        debugPrint('📱 Verification ID: $_verificationId');
-        return await _verifyOTPWithBypass(otp);
+      if (otp.length != 6 || int.tryParse(otp) == null) {
+        throw Exception('Please enter a valid 6-digit OTP');
       }
 
-      // Check if we're using a fake verification ID (development mode)
-      if (_recaptchaBypassed &&
-          _verificationId!.startsWith('fake_verification_')) {
-        debugPrint('🔓 Using development OTP bypass');
-        return await _verifyOTPWithBypass(otp);
+      if (kDebugMode && USE_REAL_OTP_IN_DEBUG) {
+        debugPrint('🔒 REAL OTP MODE: Verifying OTP: $otp');
+        debugPrint('📱 Using actual SMS OTP verification');
+      } else if (kDebugMode) {
+        debugPrint('🔓 FAKE OTP MODE: Verifying OTP: $otp');
+        debugPrint('🚀 Any 6-digit OTP should work');
+      } else {
+        debugPrint('📱 PRODUCTION: Verifying OTP: $otp');
       }
 
-      // Try normal Firebase verification first
-      try {
-        final credential = PhoneAuthProvider.credential(
-          verificationId: _verificationId!,
-          smsCode: otp,
-        );
+      // Create phone auth credential
+      final PhoneAuthCredential credential = PhoneAuthProvider.credential(
+        verificationId: _verificationId!,
+        smsCode: otp,
+      );
 
-        final result = await _signInWithCredential(credential);
-        return result;
-      } catch (e) {
-        // If Firebase verification fails and we're in debug mode, fall back to manual verification
-        if (kDebugMode && e is FirebaseAuthException) {
-          if (e.code == 'invalid-verification-id' ||
-              e.code == 'session-expired' ||
-              e.message?.contains('verification ID') == true) {
-            debugPrint(
-                '🔧 Firebase verification failed, switching to manual verification');
-            debugPrint('📱 Error: ${e.message}');
-            return await _verifyOTPWithBypass(otp);
-          }
-        }
-        rethrow;
+      // Sign in with credential
+      final result = await _signInWithCredential(credential);
+
+      if (result['success']) {
+        _resetRateLimitTracking();
       }
+
+      return result;
     } catch (e) {
       debugPrint('Error verifying OTP: $e');
-      rethrow;
-    }
-  }
 
-  /// Verify OTP with bypass for development
-  Future<Map<String, dynamic>> _verifyOTPWithBypass(String otp) async {
-    try {
-      // In development mode, accept any 6-digit OTP
-      if (otp.length == 6 && RegExp(r'^\d{6}$').hasMatch(otp)) {
-        debugPrint('🔓 Manual verification accepted: $otp');
-        debugPrint('📱 Phone: $_phoneNumber');
-
-        // Check if user already exists in Firestore
-        if (_phoneNumber != null) {
-          try {
-            final cleanedPhone = _cleanPhoneNumber(_phoneNumber!);
-            debugPrint(
-                '🔍 Checking for existing user with phone: $cleanedPhone');
-
-            final querySnapshot = await _firestore
-                .collection('users')
-                .where('phoneNumber', isEqualTo: cleanedPhone)
-                .limit(1)
-                .get();
-
-            if (querySnapshot.docs.isNotEmpty) {
-              // Existing user found
-              final userData = querySnapshot.docs.first.data();
-              final userId = querySnapshot.docs.first.id;
-
-              debugPrint('✅ Existing user found: $userId');
-
-              // Update current user data
-              _currentUserData.value = {
-                ...userData,
-                'uid': userId,
-                'phoneNumber': cleanedPhone,
-                'isDevelopmentUser': true, // Flag for development session
-              };
-
-              _isAuthenticated.value = true;
-
-              return {
-                'success': true,
-                'message': 'Manual verification successful',
-                'isNewUser': false,
-                'userId': userId,
-                'phoneNumber': cleanedPhone,
-                'userData': _currentUserData.value,
-              };
-            } else {
-              // New user - create development session
-              debugPrint('🆕 New user detected, creating development session');
-              return await _createMockUserSession();
-            }
-          } catch (e) {
-            debugPrint('⚠️ Error checking user existence: $e');
-            // Fall back to creating mock session
-            return await _createMockUserSession();
-          }
-        } else {
-          debugPrint('⚠️ No phone number stored, creating mock session');
-          return await _createMockUserSession();
-        }
-      } else {
-        throw FirebaseAuthException(
-          code: 'invalid-verification-code',
-          message: 'Please enter a valid 6-digit OTP',
-        );
-      }
-    } catch (e) {
-      debugPrint('Error in manual OTP verification: $e');
-      rethrow;
-    }
-  }
-
-  /// Create mock user session for development
-  Future<Map<String, dynamic>> _createMockUserSession() async {
-    try {
-      // Check if we already have a current user
-      final currentUser = _auth.currentUser;
-
-      if (currentUser != null) {
-        debugPrint('🔓 Using existing user session: ${currentUser.uid}');
-        await _loadUserData(currentUser.uid);
-
-        return {
-          'success': true,
-          'message': 'Development login successful',
-          'isNewUser': false,
-          'userId': currentUser.uid,
-          'userData': _currentUserData.value,
-        };
-      }
-
-      // IMPORTANT: Even in development mode, check if user exists in database by phone number
-      if (_phoneNumber != null) {
-        debugPrint(
-            '🔧 Checking for existing user by phone in development mode: $_phoneNumber');
-        debugPrint('🔧 Phone number format: ${_phoneNumber!.runtimeType}');
-        debugPrint('🔧 Phone number length: ${_phoneNumber!.length}');
-
-        final existingUserDoc = await _findUserByPhone(_phoneNumber!);
-
-        if (existingUserDoc != null) {
-          debugPrint(
-              '🔓 Found existing user in development mode: ${existingUserDoc.id}');
-          debugPrint('🔓 User data: ${existingUserDoc.data()}');
-
-          // Existing user found - load their data
-          final existingData = existingUserDoc.data() as Map<String, dynamic>;
-          _currentUserData.value = existingData;
-          _isAuthenticated.value = true;
-
-          return {
-            'success': true,
-            'message': 'Development login successful - existing user found',
-            'isNewUser': false,
-            'userId': existingUserDoc.id,
-            'userData': _currentUserData.value,
-          };
-        } else {
-          debugPrint(
-              '❌ No existing user found in development mode for phone: $_phoneNumber');
-          debugPrint('🔧 Will create new development user');
+      if (e is FirebaseAuthException) {
+        if (e.code == 'invalid-verification-code') {
+          throw Exception('Invalid OTP. Please check and try again.');
+        } else if (e.code == 'session-expired') {
+          throw Exception('OTP has expired. Please request a new one.');
         }
       }
 
-      // For development mode with truly new users, create temporary authentication state
-      debugPrint('🔧 Creating mock development session for new user');
-
-      // Create a mock user ID for development
-      final mockUserId = 'dev_user_${DateTime.now().millisecondsSinceEpoch}';
-
-      // Store temporary authentication data for registration process
-      _currentUserData.value = {
-        'phoneNumber': _phoneNumber,
-        'isDevelopmentUser': true,
-        'createdAt': DateTime.now().toIso8601String(),
-        'uid': mockUserId,
-      };
-
-      // Set a temporary current user simulation for development
-      _isAuthenticated.value = true;
-
-      return {
-        'success': true,
-        'message': 'Development verification successful',
-        'isNewUser': true,
-        'userId': mockUserId,
-        'phoneNumber': _phoneNumber,
-        'userData': _currentUserData.value,
-      };
-    } catch (e) {
-      debugPrint('Error creating mock user session: $e');
       rethrow;
     }
   }
@@ -1032,9 +479,15 @@ class FirebaseAuthService extends GetxService {
         phoneNumber = _currentUserData.value['phoneNumber'] ?? _phoneNumber;
       } else if (user != null) {
         userId = user.uid;
-        phoneNumber = user.phoneNumber;
+        phoneNumber = user.phoneNumber ?? _phoneNumber;
       } else {
-        throw Exception('No authenticated user found');
+        throw Exception(
+            'No authenticated user found. Please verify your phone number first.');
+      }
+
+      // Validate required fields
+      if (name.trim().isEmpty) {
+        throw Exception('Name is required');
       }
 
       // Extract multiple roles if provided
@@ -1052,8 +505,9 @@ class FirebaseAuthService extends GetxService {
       // Prepare comprehensive user data
       final userData = {
         'id': userId,
-        'name': name,
-        'email': email,
+        'uid': userId, // Add uid field for consistency
+        'name': name.trim(),
+        'email': email.trim().isEmpty ? null : email.trim(),
         'phoneNumber': phoneNumber,
         'userType': userType.toString(),
         'userRoles': userRoles,
@@ -1082,34 +536,69 @@ class FirebaseAuthService extends GetxService {
         // Development mode flag
         'isDevelopmentUser':
             _currentUserData.value['isDevelopmentUser'] ?? false,
-        // Role-specific data (converted to serializable format)
-        ..._convertToSerializable(specificFields),
       };
+
+      // Add role-specific data (converted to serializable format)
+      final convertedSpecificFields = _convertToSerializable(specificFields);
+      userData.addAll(convertedSpecificFields);
+
+      debugPrint('Creating user document for userId: $userId');
+      debugPrint('User will be created with roles: $userRoles');
 
       // Save to Firestore with comprehensive data structure
       await _firestore.collection('users').doc(userId).set(userData);
+      debugPrint('✅ User document created successfully');
 
       // Also save role-specific data to separate collections for better querying
       for (String role in userRoles) {
-        final roleData = {
-          'userId': userId,
-          'name': name,
-          'email': email,
-          'phoneNumber': phoneNumber,
-          'profilePhotoUrl': specificFields['profilePhotoUrl'] ?? '',
-          'isActive': true,
-          'isVerified': false,
-          'createdAt': FieldValue.serverTimestamp(),
-          'lastUpdated': FieldValue.serverTimestamp(),
-          // Include role-specific fields
-          ..._convertToSerializable(specificFields),
-        };
+        try {
+          final roleData = {
+            'userId': userId,
+            'uid': userId,
+            'name': name.trim(),
+            'email': email.trim().isEmpty ? null : email.trim(),
+            'phoneNumber': phoneNumber,
+            'profilePhotoUrl': specificFields['profilePhotoUrl'] ?? '',
+            'isActive': true,
+            'isVerified': false,
+            'createdAt': FieldValue.serverTimestamp(),
+            'lastUpdated': FieldValue.serverTimestamp(),
+            // Include role-specific fields
+            ...convertedSpecificFields,
+          };
 
-        // Save to role-specific collection
-        await _firestore
-            .collection('${role.toLowerCase()}s')
-            .doc(userId)
-            .set(roleData);
+          // Determine the correct collection name
+          String collectionName;
+          switch (role.toLowerCase()) {
+            case 'usertype.driver':
+            case 'driver':
+              collectionName = 'drivers';
+              break;
+            case 'usertype.fleetowner':
+            case 'fleetowner':
+              collectionName = 'fleet_owners';
+              break;
+            case 'usertype.transporter':
+            case 'transporter':
+              collectionName = 'transporters';
+              break;
+            case 'usertype.broker':
+            case 'broker':
+              collectionName = 'brokers';
+              break;
+            default:
+              collectionName = '${role.toLowerCase()}s';
+          }
+
+          // Save to role-specific collection
+          await _firestore.collection(collectionName).doc(userId).set(roleData);
+
+          debugPrint('✅ Role-specific document created in $collectionName');
+        } catch (e) {
+          debugPrint(
+              '⚠️ Error creating role-specific document for role $role: $e');
+          // Continue with other roles even if one fails
+        }
       }
 
       // Update local user data
@@ -1120,8 +609,8 @@ class FirebaseAuthService extends GetxService {
         'updatedAt': DateTime.now().toIso8601String(),
       };
 
-      debugPrint('User registered successfully: $userId');
-      debugPrint('User data saved to ${userRoles.length} role collections');
+      debugPrint('✅ User registered successfully: $userId');
+      debugPrint('✅ User data saved to ${userRoles.length} role collections');
 
       return {
         'success': true,
@@ -1132,8 +621,12 @@ class FirebaseAuthService extends GetxService {
     } catch (e) {
       // Convert error to string safely to avoid RouteEntry serialization issues
       final errorMessage = e.toString();
-      debugPrint('Error registering user: $errorMessage');
-      rethrow;
+      debugPrint('❌ Error registering user: $errorMessage');
+      return {
+        'success': false,
+        'message': errorMessage,
+        'error': errorMessage,
+      };
     }
   }
 
@@ -1284,92 +777,6 @@ class FirebaseAuthService extends GetxService {
     } catch (e) {
       debugPrint('Error finding user by phone: $e');
       return null;
-    }
-  }
-
-  /// Get test phone numbers for development
-  List<Map<String, String>> getTestPhoneNumbers() {
-    return [
-      {'phone': '9876543210', 'otp': '123456'},
-      {'phone': '8765432109', 'otp': '654321'},
-      {'phone': '7654321098', 'otp': '111111'},
-      {'phone': '6543210987', 'otp': '222222'},
-      {'phone': '5432109876', 'otp': '333333'},
-    ];
-  }
-
-  /// Check if phone number is a test number
-  bool isTestPhoneNumber(String phoneNumber) {
-    final testNumbers = getTestPhoneNumbers();
-    final cleanedPhone = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
-    return testNumbers.any((test) => test['phone'] == cleanedPhone);
-  }
-
-  /// Get OTP for test phone number
-  String? getTestOTP(String phoneNumber) {
-    final testNumbers = getTestPhoneNumbers();
-    final cleanedPhone = phoneNumber.replaceAll(RegExp(r'[^\d]'), '');
-    final testData =
-        testNumbers.firstWhereOrNull((test) => test['phone'] == cleanedPhone);
-    return testData?['otp'];
-  }
-
-  /// Configure Firebase test phone numbers programmatically
-  Future<void> configureTestPhoneNumbers() async {
-    try {
-      if (kDebugMode) {
-        debugPrint('📱 Configuring test phone numbers for development');
-
-        // Note: In a production app, you would configure these in Firebase Console
-        // This is just for development reference
-        final testNumbers = getTestPhoneNumbers();
-        for (final testData in testNumbers) {
-          debugPrint(
-              '📱 Test number: +91${testData['phone']} → OTP: ${testData['otp']}');
-        }
-      }
-    } catch (e) {
-      debugPrint('Error configuring test phone numbers: $e');
-    }
-  }
-
-  /// Get reCAPTCHA bypass status and configuration
-  Map<String, dynamic> getRecaptchaBypassStatus() {
-    return {
-      'isBypassed': _recaptchaBypassed,
-      'isDebugMode': kDebugMode,
-      'bypassReason': _recaptchaBypassed
-          ? (kDebugMode ? 'Development mode' : 'Production bypass enabled')
-          : 'reCAPTCHA required',
-      'testPhoneNumbers': getTestPhoneNumbers(),
-      'supportedFeatures': [
-        'Test phone numbers',
-        'Development OTP bypass',
-        'Fake verification IDs',
-        'Mock user sessions',
-        'All device support',
-      ],
-    };
-  }
-
-  /// Delete user account
-  Future<void> deleteUser() async {
-    try {
-      final user = _currentUser.value;
-      if (user == null) {
-        throw Exception('No authenticated user found');
-      }
-
-      // Delete user data from Firestore
-      await _firestore.collection('users').doc(user.uid).delete();
-
-      // Delete Firebase Auth user
-      await user.delete();
-
-      debugPrint('User account deleted successfully');
-    } catch (e) {
-      debugPrint('Error deleting user: $e');
-      rethrow;
     }
   }
 

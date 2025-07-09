@@ -39,7 +39,7 @@ class VerifiedBrokersView extends StatelessWidget {
                   ),
                   child: TextField(
                     decoration: InputDecoration(
-                      hintText: 'search_broker'.tr,
+                      hintText: 'Search brokers...',
                       prefixIcon: Icon(Icons.search,
                           color: ThemeService.isDarkMode
                               ? Colors.grey[400]

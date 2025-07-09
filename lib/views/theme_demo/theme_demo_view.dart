@@ -230,19 +230,19 @@ class ThemeDemoView extends StatelessWidget {
             children: [
               ElevatedButton(
                 onPressed: () {},
-                child: Text('elevated'.tr),
+                child: Text('Elevated'),
               ),
               OutlinedButton(
                 onPressed: () {},
-                child: Text('outlined'.tr),
+                child: Text('Outlined'),
               ),
               TextButton(
                 onPressed: () {},
-                child: Text('text'.tr),
+                child: Text('Text'),
               ),
               FilledButton(
                 onPressed: () {},
-                child: Text('filled'.tr),
+                child: Text('Filled'),
               ),
             ],
           ),
@@ -324,8 +324,8 @@ class ThemeDemoView extends StatelessWidget {
           const SizedBox(height: 8),
           TextField(
             decoration: InputDecoration(
-              labelText: 'text_field'.tr,
-              hintText: 'enter_text'.tr,
+              labelText: 'Text Field',
+              hintText: 'Enter text',
               border: const OutlineInputBorder(),
             ),
             style: TextStyle(color: ThemeService.onSurfaceColor),
@@ -335,7 +335,7 @@ class ThemeDemoView extends StatelessWidget {
             children: [
               Expanded(
                 child: CheckboxListTile(
-                  title: Text('checkbox'.tr),
+                  title: Text('Checkbox'),
                   value: true,
                   onChanged: (value) {},
                   activeColor: ThemeService.primaryColor,
@@ -343,7 +343,7 @@ class ThemeDemoView extends StatelessWidget {
               ),
               Expanded(
                 child: SwitchListTile(
-                  title: Text('switch'.tr),
+                  title: Text('Switch'),
                   value: true,
                   onChanged: (value) {},
                   activeColor: ThemeService.primaryColor,

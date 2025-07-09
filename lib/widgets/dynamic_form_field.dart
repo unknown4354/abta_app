@@ -411,7 +411,7 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
           children: [
             Expanded(
               child: RadioListTile<bool>(
-                title: Text('yes'.tr),
+                title: Text('Yes'),
                 value: true,
                 groupValue: currentValue,
                 onChanged: (bool? value) {
@@ -422,7 +422,7 @@ class _DynamicFormFieldState extends State<DynamicFormField> {
             ),
             Expanded(
               child: RadioListTile<bool>(
-                title: Text('no'.tr),
+                title: Text('No'),
                 value: false,
                 groupValue: currentValue,
                 onChanged: (bool? value) {

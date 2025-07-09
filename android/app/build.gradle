@@ -38,7 +38,6 @@ if (keystorePropertiesFile.exists()) {
 android {
     namespace "com.abtaindia.app"
     compileSdk flutter.compileSdkVersion
-    ndkVersion "27.0.12077973"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
@@ -64,7 +63,7 @@ android {
             if (keystoreProperties['storeFile'] != null) {
                 keyAlias keystoreProperties['keyAlias']
                 keyPassword keystoreProperties['keyPassword']
-                storeFile keystoreProperties['storeFile'] ? file(keystoreProperties['storeFile']) : null
+                storeFile file("upload-keystore.jks")
                 storePassword keystoreProperties['storePassword']
             }
         }
@@ -91,10 +90,12 @@ android {
             minifyEnabled false
             shrinkResources false
             
-            // Option to use real OTP in debug mode for complete testing
+            // Debug configuration for client testing
             buildConfigField "boolean", "USE_REAL_OTP_IN_DEBUG", "true"
-            buildConfigField "boolean", "BYPASS_RECAPTCHA", "false"
+            buildConfigField "boolean", "BYPASS_RECAPTCHA", "true"
             buildConfigField "boolean", "DISABLE_APP_CHECK", "true"
+            buildConfigField "boolean", "ENABLE_TEST_PHONE_NUMBERS", "true"
+            buildConfigField "boolean", "BYPASS_RATE_LIMITING", "true"
             resValue "string", "app_name", "ABTA Debug"
         }
         
@@ -119,12 +120,10 @@ android {
     }
 
     // Split the APK by architecture to reduce download size
+    // Disabled for debug builds to avoid configuration issues
     splits {
         abi {
-            enable true
-            reset()
-            include 'armeabi-v7a', 'arm64-v8a', 'x86_64'
-            universalApk true
+            enable false
         }
     }
     
@@ -144,8 +143,8 @@ android {
 
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    // Add the Firebase BoM - Updated to latest version
-    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    // Add the Firebase BoM - Using stable version
+    implementation platform('com.google.firebase:firebase-bom:32.8.0')
     // Add Firebase services
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'

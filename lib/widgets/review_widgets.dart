@@ -64,12 +64,16 @@ class ReviewsSection extends StatelessWidget {
           final userData = Get.find<FirebaseAuthService>().currentUserData;
           final isAuthenticated = userData.isNotEmpty;
 
-          // Show button if user can review OR if authenticated (allowing multiple reviews)
-          return (canReview || isAuthenticated)
+          // Get current user ID for comparison
+          final currentUserId = userData['uid'] ?? userData['id'];
+          final isOwnProfile = currentUserId != null && currentUserId == userId;
+
+          // Only show review button if user can review (not own profile and authenticated)
+          return (canReview && !isOwnProfile)
               ? ElevatedButton.icon(
                   onPressed: () => _showReviewDialog(reviewService),
                   icon: const Icon(Icons.rate_review, size: 18),
-                  label: Text(canReview ? 'write_review'.tr : 'add_review'.tr),
+                  label: Text('Write Review'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ThemeService.primaryColor,
                     foregroundColor: Colors.white,
@@ -88,6 +92,11 @@ class ReviewsSection extends StatelessWidget {
 
   Widget _buildReviewStats(ReviewStats stats) {
     if (stats.totalReviews == 0) {
+      // Check if this is the user's own profile
+      final userData = Get.find<FirebaseAuthService>().currentUserData;
+      final currentUserId = userData['uid'] ?? userData['id'];
+      final isOwnProfile = currentUserId != null && currentUserId == userId;
+
       return Card(
         color: ThemeService.cardColor,
         child: Padding(
@@ -110,29 +119,33 @@ class ReviewsSection extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Be the first to leave a review for $userName',
+                isOwnProfile
+                    ? 'Reviews from other users will appear here'
+                    : 'Be the first to leave a review for $userName',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: ThemeService.textColor.withOpacity(0.6),
                   fontSize: 14,
                 ),
               ),
-              const SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () => _showReviewDialog(Get.find<ReviewService>()),
-                icon: const Icon(Icons.star, size: 20),
-                label: Text('write_first_review'.tr),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ThemeService.primaryColor,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+              if (!isOwnProfile) ...[
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: () => _showReviewDialog(Get.find<ReviewService>()),
+                  icon: const Icon(Icons.star, size: 20),
+                  label: Text('Write First Review'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: ThemeService.primaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    elevation: 2,
                   ),
-                  elevation: 2,
                 ),
-              ),
+              ],
             ],
           ),
         ),
@@ -515,7 +528,7 @@ class ReviewCard extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.report),
-              title: Text('report_review'.tr),
+              title: Text('Report Review'),
               onTap: () {
                 Navigator.pop(context);
                 _reportReview();
@@ -523,7 +536,7 @@ class ReviewCard extends StatelessWidget {
             ),
             ListTile(
               leading: const Icon(Icons.share),
-              title: Text('share_review'.tr),
+              title: Text('Share Review'),
               onTap: () {
                 Navigator.pop(context);
                 _shareReview();
@@ -540,12 +553,12 @@ class ReviewCard extends StatelessWidget {
     showDialog(
       context: Get.context!,
       builder: (context) => AlertDialog(
-        title: Text('report_review'.tr),
-        content: Text('why_reporting_review'.tr),
+        title: Text('Report Review'),
+        content: Text('Why are you reporting this review?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('cancel'.tr),
+            child: Text('Cancel'),
           ),
           TextButton(
             onPressed: () {
@@ -553,7 +566,7 @@ class ReviewCard extends StatelessWidget {
               ReviewService.to.reportReview(review.id, 'Inappropriate content');
               Get.snackbar('Success', 'Review reported successfully');
             },
-            child: Text('report'.tr),
+            child: Text('Report'),
           ),
         ],
       ),

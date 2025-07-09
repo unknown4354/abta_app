@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../controllers/theme_service.dart';
 import '../../services/review_service.dart';
+import '../../services/profanity_filter_service.dart';
 
 class RateReviewDialog extends StatefulWidget {
   final VoidCallback? onSubmit;
@@ -103,7 +104,7 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
                 maxLines: 4,
                 decoration: InputDecoration(
                   border: InputBorder.none,
-                  hintText: 'write_your_feedback_optional'.tr,
+                  hintText: 'Write your feedback (optional)',
                   hintStyle: TextStyle(
                     color: ThemeService.isDarkMode
                         ? Colors.grey.shade500
@@ -228,6 +229,30 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
 
     try {
       final reviewService = Get.find<ReviewService>();
+      final profanityFilter = Get.find<ProfanityFilterService>();
+
+      // Additional UI-level check to prevent self-reviews
+      if (!reviewService.canReviewUser(widget.userId!)) {
+        Get.snackbar(
+          'Error',
+          'You cannot review yourself or have already reviewed this user',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: Colors.red.withOpacity(0.8),
+          colorText: Colors.white,
+        );
+        return;
+      }
+
+      // Check for profanity before submitting
+      final comment = _controller.text.trim();
+      final profanityResult = profanityFilter.checkProfanity(comment);
+
+      // Show warning dialog for inappropriate content
+      if (profanityFilter.shouldWarnUser(profanityResult)) {
+        final shouldProceed =
+            await _showProfanityWarningDialog(profanityResult);
+        if (!shouldProceed) return;
+      }
 
       // Show loading indicator
       Get.dialog(
@@ -237,10 +262,10 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
         barrierDismissible: false,
       );
 
-      final success = await reviewService.submitReview(
+      final result = await reviewService.submitReview(
         revieweeId: widget.userId!,
         rating: _rating.toDouble(),
-        comment: _controller.text.trim(),
+        comment: comment,
         tags: _selectedTags.toList(),
         userType: widget.userType!,
       );
@@ -248,17 +273,24 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
       // Close loading dialog
       Get.back();
 
-      if (success) {
+      if (result['success'] == true) {
         // Close review dialog
         Navigator.of(context).pop();
 
         // Call the onSubmit callback to refresh the reviews
         widget.onSubmit?.call();
 
-        // Show success message
+        // Show success message with additional info if content was cleaned
+        String successMessage =
+            result['message'] ?? 'Review submitted successfully!';
+        if (result['wasContentCleaned'] == true) {
+          successMessage +=
+              '\n(Some content was automatically cleaned for appropriateness)';
+        }
+
         Get.snackbar(
           'Success',
-          'Review submitted successfully! Rating updated.',
+          successMessage,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: Colors.green.withOpacity(0.8),
           colorText: Colors.white,
@@ -273,13 +305,23 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
 
         debugPrint('✅ Review submitted and UI refreshed');
       } else {
-        Get.snackbar(
-          'Error',
-          'Failed to submit review. Please try again.',
-          snackPosition: SnackPosition.BOTTOM,
-          backgroundColor: Colors.red.withOpacity(0.8),
-          colorText: Colors.white,
-        );
+        // Handle different types of errors
+        final errorType = result['errorType'] ?? 'unknown';
+        final errorMessage =
+            result['error'] ?? 'Failed to submit review. Please try again.';
+
+        if (errorType == 'content_blocked') {
+          // Show content blocked dialog with suggestions
+          _showContentBlockedDialog(result);
+        } else {
+          Get.snackbar(
+            'Error',
+            errorMessage,
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.red.withOpacity(0.8),
+            colorText: Colors.white,
+          );
+        }
       }
     } catch (e) {
       // Close loading dialog if still open
@@ -320,30 +362,149 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
             const SizedBox(height: 20),
             ListTile(
               leading: const Icon(Icons.photo_camera),
-              title: Text('take_photo'.tr),
+              title: Text('Take Photo'),
               onTap: () {
                 Navigator.pop(context);
                 // Here you would implement camera functionality
                 // For now, just show a message
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('camera_feature_coming_soon'.tr)),
+                  SnackBar(content: Text('Camera feature coming soon')),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.photo_library),
-              title: Text('choose_from_gallery'.tr),
+              title: Text('Choose from Gallery'),
               onTap: () {
                 Navigator.pop(context);
                 // Here you would implement gallery selection
                 // For now, just show a message
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('gallery_feature_coming_soon'.tr)),
+                  SnackBar(content: Text('Gallery feature coming soon')),
                 );
               },
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// Show warning dialog for inappropriate content
+  Future<bool> _showProfanityWarningDialog(
+      ProfanityResult profanityResult) async {
+    return await showDialog<bool>(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => AlertDialog(
+            title: const Row(
+              children: [
+                Icon(Icons.warning, color: Colors.orange),
+                SizedBox(width: 8),
+                Text('Content Warning'),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Your review may contain inappropriate content. Please review your message before submitting.',
+                  style: TextStyle(fontSize: 16),
+                ),
+                const SizedBox(height: 16),
+                if (profanityResult.suggestions.isNotEmpty) ...[
+                  const Text(
+                    'Suggestions:',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  ...profanityResult.suggestions.map((suggestion) => Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('• '),
+                            Expanded(child: Text(suggestion)),
+                          ],
+                        ),
+                      )),
+                ],
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Edit Review'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Submit Anyway'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  /// Show dialog when content is blocked
+  void _showContentBlockedDialog(Map<String, dynamic> result) {
+    final profanityResult = result['profanityResult'] as ProfanityResult?;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        title: const Row(
+          children: [
+            Icon(Icons.block, color: Colors.red),
+            SizedBox(width: 8),
+            Text('Content Blocked'),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              result['error'] ??
+                  'Your review contains inappropriate content that cannot be posted.',
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 16),
+            if (profanityResult?.suggestions.isNotEmpty == true) ...[
+              const Text(
+                'Please revise your review:',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              ...profanityResult!.suggestions.map((suggestion) => Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('• '),
+                        Expanded(child: Text(suggestion)),
+                      ],
+                    ),
+                  )),
+            ],
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ThemeService.primaryColor,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Edit Review'),
+          ),
+        ],
       ),
     );
   }

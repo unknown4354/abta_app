@@ -9,6 +9,7 @@ import '../views/login/login_view_firebase.dart';
 import '../views/registration/registration_view_firebase.dart';
 import '../views/registration/dynamic_registration_view.dart';
 import '../views/profile/profile_view.dart';
+import '../views/profile/favorites_view.dart';
 import '../views/splash/splash_view.dart';
 import '../views/language/language_view.dart';
 import '../views/directory/directory_view.dart';
@@ -212,6 +213,15 @@ class AppPages {
     GetPage(
       name: AppRoutes.EDIT_PROFILE,
       page: () => _buildEditProfileView(),
+      middlewares: [
+        AuthGuard(),
+        ErrorHandlingMiddleware(),
+      ],
+    ),
+
+    GetPage(
+      name: AppRoutes.FAVORITES,
+      page: () => const FavoritesView(),
       middlewares: [
         AuthGuard(),
         ErrorHandlingMiddleware(),

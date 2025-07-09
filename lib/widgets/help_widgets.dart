@@ -384,7 +384,7 @@ class ErrorHelper extends StatelessWidget {
                   OutlinedButton.icon(
                     onPressed: onRetry,
                     icon: const Icon(Icons.refresh, size: 16),
-                    label: Text('try_again'.tr),
+                    label: Text('Try Again'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: theme.colorScheme.primary,
                     ),
@@ -394,7 +394,7 @@ class ErrorHelper extends StatelessWidget {
                   TextButton.icon(
                     onPressed: onHelp,
                     icon: const Icon(Icons.help, size: 16),
-                    label: Text('get_help'.tr),
+                    label: Text('Get Help'),
                   ),
               ],
             ),

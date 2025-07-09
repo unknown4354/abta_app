@@ -45,6 +45,11 @@ class UserFavoritesService extends GetxController {
       }
     } catch (e) {
       debugPrint('Error loading user favorites: $e');
+      // Don't show user error for favorites loading failure
+      // The app will work without favorites functionality
+      if (e.toString().contains('permission-denied')) {
+        debugPrint('Favorites permission issue - check Firestore rules');
+      }
     } finally {
       isLoading.value = false;
     }
@@ -52,14 +57,25 @@ class UserFavoritesService extends GetxController {
 
   /// Listen to like counts for all users
   void _listenToLikeCounts() {
-    _firestore.collection('user_likes').snapshots().listen((snapshot) {
-      final likeCounts = <String, int>{};
-      for (var doc in snapshot.docs) {
-        final data = doc.data();
-        likeCounts[doc.id] = data['likeCount'] ?? 0;
-      }
-      _userLikeCounts.assignAll(likeCounts);
-    });
+    _firestore.collection('user_likes').snapshots().listen(
+      (snapshot) {
+        try {
+          final likeCounts = <String, int>{};
+          for (var doc in snapshot.docs) {
+            final data = doc.data();
+            likeCounts[doc.id] = data['likeCount'] ?? 0;
+          }
+          _userLikeCounts.assignAll(likeCounts);
+        } catch (e) {
+          debugPrint('Error processing like counts snapshot: $e');
+        }
+      },
+      onError: (error) {
+        debugPrint('Error listening to like counts: $error');
+        // Don't show user-facing error for this background operation
+        // The app will continue to work without live like count updates
+      },
+    );
   }
 
   /// Check if a user is in favorites

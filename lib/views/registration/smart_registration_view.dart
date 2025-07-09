@@ -162,7 +162,7 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
     if (!hasRequiredImages) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${'please_upload'.tr} $missingImageField'),
+          content: Text('Please upload $missingImageField'),
           backgroundColor: Colors.red,
         ),
       );

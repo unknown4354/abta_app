@@ -1,7 +1,7 @@
 name: abta_app
 description: "ABTA - All Bharatiya Transport Association App - A comprehensive platform for India's transport industry"
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+5
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
@@ -45,7 +45,6 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^2.0.0
   flutter_launcher_icons: ^0.13.1
-  flutter_native_splash: ^2.3.5
 
 flutter:
   uses-material-design: true
@@ -63,18 +62,3 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/images/icon.png"
-
-# Configuration for flutter native splash
-flutter_native_splash:
-  color: "#FFFFFF"
-  image: assets/images/splash.png
-  color_dark: "#121212"
-  image_dark: assets/images/splash.png
-  android_gravity: center
-  ios_content_mode: center
-  web_image_mode: center
-  android_12:
-    image: assets/images/splash.png
-    icon_background_color: "#FFFFFF"
-    image_dark: assets/images/splash.png
-    icon_background_color_dark: "#121212"

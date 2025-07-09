@@ -262,7 +262,7 @@ class SecurityView extends StatelessWidget {
     final _confirmPasswordController = TextEditingController();
 
     return AlertDialog(
-      title: Text('change_password'.tr, style: TextStyle(color: textColor)),
+      title: Text('Change Password', style: TextStyle(color: textColor)),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -270,7 +270,7 @@ class SecurityView extends StatelessWidget {
             TextField(
               controller: _currentPasswordController,
               decoration: InputDecoration(
-                labelText: 'current_password'.tr,
+                labelText: 'Current Password',
                 border: const OutlineInputBorder(),
               ),
               obscureText: true,
@@ -279,7 +279,7 @@ class SecurityView extends StatelessWidget {
             TextField(
               controller: _newPasswordController,
               decoration: InputDecoration(
-                labelText: 'new_password'.tr,
+                labelText: 'New Password',
                 border: const OutlineInputBorder(),
               ),
               obscureText: true,
@@ -288,7 +288,7 @@ class SecurityView extends StatelessWidget {
             TextField(
               controller: _confirmPasswordController,
               decoration: InputDecoration(
-                labelText: 'confirm_new_password'.tr,
+                labelText: 'Confirm New Password',
                 border: const OutlineInputBorder(),
               ),
               obscureText: true,
@@ -299,7 +299,7 @@ class SecurityView extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => NavigationUtils.pop(context),
-          child: Text('cancel'.tr),
+                      child: Text('Cancel'),
         ),
         Obx(() => ElevatedButton(
               onPressed: profileService.isLoading.value
@@ -351,7 +351,7 @@ class SecurityView extends StatelessWidget {
                         strokeWidth: 2,
                       ),
                     )
-                  : Text('change_password'.tr),
+                  : Text('Change Password'),
             )),
       ],
     );
@@ -363,14 +363,14 @@ class SecurityView extends StatelessWidget {
     NavigationUtils.showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('delete_account'.tr),
+        title: Text('Delete Account'),
         content: const Text(
           'Are you sure you want to permanently delete your account? This action cannot be undone.',
         ),
         actions: [
           TextButton(
             onPressed: () => NavigationUtils.pop(context),
-            child: Text('cancel'.tr),
+            child: Text('Cancel'),
           ),
           Obx(() => TextButton(
                 onPressed: profileService.isLoading.value

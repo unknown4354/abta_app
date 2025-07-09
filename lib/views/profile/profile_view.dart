@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import '../../controllers/auth_controller_firebase.dart';
+import '../../routes/app_routes.dart';
 
 import '../../models/user_type.dart';
 import '../../services/navigation_service.dart';
@@ -87,7 +88,7 @@ class ProfileView extends StatelessWidget {
                   : IconButton(
                       icon: Icon(Icons.refresh),
                       onPressed: () => profileService.refreshProfile(),
-                      tooltip: 'refresh_profile_data'.tr,
+                      tooltip: 'Refresh profile data',
                     )),
             ],
           ),
@@ -196,10 +197,10 @@ class ProfileView extends StatelessWidget {
         // User Name
         Text(
           authController.userData.containsKey('displayName')
-              ? authController.userData['displayName'] ?? 'user'.tr
+              ? authController.userData['displayName'] ?? 'User'
               : (authController.userData.containsKey('name')
-                  ? authController.userData['name'] ?? 'user'.tr
-                  : 'user'.tr),
+                  ? authController.userData['name'] ?? 'User'
+                  : 'User'),
           style: theme.textTheme.titleLarge?.copyWith(
             // Changed from headlineSmall to titleLarge
             fontWeight: FontWeight.bold,
@@ -289,7 +290,7 @@ class ProfileView extends StatelessWidget {
                 ),
                 const SizedBox(width: 16),
                 Text(
-                  'account_details'.tr,
+                  'Account Details',
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w600,
                     color: theme.colorScheme.onSurface,
@@ -304,7 +305,7 @@ class ProfileView extends StatelessWidget {
             _buildStatItem(
               context,
               Icons.email_outlined,
-              'email'.tr,
+              'Email',
               authController.userData['email'] ?? 'Not provided',
               theme.colorScheme.secondary,
             ),
@@ -314,10 +315,10 @@ class ProfileView extends StatelessWidget {
             _buildStatItem(
               context,
               Icons.phone_outlined,
-              'phone'.tr,
+              'Phone',
               authController.userData['phone'] ??
                   authController.userData['phoneNumber'] ??
-                  'not_provided'.tr,
+                  'Not provided',
               theme.colorScheme.tertiary,
             ),
 
@@ -326,7 +327,7 @@ class ProfileView extends StatelessWidget {
             _buildStatItem(
               context,
               Icons.location_on_outlined,
-              'address'.tr,
+              'Address',
               _getDisplayAddress(authController.userData),
               theme.colorScheme.primary,
             ),
@@ -393,15 +394,15 @@ class ProfileView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'profile_actions'.tr,
+          'Profile Actions',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
         ),
         const SizedBox(height: 16),
         SimpleActionCard(
-          title: 'edit_profile'.tr,
-          description: 'update_personal_information'.tr,
+          title: 'Edit Profile',
+          description: 'Update your personal information',
           icon: Icons.edit_outlined,
           onTap: () {
             try {
@@ -409,7 +410,23 @@ class ProfileView extends StatelessWidget {
             } catch (e) {
               NavigationUtils.showErrorSnackBar(
                 context,
-                message: 'failed_to_open_edit_profile'.tr,
+                message: 'Failed to open edit profile',
+              );
+            }
+          },
+        ),
+        const SizedBox(height: 12),
+        SimpleActionCard(
+          title: 'My Favorites',
+          description: 'View and manage your liked profiles',
+          icon: Icons.favorite_outlined,
+          onTap: () {
+            try {
+              Get.toNamed(AppRoutes.FAVORITES);
+            } catch (e) {
+              NavigationUtils.showErrorSnackBar(
+                context,
+                message: 'Failed to open favorites',
               );
             }
           },
@@ -425,31 +442,31 @@ class ProfileView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'settings'.tr,
+          'Settings',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
         const SizedBox(height: 16),
         ActionCard(
-          title: 'notifications'.tr,
-          subtitle: 'manage_notification_preferences'.tr,
+          title: 'Notifications',
+          subtitle: 'Manage notification preferences',
           icon: Icons.notifications_outlined,
           iconColor: theme.colorScheme.secondary,
           onTap: () => Get.to(() => NotificationsView()),
         ),
         const SizedBox(height: 12),
         ActionCard(
-          title: 'security'.tr,
-          subtitle: 'password_security_settings'.tr,
+          title: 'Security',
+          subtitle: 'Password and security settings',
           icon: Icons.security_outlined,
           iconColor: theme.colorScheme.tertiary,
           onTap: () => Get.to(() => SecurityView()),
         ),
         const SizedBox(height: 12),
         ActionCard(
-          title: 'help_support'.tr,
-          subtitle: 'get_help_send_feedback'.tr,
+          title: 'Help & Support',
+          subtitle: 'Get help and send feedback',
           icon: Icons.help_outline,
           iconColor: theme.colorScheme.primary,
           onTap: () => NavigationService.to.toHelp(),
@@ -466,7 +483,7 @@ class ProfileView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'account'.tr,
+          'Account',
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -498,14 +515,14 @@ class ProfileView extends StatelessWidget {
               ),
             ),
             title: Text(
-              'logout'.tr,
+              'Logout',
               style: theme.textTheme.titleMedium?.copyWith(
                 color: theme.colorScheme.error,
                 fontWeight: FontWeight.w600,
               ),
             ),
             subtitle: Text(
-              'sign_out_of_your_account'.tr,
+              'Sign out of your account',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -515,12 +532,12 @@ class ProfileView extends StatelessWidget {
               final shouldLogout = await showDialog<bool>(
                 context: context,
                 builder: (context) => AlertDialog(
-                  title: Text('confirm_logout'.tr),
-                  content: Text('are_you_sure_you_want_to_logout'.tr),
+                  title: Text('Confirm Logout'),
+                  content: Text('Are you sure you want to logout?'),
                   actions: [
                     TextButton(
                       onPressed: () => Navigator.of(context).pop(false),
-                      child: Text('cancel'.tr),
+                      child: Text('Cancel'),
                     ),
                     ElevatedButton(
                       onPressed: () => Navigator.of(context).pop(true),
@@ -528,7 +545,7 @@ class ProfileView extends StatelessWidget {
                         backgroundColor: theme.colorScheme.error,
                         foregroundColor: Colors.white,
                       ),
-                      child: Text('logout'.tr),
+                      child: Text('Logout'),
                     ),
                   ],
                 ),
@@ -540,7 +557,7 @@ class ProfileView extends StatelessWidget {
                 } catch (e) {
                   NavigationUtils.showErrorSnackBar(
                     context,
-                    message: 'failed_to_logout'.tr,
+                    message: 'Failed to logout',
                   );
                 }
               }
@@ -611,7 +628,7 @@ class ProfileView extends StatelessWidget {
     }
 
     // If no address found, return appropriate message
-    return 'address_not_provided'.tr;
+    return 'Address not provided';
   }
 
   UserType _parseUserRole(String roleString) {

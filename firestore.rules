@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Production Security Rules - Properly restrict access
+    // Production Security Rules - Allow authenticated read access for search functionality
     
     // Helper functions for better security
     function isAuthenticated() {
@@ -12,31 +12,22 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
     
-    function isValidUserData() {
-      return request.resource.data.keys().hasAll(['name', 'phoneNumber', 'userType']) &&
-             request.resource.data.name is string &&
-             request.resource.data.phoneNumber is string &&
-             request.resource.data.userType is string;
-    }
+
     
-    // Users collection - Secure access only to own data
+    // Users collection - Allow authenticated users to read for search functionality
     match /users/{userId} {
-      // Allow reading own user data
-      allow read: if isOwner(userId);
+      // Allow authenticated users to read any user for search/directory functionality
+      allow read: if isAuthenticated();
       
-      // Allow creating new user during registration (with validation)
+      // Allow creating new user during registration - more permissive for new user creation
       allow create: if isAuthenticated() && 
-                   isOwner(userId) && 
-                   isValidUserData();
+                   isOwner(userId);
       
-      // Allow updating own user data (with validation)
+      // Allow updating own user data (with validation) - more flexible for profile updates
       allow update: if isOwner(userId) && 
-                   isValidUserData() &&
-                   // Prevent changing critical fields
-                   request.resource.data.diff(resource.data).affectedKeys()
-                     .hasAll(['name', 'email', 'profilePhotoUrl', 'address', 'city', 'state', 'pincode', 'experience', 'languages', 'alternatePhone', 'whatsappNumber']) == false ||
-                   request.resource.data.diff(resource.data).affectedKeys()
-                     .hasAny(['id', 'phoneNumber', 'createdAt']) == false;
+                   isAuthenticated() &&
+                   // Prevent changing critical system fields
+                   (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'uid', 'createdAt']));
       
       // Prevent deletion of user accounts (data retention policy)
       allow delete: if false;
@@ -54,28 +45,32 @@ service cloud.firestore {
       allow delete: if false;
     }
     
-    // Role-specific collections for efficient queries
+    // Role-specific collections for efficient queries - ALLOW AUTHENTICATED READ ACCESS
     match /drivers/{userId} {
       allow read: if isAuthenticated();
-      allow write: if isOwner(userId) && isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isOwner(userId) && isAuthenticated();
       allow delete: if false;
     }
     
     match /fleet_owners/{userId} {
       allow read: if isAuthenticated();
-      allow write: if isOwner(userId) && isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isOwner(userId) && isAuthenticated();
       allow delete: if false;
     }
     
     match /brokers/{userId} {
       allow read: if isAuthenticated();
-      allow write: if isOwner(userId) && isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isOwner(userId) && isAuthenticated();
       allow delete: if false;
     }
     
     match /transporters/{userId} {
       allow read: if isAuthenticated();
-      allow write: if isOwner(userId) && isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId);
+      allow update: if isOwner(userId) && isAuthenticated();
       allow delete: if false;
     }
     
@@ -98,16 +93,18 @@ service cloud.firestore {
       // Allow reading all reviews (public information)
       allow read: if isAuthenticated();
       
-      // Allow creating reviews only for authenticated users
+      // Allow creating reviews only for authenticated users (prevent self-reviews)
       allow create: if isAuthenticated() && 
                    request.resource.data.reviewerId == request.auth.uid &&
-                   request.resource.data.keys().hasAll(['reviewerId', 'reviewedUserId', 'rating', 'comment']) &&
+                   request.resource.data.reviewerId != request.resource.data.revieweeId &&
+                   request.resource.data.keys().hasAll(['reviewerId', 'revieweeId', 'rating', 'comment']) &&
                    request.resource.data.rating is number &&
                    request.resource.data.rating >= 1 && request.resource.data.rating <= 5;
       
-      // Allow updating only own reviews
+      // Allow updating only own reviews (ensure no self-review)
       allow update: if isAuthenticated() && 
-                   resource.data.reviewerId == request.auth.uid;
+                   resource.data.reviewerId == request.auth.uid &&
+                   request.resource.data.reviewerId != request.resource.data.revieweeId;
       
       // Prevent deletion of reviews (data integrity)
       allow delete: if false;
@@ -139,7 +136,33 @@ service cloud.firestore {
       allow write: if false;
     }
     
-    // Deny all other operations by default
+    // User favorites - Allow users to manage their own favorites
+    match /user_favorites/{userId} {
+      // Allow users to read and write only their own favorites
+      allow read: if isAuthenticated() && isOwner(userId);
+      allow write: if isAuthenticated() && isOwner(userId);
+      allow delete: if isAuthenticated() && isOwner(userId);
+    }
+    
+    // User likes - Allow authenticated users to read, but restrict writes
+    match /user_likes/{userId} {
+      // Allow authenticated users to read like counts (public information)
+      allow read: if isAuthenticated();
+      
+      // Allow authenticated users to update like counts and liked_by arrays
+      allow write: if isAuthenticated() && 
+                  (request.resource.data.keys().hasAny(['likeCount', 'likedBy', 'lastUpdated']) &&
+                  (request.resource.data.get('likeCount', 0) is number) &&
+                  (request.resource.data.get('likeCount', 0) >= 0));
+      
+      // Allow creation of like records
+      allow create: if isAuthenticated();
+      
+      // Prevent deletion of like records (data integrity)
+      allow delete: if false;
+    }
+    
+    // Default deny rule (this should be at the end)
     match /{document=**} {
       allow read, write: if false;
     }

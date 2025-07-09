@@ -5,6 +5,7 @@ import '../models/review_model.dart';
 import 'firebase_service.dart';
 import 'firebase_auth_service.dart';
 import 'user_database_service.dart';
+import 'profanity_filter_service.dart';
 
 class ReviewService extends GetxController {
   static ReviewService get to => Get.find();
@@ -12,14 +13,21 @@ class ReviewService extends GetxController {
   final FirebaseService _firebaseService = Get.find<FirebaseService>();
   final FirebaseAuthService _authService = Get.find<FirebaseAuthService>();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final ProfanityFilterService _profanityFilter =
+      Get.find<ProfanityFilterService>();
 
   // Observable variables
   final RxBool isLoading = false.obs;
   final RxList<Review> reviews = <Review>[].obs;
   final Rx<ReviewStats?> reviewStats = Rx<ReviewStats?>(null);
 
+  // Check review content for profanity and inappropriate content
+  ProfanityResult checkReviewContent(String comment) {
+    return _profanityFilter.checkProfanity(comment);
+  }
+
   // Submit a new review
-  Future<bool> submitReview({
+  Future<Map<String, dynamic>> submitReview({
     required String revieweeId,
     required double rating,
     required String comment,
@@ -43,7 +51,64 @@ class ReviewService extends GetxController {
       }
 
       if (reviewerId == null) {
-        throw Exception('User not authenticated');
+        return {
+          'success': false,
+          'error': 'User not authenticated',
+          'errorType': 'authentication'
+        };
+      }
+
+      // Prevent self-reviews - critical security check
+      if (reviewerId == revieweeId) {
+        return {
+          'success': false,
+          'error': 'You cannot review yourself',
+          'errorType': 'self_review'
+        };
+      }
+
+      // Additional protection against self-review with different ID formats
+      final userIdVariants = [
+        revieweeId,
+        userData['id'],
+        userData['uid'],
+        userData['userId']
+      ].where((id) => id != null).toSet();
+
+      if (userIdVariants.contains(reviewerId)) {
+        return {
+          'success': false,
+          'error': 'You cannot review yourself',
+          'errorType': 'self_review'
+        };
+      }
+
+      // Use canReviewUser method for additional validation
+      if (!canReviewUser(revieweeId)) {
+        return {
+          'success': false,
+          'error': 'You are not allowed to review this user',
+          'errorType': 'permission_denied'
+        };
+      }
+
+      // Check comment for profanity and inappropriate content
+      final profanityResult = _profanityFilter.checkProfanity(comment);
+
+      if (_profanityFilter.shouldBlockContent(profanityResult)) {
+        return {
+          'success': false,
+          'error': _profanityFilter.getUserMessage(profanityResult),
+          'errorType': 'content_blocked',
+          'profanityResult': profanityResult,
+          'suggestions': profanityResult.suggestions,
+        };
+      }
+
+      // If content needs warning but isn't blocked, clean it
+      String finalComment = comment;
+      if (!profanityResult.isClean) {
+        finalComment = _profanityFilter.cleanText(comment);
       }
 
       final reviewId = _firestore.collection('reviews').doc().id;
@@ -57,7 +122,7 @@ class ReviewService extends GetxController {
         reviewerImageUrl:
             userData['photoURL'] ?? userData['profilePhotoUrl'] ?? '',
         rating: rating,
-        comment: comment,
+        comment: finalComment,
         tags: tags,
         imageUrl: imageUrl,
         createdAt: DateTime.now(),
@@ -74,10 +139,20 @@ class ReviewService extends GetxController {
       // Update user's overall rating
       await _updateUserRating(revieweeId);
 
-      return true;
+      return {
+        'success': true,
+        'review': review,
+        'profanityResult': profanityResult,
+        'wasContentCleaned': !profanityResult.isClean,
+        'message': 'Review submitted successfully!'
+      };
     } catch (e) {
       debugPrint('Error submitting review: $e');
-      return false;
+      return {
+        'success': false,
+        'error': 'Failed to submit review: ${e.toString()}',
+        'errorType': 'submission_error'
+      };
     } finally {
       isLoading.value = false;
     }
@@ -321,9 +396,29 @@ class ReviewService extends GetxController {
     debugPrint(
         '🔍 canReviewUser - userData: ${userData['name']} (${userData['isDevelopmentUser']})');
 
-    if (currentUserId == null || currentUserId == userId) {
+    // Cannot review if not authenticated
+    if (currentUserId == null) {
+      debugPrint('🔍 canReviewUser - Cannot review: user not authenticated');
+      return false;
+    }
+
+    // Cannot review yourself - primary check
+    if (currentUserId == userId) {
+      debugPrint('🔍 canReviewUser - Cannot review: attempting to review self');
+      return false;
+    }
+
+    // Additional check for edge cases - ensure IDs are not equivalent in any form
+    final userIdVariants = [
+      userId,
+      userData['id'],
+      userData['uid'],
+      userData['userId']
+    ].where((id) => id != null).toSet();
+
+    if (userIdVariants.contains(currentUserId)) {
       debugPrint(
-          '🔍 canReviewUser - Cannot review: user not authenticated or same user');
+          '🔍 canReviewUser - Cannot review: self-review detected (variant check)');
       return false;
     }
 

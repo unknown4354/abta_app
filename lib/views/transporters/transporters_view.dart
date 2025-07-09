@@ -8,10 +8,10 @@ class TransportersView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('transporters'.tr),
+        title: Text('Transporters'),
       ),
       body: Center(
-        child: Text('transporters_coming_soon'.tr),
+        child: Text('Transporters features coming soon'),
       ),
     );
   }

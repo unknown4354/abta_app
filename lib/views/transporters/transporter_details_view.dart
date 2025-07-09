@@ -6,6 +6,7 @@ import '../../controllers/theme_service.dart';
 import '../../services/navigation_service.dart';
 import '../../services/review_service.dart';
 import '../../widgets/review_widgets.dart';
+import '../../utils/security_utils.dart';
 
 class TransporterDetailsView extends StatelessWidget {
   const TransporterDetailsView({Key? key}) : super(key: key);
@@ -291,14 +292,14 @@ class TransporterDetailsView extends StatelessWidget {
                   _buildInfoRow(
                     icon: Icons.domain_verification,
                     label: 'GST Number / Enrollment ID',
-                    value: data['gstNumber'],
+                    value: SecurityUtils.maskIdNumber(data['gstNumber']),
                   ),
                 if (data['panNumber'] != null &&
                     data['panNumber'].toString().isNotEmpty)
                   _buildInfoRow(
                     icon: Icons.credit_card,
                     label: 'PAN Number',
-                    value: data['panNumber'],
+                    value: SecurityUtils.maskIdNumber(data['panNumber']),
                   ),
                 if (data['businessAddress'] != null &&
                     data['businessAddress'].toString().isNotEmpty)
@@ -729,7 +730,7 @@ class TransporterDetailsView extends StatelessWidget {
           child: OutlinedButton.icon(
             onPressed: () => _reportTransporter(data),
             icon: const Icon(Icons.report),
-            label: Text('report_issue'.tr),
+            label: Text('Report Issue'),
             style: OutlinedButton.styleFrom(
               foregroundColor: Colors.red,
               side: const BorderSide(color: Colors.red),

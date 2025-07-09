@@ -73,7 +73,7 @@ class VerifiedTransporterView extends StatelessWidget {
                       colorText: Colors.amber[800],
                     );
                   },
-                  child: Text('explore_features'.tr),
+                  child: Text('Explore Features'),
                 ),
               ],
             ),
