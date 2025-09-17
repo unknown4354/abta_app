@@ -112,7 +112,8 @@ class ProfileView extends StatelessWidget {
 
                 // Account Section
                 _buildAccountSection(context, authController),
-                const SizedBox(height: 100), // Bottom padding
+                // Bottom safe area padding
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 100),
               ]),
             ),
           ),

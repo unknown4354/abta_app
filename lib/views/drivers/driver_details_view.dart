@@ -81,7 +81,8 @@ class DriverDetailsView extends StatelessWidget {
                 userName: driverData['name'] ?? 'Unknown Driver',
               ),
             ),
-            const SizedBox(height: 24),
+            // Bottom safe area padding
+            SizedBox(height: MediaQuery.of(context).padding.bottom + 24),
           ],
         ),
       ),
@@ -409,7 +410,8 @@ class DriverDetailsView extends StatelessWidget {
                   _buildInfoRow(
                     icon: Icons.credit_card,
                     label: 'Aadhaar Number',
-                    value: SecurityUtils.maskIdNumberFormatted(data['aadhaarNumber']),
+                    value: SecurityUtils.maskIdNumberFormatted(
+                        data['aadhaarNumber']),
                   ),
                 if (data['panNumber'] != null &&
                     data['panNumber'].toString().isNotEmpty)
@@ -802,8 +804,7 @@ class DriverDetailsView extends StatelessWidget {
   void _makePhoneCall(String? phone) {
     if (phone != null && phone != 'Not provided' && phone.isNotEmpty) {
       try {
-        final uri = Uri.parse('tel:$phone');
-        // In a real app, you would use url_launcher: launchUrl(uri);
+        // In a real app, you would use url_launcher with Uri.parse('tel:$phone')
         NavigationService.to.showSnackBar(
           message: 'Opening phone app to call $phone',
           type: SnackBarType.info,
@@ -825,8 +826,7 @@ class DriverDetailsView extends StatelessWidget {
   void _sendEmail(String? email) {
     if (email != null && email != 'Not provided' && email.isNotEmpty) {
       try {
-        final uri = Uri.parse('mailto:$email');
-        // In a real app, you would use url_launcher: launchUrl(uri);
+        // In a real app, you would use url_launcher with Uri.parse('mailto:$email')
         NavigationService.to.showSnackBar(
           message: 'Opening email app to send email to $email',
           type: SnackBarType.info,
@@ -848,12 +848,10 @@ class DriverDetailsView extends StatelessWidget {
   void _openWhatsApp(String? phone) {
     if (phone != null && phone != 'Not provided' && phone.isNotEmpty) {
       try {
-        // Remove any non-digit characters except +
-        final cleanPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
-        final message = Uri.encodeComponent(
-            'Hi, I found your contact through ABTA Directory. I\'m interested in your driving services.');
-        final uri = Uri.parse('https://wa.me/$cleanPhone?text=$message');
-        // In a real app, you would use url_launcher: launchUrl(uri);
+        // In a real app, you would clean phone and create WhatsApp URI:
+        // final cleanPhone = phone.replaceAll(RegExp(r'[^\d+]'), '');
+        // final message = Uri.encodeComponent('Hi, I found your contact through ABTA Directory...');
+        // url_launcher: launchUrl(Uri.parse('https://wa.me/$cleanPhone?text=$message'))
         NavigationService.to.showSnackBar(
           message: 'Opening WhatsApp to contact $phone',
           type: SnackBarType.info,
@@ -870,10 +868,6 @@ class DriverDetailsView extends StatelessWidget {
         type: SnackBarType.warning,
       );
     }
-  }
-
-  void _sendMessage(Map<String, dynamic> data) {
-    _openWhatsApp(data['phone']);
   }
 
   String _getLanguagesText(Map<String, dynamic> data) {

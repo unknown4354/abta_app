@@ -48,8 +48,9 @@ class ReviewsSection extends StatelessWidget {
   }
 
   Widget _buildReviewsHeader(ReviewService reviewService) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           'Reviews & Ratings',
@@ -62,7 +63,6 @@ class ReviewsSection extends StatelessWidget {
         Obx(() {
           final canReview = reviewService.canReviewUser(userId);
           final userData = Get.find<FirebaseAuthService>().currentUserData;
-          final isAuthenticated = userData.isNotEmpty;
 
           // Get current user ID for comparison
           final currentUserId = userData['uid'] ?? userData['id'];
@@ -70,17 +70,20 @@ class ReviewsSection extends StatelessWidget {
 
           // Only show review button if user can review (not own profile and authenticated)
           return (canReview && !isOwnProfile)
-              ? ElevatedButton.icon(
-                  onPressed: () => _showReviewDialog(reviewService),
-                  icon: const Icon(Icons.rate_review, size: 18),
-                  label: Text('Write Review'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: ThemeService.primaryColor,
-                    foregroundColor: Colors.white,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: ElevatedButton.icon(
+                    onPressed: () => _showReviewDialog(reviewService),
+                    icon: const Icon(Icons.rate_review, size: 18),
+                    label: Text('Write Review'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ThemeService.primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
                 )

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../services/navigation_service.dart';
 import '../../models/user_type.dart';
 import '../../widgets/user_friendly_card.dart';
+import '../../utils/responsive_utils.dart';
 
 class HomeView extends StatefulWidget {
   const HomeView({Key? key}) : super(key: key);
@@ -17,19 +18,24 @@ class _HomeViewState extends State<HomeView> {
     debugPrint(logMessage);
     try {
       // Use Get.toNamed for more reliable navigation with auto-load enabled
-      Get.toNamed('/search', arguments: {
-        'userType': userType,
-        'fromHome': true, // Enable auto-loading for home tile navigation
-      });
+      Get.toNamed(
+        '/search',
+        arguments: {
+          'userType': userType,
+          'fromHome': true, // Enable auto-loading for home tile navigation
+        },
+      );
     } catch (e) {
       debugPrint('Navigation error: $e');
       // Fallback navigation
       try {
         final navigationService = Get.find<NavigationService>();
-        navigationService.toUnifiedSearch(arguments: {
-          'userType': userType,
-          'fromHome': true, // Enable auto-loading for home tile navigation
-        });
+        navigationService.toUnifiedSearch(
+          arguments: {
+            'userType': userType,
+            'fromHome': true, // Enable auto-loading for home tile navigation
+          },
+        );
       } catch (fallbackError) {
         debugPrint('Fallback navigation error: $fallbackError');
       }
@@ -56,24 +62,46 @@ class _HomeViewState extends State<HomeView> {
           children: [
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
+                padding: context.responsivePadding(
+                  mobile: 16,
+                  tablet: 20,
+                  desktop: 24,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Welcome section
                     _buildWelcomeSection(theme),
 
-                    const SizedBox(height: 24),
+                    SizedBox(
+                      height: context.responsiveSpacing(
+                        mobile: 20,
+                        tablet: 24,
+                        desktop: 32,
+                      ),
+                    ),
 
                     // How to use guide
                     _buildUsageGuide(theme),
 
-                    const SizedBox(height: 24),
+                    SizedBox(
+                      height: context.responsiveSpacing(
+                        mobile: 20,
+                        tablet: 24,
+                        desktop: 32,
+                      ),
+                    ),
 
                     // Service tiles
                     _buildServiceTiles(context, theme),
 
-                    const SizedBox(height: 100), // Space for bottom nav
+                    SizedBox(
+                      height: context.responsiveSpacing(
+                        mobile: 80,
+                        tablet: 100,
+                        desktop: 120,
+                      ),
+                    ), // Space for bottom nav
                   ],
                 ),
               ),
@@ -91,77 +119,111 @@ class _HomeViewState extends State<HomeView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              '👋 ',
-              style: TextStyle(fontSize: 32),
-            ),
-            Text(
-              'welcome'.tr,
-              style: theme.textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-                color: theme.colorScheme.onBackground,
-                fontSize: 28,
-              ),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return Row(
+              children: [
+                Text(
+                  '👋 ',
+                  style: TextStyle(fontSize: context.responsiveFontSize(32)),
+                ),
+                Expanded(
+                  child: Text(
+                    'welcome'.tr,
+                    style: context.responsiveTextStyle(
+                      theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: theme.colorScheme.onBackground,
+                        fontSize: context.responsiveFontSize(28),
+                      ),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                  ),
+                ),
+              ],
+            );
+          },
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: context.responsiveSpacing()),
         Text(
-                              'Find reliable transport services in your area',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w600,
-            color: theme.colorScheme.onBackground,
+          'Find reliable transport services in your area',
+          style: context.responsiveTextStyle(
+            theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: theme.colorScheme.onBackground,
+            ),
           ),
+          overflow: TextOverflow.visible,
+          softWrap: true,
         ),
       ],
     );
   }
 
   Widget _buildUsageGuide(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.primary.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.lightbulb,
-            color: theme.colorScheme.primary,
-            size: 28,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          padding: context.responsivePadding(
+            mobile: 16,
+            tablet: 20,
+            desktop: 24,
           ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                                              'How to Use App',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.primary,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                                  Text(
-                    'Choose your service type from the menu below to find verified professionals in your area',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                ),
-              ],
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+            borderRadius: context.responsiveBorderRadius(),
+            border: Border.all(
+              color: theme.colorScheme.primary.withOpacity(0.3),
+              width: 1,
             ),
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.lightbulb,
+                color: theme.colorScheme.primary,
+                size: context.responsiveIconSize(28),
+              ),
+              SizedBox(width: context.responsiveSpacing()),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'How to Use App',
+                      style: context.responsiveTextStyle(
+                        theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      height: context.responsiveSpacing(
+                        mobile: 4,
+                        tablet: 6,
+                        desktop: 8,
+                      ),
+                    ),
+                    Text(
+                      'Choose your service type from the menu below to find verified professionals in your area',
+                      style: context.responsiveTextStyle(
+                        theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          height: 1.4,
+                        ),
+                      ),
+                      overflow: TextOverflow.visible,
+                      softWrap: true,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -201,35 +263,41 @@ class _HomeViewState extends State<HomeView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-                            'What do you need?',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onBackground,
-            fontSize: 22,
+          'What do you need?',
+          style: context.responsiveTextStyle(
+            theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w700,
+              color: theme.colorScheme.onBackground,
+              fontSize: context.responsiveFontSize(22),
+            ),
           ),
         ),
-        const SizedBox(height: 16),
+        SizedBox(height: context.responsiveSpacing()),
         ...services
-            .map((service) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _buildServiceCard(
-                    theme: theme,
-                    title: (service['title'] as String).tr,
-                    subtitle: (service['subtitle'] as String).tr,
-                    icon: service['icon'] as IconData,
-                    iconColor: service['color'] as Color,
-                    onTap: () => _navigateToSearch(
-                      service['userType'] as UserType,
-                      '${(service['title'] as String).tr} card tapped',
-                    ),
+            .map(
+              (service) => Padding(
+                padding: EdgeInsets.only(bottom: context.responsiveSpacing()),
+                child: _buildServiceCard(
+                  context: context,
+                  theme: theme,
+                  title: (service['title'] as String).tr,
+                  subtitle: (service['subtitle'] as String).tr,
+                  icon: service['icon'] as IconData,
+                  iconColor: service['color'] as Color,
+                  onTap: () => _navigateToSearch(
+                    service['userType'] as UserType,
+                    '${(service['title'] as String).tr} card tapped',
                   ),
-                ))
+                ),
+              ),
+            )
             .toList(),
       ],
     );
   }
 
   Widget _buildServiceCard({
+    required BuildContext context,
     required ThemeData theme,
     required String title,
     required String subtitle,
@@ -238,51 +306,97 @@ class _HomeViewState extends State<HomeView> {
     required VoidCallback onTap,
   }) {
     return Card(
-      elevation: 2,
+      elevation: ResponsiveUtils.getResponsiveElevation(context),
+      shape: RoundedRectangleBorder(
+        borderRadius: context.responsiveBorderRadius(),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(20),
+        borderRadius: context.responsiveBorderRadius(),
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: context.responsiveButtonHeight(
+              mobile: 80,
+              tablet: 90,
+              desktop: 100,
+            ),
+          ),
+          padding: context.responsivePadding(
+            mobile: 16,
+            tablet: 20,
+            desktop: 24,
+          ),
           child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: EdgeInsets.all(
+                  context.responsiveSpacing(
+                    mobile: 10,
+                    tablet: 12,
+                    desktop: 14,
+                  ),
+                ),
                 decoration: BoxDecoration(
                   color: iconColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.responsiveBorderRadius(
+                    mobile: 10,
+                    tablet: 12,
+                    desktop: 14,
+                  ),
                 ),
                 child: Icon(
                   icon,
                   color: iconColor,
-                  size: 28,
+                  size: context.responsiveIconSize(28),
                 ),
               ),
-              const SizedBox(width: 16),
+              SizedBox(width: context.responsiveSpacing()),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                      style: context.responsiveTextStyle(
+                        theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
+                    ),
+                    SizedBox(
+                      height: context.responsiveSpacing(
+                        mobile: 2,
+                        tablet: 4,
+                        desktop: 6,
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
                       subtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: context.responsiveTextStyle(
+                        theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
+                      overflow: TextOverflow.ellipsis,
+                      maxLines: 2,
                     ),
                   ],
+                ),
+              ),
+              SizedBox(
+                width: context.responsiveSpacing(
+                  mobile: 8,
+                  tablet: 12,
+                  desktop: 16,
                 ),
               ),
               Icon(
                 Icons.arrow_forward_ios,
                 color: theme.colorScheme.onSurfaceVariant,
-                size: 16,
+                size: context.responsiveIconSize(16),
               ),
             ],
           ),

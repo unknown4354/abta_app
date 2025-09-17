@@ -4,7 +4,6 @@ import '../../controllers/theme_controller.dart';
 import '../../controllers/theme_service.dart';
 import '../../controllers/language_controller.dart';
 import '../../services/settings_service.dart';
-import '../../routes/app_routes.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({Key? key}) : super(key: key);
@@ -97,6 +96,8 @@ class SettingsView extends StatelessWidget {
               _buildAppSection(context),
               const SizedBox(height: 24),
               _buildLogoutSection(context),
+              // Bottom safe area padding
+              SizedBox(height: MediaQuery.of(context).padding.bottom + 24),
             ],
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../services/firebase_auth_service.dart';
 import '../utils/navigation_utils.dart';
+import '../utils/firebase_error_handler.dart';
 import '../models/user_type.dart';
 import '../routes/app_routes.dart';
 
@@ -210,30 +211,26 @@ class AuthControllerFirebase extends GetxController {
         verificationFailed: (FirebaseAuthException e) async {
           _hideLoading();
 
-          // Handle specific Firebase auth errors
-          String errorMessage;
-          switch (e.code) {
-            case 'rate-limit-exceeded':
-              errorMessage =
-                  'Too many attempts. Please wait 30 minutes before trying again.';
-              break;
-            case 'invalid-phone-number':
-              errorMessage = 'Please enter a valid phone number';
-              break;
-            case 'verification-cancelled':
-              errorMessage = 'Verification was cancelled. Please try again.';
-              break;
-            case 'network-error':
-              errorMessage = 'Network error. Please check your connection.';
-              break;
-            default:
-              errorMessage =
-                  e.message ?? 'Verification failed. Please try again.';
-          }
+          // Use enhanced error handler for comprehensive error messages
+          final errorMessage = FirebaseErrorHandler.getErrorMessage(e);
+          final severity = FirebaseErrorHandler.getErrorSeverity(e);
+          final suggestedAction = FirebaseErrorHandler.getSuggestedAction(e);
 
-          NavigationUtils.showErrorSnackBar(
+          // Log error details for debugging
+          debugPrint('Firebase Auth Error: ${e.code} - ${e.message}');
+          debugPrint('User-friendly message: $errorMessage');
+          debugPrint('Error severity: $severity');
+          debugPrint('Suggested action: $suggestedAction');
+
+          // Show enhanced error with appropriate styling based on severity
+          NavigationUtils.showEnhancedErrorSnackBar(
             Get.context!,
             message: errorMessage,
+            severity: severity,
+            suggestedAction: suggestedAction,
+            onRetry: FirebaseErrorHandler.isRetryableError(e)
+                ? () => sendOTP(cleanPhone)
+                : null,
           );
         },
         codeSent: (String verificationId, int? resendToken) async {
@@ -254,9 +251,45 @@ class AuthControllerFirebase extends GetxController {
       );
     } catch (e) {
       _hideLoading();
-      NavigationUtils.showErrorSnackBar(
+
+      String errorMessage;
+      if (e is FirebaseAuthException) {
+        // Use enhanced error handler for Firebase Auth exceptions
+        errorMessage = FirebaseErrorHandler.getErrorMessage(e);
+        final severity = FirebaseErrorHandler.getErrorSeverity(e);
+
+        debugPrint('Firebase Auth Error: ${e.code} - ${e.message}');
+        debugPrint('User-friendly message: $errorMessage');
+        debugPrint('Error severity: $severity');
+
+        // For critical errors, show additional guidance
+        if (severity == ErrorSeverity.critical) {
+          Future.delayed(const Duration(seconds: 2), () {
+            NavigationUtils.showErrorSnackBar(
+              Get.context!,
+              message: 'Please contact support if this issue persists.',
+            );
+          });
+        }
+      } else {
+        // Handle non-Firebase exceptions
+        errorMessage = e.toString().replaceAll('Exception: ', '');
+        if (errorMessage.isEmpty) {
+          errorMessage = 'An unexpected error occurred. Please try again.';
+        }
+      }
+
+      // Show enhanced error with retry option for retryable errors
+      NavigationUtils.showEnhancedErrorSnackBar(
         Get.context!,
-        message: e.toString(),
+        message: errorMessage,
+        severity: e is FirebaseAuthException
+            ? FirebaseErrorHandler.getErrorSeverity(e)
+            : ErrorSeverity.error,
+        onRetry: e is FirebaseAuthException &&
+                FirebaseErrorHandler.isRetryableError(e)
+            ? () => _retrySendOTP()
+            : null,
       );
     }
   }
@@ -303,10 +336,44 @@ class AuthControllerFirebase extends GetxController {
       }
     } catch (e) {
       _hideLoading();
-      NavigationUtils.showErrorSnackBar(
-        Get.context!,
-        message: e.toString(),
-      );
+      
+      String errorMessage;
+      if (e is FirebaseAuthException) {
+        // Use enhanced error handler for Firebase Auth exceptions
+        errorMessage = FirebaseErrorHandler.getErrorMessage(e);
+        final severity = FirebaseErrorHandler.getErrorSeverity(e);
+        
+        debugPrint('Firebase Auth Error: ${e.code} - ${e.message}');
+        debugPrint('User-friendly message: $errorMessage');
+        debugPrint('Error severity: $severity');
+        
+        // Show enhanced error with retry option for retryable errors
+        NavigationUtils.showEnhancedErrorSnackBar(
+          Get.context!,
+          message: errorMessage,
+          severity: severity,
+          onRetry: FirebaseErrorHandler.isRetryableError(e) ? () => verifyOTP(otp) : null,
+        );
+      } else {
+        // Handle non-Firebase exceptions
+        errorMessage = e.toString().replaceAll('Exception: ', '');
+        if (errorMessage.isEmpty) {
+          errorMessage = 'An unexpected error occurred. Please try again.';
+        }
+        
+        NavigationUtils.showEnhancedErrorSnackBar(
+          Get.context!,
+          message: errorMessage,
+          severity: ErrorSeverity.error,
+        );
+      }
+    }
+  }
+
+  // Retry sending OTP
+  Future<void> _retrySendOTP() async {
+    if (_currentPhoneNumber.value.isNotEmpty) {
+      await sendOTP(_currentPhoneNumber.value);
     }
   }
 

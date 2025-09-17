@@ -38,178 +38,188 @@ class _RateReviewDialogState extends State<RateReviewDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.all(24),
       backgroundColor: ThemeService.cardColor,
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+          maxWidth: MediaQuery.of(context).size.width - 48,
+        ),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(width: 24),
-                Text(
-                  'Rate & Review',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 24,
-                    color: ThemeService.textColor,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Text(
-                    'Cancel',
-                    style: TextStyle(
-                        color: ThemeService.primaryColor, fontSize: 16),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // Star rating
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                5,
-                (i) => IconButton(
-                  icon: Icon(
-                    Icons.star,
-                    color: i < _rating
-                        ? Colors.amber
-                        : ThemeService.isDarkMode
-                            ? Colors.grey.shade700
-                            : Colors.grey.shade300,
-                    size: 36,
-                  ),
-                  onPressed: () => setState(() => _rating = i + 1),
-                  splashRadius: 20,
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Feedback box
-            Container(
-              decoration: BoxDecoration(
-                border: Border.all(color: ThemeService.dividerColor),
-                borderRadius: BorderRadius.circular(16),
-                color: ThemeService.isDarkMode
-                    ? Colors.grey.shade800
-                    : Colors.white,
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: TextField(
-                controller: _controller,
-                minLines: 3,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  hintText: 'Write your feedback (optional)',
-                  hintStyle: TextStyle(
-                    color: ThemeService.isDarkMode
-                        ? Colors.grey.shade500
-                        : Colors.grey.shade600,
-                  ),
-                ),
-                style: TextStyle(color: ThemeService.textColor),
-              ),
-            ),
-            const SizedBox(height: 12),
-            // Tags
-            Wrap(
-              spacing: 10,
-              children: _tags
-                  .map(
-                    (tag) => ChoiceChip(
-                      label: Text(tag),
-                      selected: _selectedTags.contains(tag),
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            _selectedTags.add(tag);
-                          } else {
-                            _selectedTags.remove(tag);
-                          }
-                        });
-                      },
-                      selectedColor: ThemeService.primaryColor.withOpacity(0.2),
-                      backgroundColor: ThemeService.cardColor,
-                      labelStyle: TextStyle(
-                        color: _selectedTags.contains(tag)
-                            ? ThemeService.primaryColor
-                            : ThemeService.textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        side: BorderSide(color: ThemeService.dividerColor),
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-            const SizedBox(height: 16),
-            // Upload image
-            GestureDetector(
-              onTap: () {
-                // Image picker implementation
-                _showImagePickerOptions(context);
-              },
-              child: Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  border: Border.all(color: ThemeService.dividerColor),
-                  borderRadius: BorderRadius.circular(16),
-                  color: ThemeService.isDarkMode
-                      ? Colors.grey.shade800
-                      : Colors.grey.shade50,
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Icon(
-                      Icons.upload,
-                      size: 32,
-                      color: ThemeService.isDarkMode
-                          ? Colors.grey.shade500
-                          : Colors.grey.shade600,
-                    ),
-                    const SizedBox(height: 4),
+                    const SizedBox(width: 24),
                     Text(
-                      'Upload Image',
+                      'Rate & Review',
                       style: TextStyle(
-                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 24,
+                        color: ThemeService.textColor,
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Text(
+                        'Cancel',
+                        style: TextStyle(
+                            color: ThemeService.primaryColor, fontSize: 16),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                // Star rating
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    5,
+                    (i) => IconButton(
+                      icon: Icon(
+                        Icons.star,
+                        color: i < _rating
+                            ? Colors.amber
+                            : ThemeService.isDarkMode
+                                ? Colors.grey.shade700
+                                : Colors.grey.shade300,
+                        size: 36,
+                      ),
+                      onPressed: () => setState(() => _rating = i + 1),
+                      splashRadius: 20,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                // Feedback box
+                Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: ThemeService.dividerColor),
+                    borderRadius: BorderRadius.circular(16),
+                    color: ThemeService.isDarkMode
+                        ? Colors.grey.shade800
+                        : Colors.white,
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  child: TextField(
+                    controller: _controller,
+                    minLines: 3,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: 'Write your feedback (optional)',
+                      hintStyle: TextStyle(
                         color: ThemeService.isDarkMode
                             ? Colors.grey.shade500
                             : Colors.grey.shade600,
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Share button
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton(
-                onPressed: () => _submitReview(),
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: ThemeService.primaryColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    style: TextStyle(color: ThemeService.textColor),
                   ),
                 ),
-                child: const Text(
-                  'Share My Review',
-                  style: TextStyle(fontSize: 18),
+                const SizedBox(height: 12),
+                // Tags
+                Wrap(
+                  spacing: 10,
+                  children: _tags
+                      .map(
+                        (tag) => ChoiceChip(
+                          label: Text(tag),
+                          selected: _selectedTags.contains(tag),
+                          onSelected: (selected) {
+                            setState(() {
+                              if (selected) {
+                                _selectedTags.add(tag);
+                              } else {
+                                _selectedTags.remove(tag);
+                              }
+                            });
+                          },
+                          selectedColor:
+                              ThemeService.primaryColor.withOpacity(0.2),
+                          backgroundColor: ThemeService.cardColor,
+                          labelStyle: TextStyle(
+                            color: _selectedTags.contains(tag)
+                                ? ThemeService.primaryColor
+                                : ThemeService.textColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            side: BorderSide(color: ThemeService.dividerColor),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
-              ),
+                const SizedBox(height: 16),
+                // Upload image
+                GestureDetector(
+                  onTap: () {
+                    // Image picker implementation
+                    _showImagePickerOptions(context);
+                  },
+                  child: Container(
+                    width: 90,
+                    height: 90,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: ThemeService.dividerColor),
+                      borderRadius: BorderRadius.circular(16),
+                      color: ThemeService.isDarkMode
+                          ? Colors.grey.shade800
+                          : Colors.grey.shade50,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.upload,
+                          size: 32,
+                          color: ThemeService.isDarkMode
+                              ? Colors.grey.shade500
+                              : Colors.grey.shade600,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Upload Image',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: ThemeService.isDarkMode
+                                ? Colors.grey.shade500
+                                : Colors.grey.shade600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Share button
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () => _submitReview(),
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: ThemeService.primaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text(
+                      'Share My Review',
+                      style: TextStyle(fontSize: 18),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

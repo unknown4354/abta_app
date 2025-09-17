@@ -7,6 +7,7 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user_type.dart';
 import '../models/route_entry.dart';
+import '../utils/firebase_error_handler.dart';
 
 class FirebaseAuthService extends GetxService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -231,7 +232,18 @@ class FirebaseAuthService extends GetxService {
         verificationFailed: (FirebaseAuthException e) {
           debugPrint('Phone verification failed: ${e.message}');
           _handleVerificationFailure(e);
-          verificationFailed(e);
+
+          // Use enhanced error handler for better user experience
+          final userFriendlyError = FirebaseErrorHandler.getErrorMessage(e);
+          final enhancedException = FirebaseAuthException(
+            code: e.code,
+            message: userFriendlyError,
+            email: e.email,
+            phoneNumber: e.phoneNumber,
+            tenantId: e.tenantId,
+          );
+
+          verificationFailed(enhancedException);
         },
         codeSent: (String verificationId, int? resendToken) {
           debugPrint('OTP sent successfully');
@@ -371,11 +383,9 @@ class FirebaseAuthService extends GetxService {
       debugPrint('Error verifying OTP: $e');
 
       if (e is FirebaseAuthException) {
-        if (e.code == 'invalid-verification-code') {
-          throw Exception('Invalid OTP. Please check and try again.');
-        } else if (e.code == 'session-expired') {
-          throw Exception('OTP has expired. Please request a new one.');
-        }
+        // Use enhanced error handler for better user experience
+        final userFriendlyError = FirebaseErrorHandler.getErrorMessage(e);
+        throw Exception(userFriendlyError);
       }
 
       rethrow;
