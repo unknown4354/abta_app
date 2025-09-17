@@ -9,6 +9,7 @@ import '../../widgets/smart_form_field.dart';
 import '../../widgets/deduplication_info_widget.dart';
 import '../../routes/app_routes.dart';
 import '../../services/firebase_auth_service.dart';
+import '../../utils/responsive_utils.dart';
 
 class SmartRegistrationView extends StatefulWidget {
   const SmartRegistrationView({Key? key}) : super(key: key);
@@ -54,9 +55,7 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
     formFields = SmartRegistrationFormFields.commonFields;
 
     // Group only common fields
-    groupedFields = {
-      '✅ Basic Information': formFields,
-    };
+    groupedFields = {'✅ Basic Information': formFields};
 
     // Clear existing controllers and focus nodes safely
     _disposeControllers();
@@ -198,10 +197,7 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
     // Navigate to role-specific details page
     Get.toNamed(
       AppRoutes.ROLE_DETAILS,
-      arguments: {
-        'selectedRoles': selectedRoles,
-        'basicData': basicData,
-      },
+      arguments: {'selectedRoles': selectedRoles, 'basicData': basicData},
     );
   }
 
@@ -225,10 +221,7 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
         ),
         title: Text(
           'Basic Details',
-          style: TextStyle(
-            color: primaryColor,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: primaryColor, fontWeight: FontWeight.bold),
         ),
       ),
       body: Column(
@@ -241,8 +234,11 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
               color: Colors.orange.withValues(alpha: 0.2),
               child: Row(
                 children: [
-                  Icon(Icons.developer_mode,
-                      color: Colors.orange[700], size: 16),
+                  Icon(
+                    Icons.developer_mode,
+                    color: Colors.orange[700],
+                    size: 16,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -258,15 +254,11 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
               ),
             ),
           Expanded(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Form(
-                key: _formKey,
-                child: CustomScrollView(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  slivers: _buildSlivers(context, primaryColor),
-                ),
+            child: Form(
+              key: _formKey,
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: _buildSlivers(context, primaryColor),
               ),
             ),
           ),
@@ -275,7 +267,12 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
 
       // Submit button
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        padding: EdgeInsets.fromLTRB(
+          context.responsiveSpacing(mobile: 20, tablet: 24, desktop: 28),
+          context.responsiveSpacing(mobile: 12, tablet: 16, desktop: 20),
+          context.responsiveSpacing(mobile: 20, tablet: 24, desktop: 28),
+          context.responsiveSpacing(mobile: 20, tablet: 24, desktop: 28),
+        ),
         decoration: BoxDecoration(
           color: backgroundColor,
           boxShadow: [
@@ -288,46 +285,49 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
           ],
         ),
         child: SafeArea(
-          child: Obx(() => SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: !authController.isLoading ? _submitForm : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryColor,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    elevation: 4,
-                    shadowColor: primaryColor.withOpacity(0.3),
+          child: Obx(
+            () => SizedBox(
+              width: double.infinity,
+              height: context.responsiveButtonHeight(),
+              child: ElevatedButton(
+                onPressed: !authController.isLoading ? _submitForm : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: context.responsiveBorderRadius(),
                   ),
-                  child: authController.isLoading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const [
-                            Icon(Icons.arrow_forward_rounded, size: 20),
-                            SizedBox(width: 8),
-                            Text(
-                              'Next: Role Details',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
+                  elevation: 4,
+                  shadowColor: primaryColor.withOpacity(0.3),
                 ),
-              )),
+                child: authController.isLoading
+                    ? const SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        ),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const [
+                          Icon(Icons.arrow_forward_rounded, size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'Next: Role Details',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -337,14 +337,30 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          padding: context.responsivePadding(
+            mobile: 16,
+            tablet: 20,
+            desktop: 24,
+          ),
           child: Column(
             children: [
-              const SizedBox(height: 20),
+              SizedBox(
+                height: context.responsiveSpacing(
+                  mobile: 16,
+                  tablet: 20,
+                  desktop: 24,
+                ),
+              ),
 
               // Progress indicator
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
+                margin: EdgeInsets.symmetric(
+                  horizontal: context.responsiveSpacing(
+                    mobile: 4,
+                    tablet: 8,
+                    desktop: 12,
+                  ),
+                ),
                 child: Column(
                   children: [
                     // Progress bar
@@ -352,20 +368,24 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                       children: [
                         // Step 1 - Current
                         Container(
-                          width: 30,
-                          height: 30,
+                          width: context.responsiveIconSize(30),
+                          height: context.responsiveIconSize(30),
                           decoration: BoxDecoration(
                             color: primaryColor,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: const Text(
-                            '1',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                            borderRadius: BorderRadius.circular(
+                              context.responsiveIconSize(15),
                             ),
-                            textAlign: TextAlign.center,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '1',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: context.responsiveFontSize(14),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
                         Expanded(
@@ -376,26 +396,30 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                         ),
                         // Step 2 - Next
                         Container(
-                          width: 30,
-                          height: 30,
+                          width: context.responsiveIconSize(30),
+                          height: context.responsiveIconSize(30),
                           decoration: BoxDecoration(
                             color: Colors.grey.shade300,
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          child: Text(
-                            '2',
-                            style: TextStyle(
-                              color: Colors.grey.shade600,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
+                            borderRadius: BorderRadius.circular(
+                              context.responsiveIconSize(15),
                             ),
-                            textAlign: TextAlign.center,
+                          ),
+                          child: Center(
+                            child: Text(
+                              '2',
+                              style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontWeight: FontWeight.bold,
+                                fontSize: context.responsiveFontSize(14),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         ),
                       ],
                     ),
 
-                    const SizedBox(height: 12),
+                    SizedBox(height: context.responsiveSpacing()),
 
                     // Step labels
                     Row(
@@ -404,22 +428,24 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                           child: Text(
                             'Basic Details',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: context.responsiveFontSize(12),
                               color: primaryColor,
                               fontWeight: FontWeight.w600,
                             ),
                             textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         Expanded(
                           child: Text(
                             'Role Details',
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: context.responsiveFontSize(12),
                               color: Colors.grey.shade600,
                               fontWeight: FontWeight.w500,
                             ),
                             textAlign: TextAlign.center,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -428,15 +454,25 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                 ),
               ),
 
-              const SizedBox(height: 32),
+              SizedBox(
+                height: context.responsiveSpacing(
+                  mobile: 24,
+                  tablet: 32,
+                  desktop: 40,
+                ),
+              ),
 
               // Selected roles header
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(16),
+                padding: context.responsivePadding(
+                  mobile: 12,
+                  tablet: 16,
+                  desktop: 20,
+                ),
                 decoration: BoxDecoration(
                   color: primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.responsiveBorderRadius(),
                   border: Border.all(color: primaryColor.withOpacity(0.3)),
                 ),
                 child: Column(
@@ -445,30 +481,47 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                     Text(
                       'Selected Roles:',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: context.responsiveFontSize(16),
                         fontWeight: FontWeight.bold,
                         color: primaryColor,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: context.responsiveSpacing()),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
+                      spacing: context.responsiveSpacing(),
+                      runSpacing: context.responsiveSpacing(
+                        mobile: 4,
+                        tablet: 6,
+                        desktop: 8,
+                      ),
                       children: selectedRoles.map((role) {
                         return Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 6),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.responsiveSpacing(
+                              mobile: 10,
+                              tablet: 12,
+                              desktop: 14,
+                            ),
+                            vertical: context.responsiveSpacing(
+                              mobile: 4,
+                              tablet: 6,
+                              desktop: 8,
+                            ),
+                          ),
                           decoration: BoxDecoration(
                             color: primaryColor,
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: BorderRadius.circular(
+                              context.responsiveIconSize(20),
+                            ),
                           ),
                           child: Text(
                             role.displayName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: context.responsiveFontSize(12),
                               fontWeight: FontWeight.w500,
                             ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         );
                       }).toList(),
@@ -477,35 +530,57 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                 ),
               ),
 
-              const SizedBox(height: 24),
+              SizedBox(
+                height: context.responsiveSpacing(
+                  mobile: 20,
+                  tablet: 24,
+                  desktop: 28,
+                ),
+              ),
 
               // Page description
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: context.responsivePadding(
+                  mobile: 12,
+                  tablet: 16,
+                  desktop: 20,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: context.responsiveBorderRadius(),
                   border: Border.all(color: Colors.blue.withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue, size: 20),
-                    const SizedBox(width: 12),
+                    Icon(
+                      Icons.info_outline,
+                      color: Colors.blue,
+                      size: context.responsiveIconSize(20),
+                    ),
+                    SizedBox(width: context.responsiveSpacing()),
                     Expanded(
                       child: Text(
                         'Step 1: Fill in your basic information. Role-specific details will be requested on the next page.',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: context.responsiveFontSize(14),
                           color: Colors.blue.shade700,
                           fontWeight: FontWeight.w500,
                         ),
+                        overflow: TextOverflow.visible,
+                        softWrap: true,
                       ),
                     ),
                   ],
                 ),
               ),
 
-              const SizedBox(height: 32),
+              SizedBox(
+                height: context.responsiveSpacing(
+                  mobile: 24,
+                  tablet: 32,
+                  desktop: 40,
+                ),
+              ),
 
               // Form fields
               ...groupedFields.entries.map((entry) {
@@ -517,20 +592,37 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
                   children: [
                     // Section header
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 16, top: 24),
+                      padding: EdgeInsets.only(
+                        bottom: context.responsiveSpacing(
+                          mobile: 12,
+                          tablet: 16,
+                          desktop: 20,
+                        ),
+                        top: context.responsiveSpacing(
+                          mobile: 20,
+                          tablet: 24,
+                          desktop: 28,
+                        ),
+                      ),
                       child: Text(
                         sectionTitle,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: primaryColor,
-                            ),
+                        style: context.responsiveTextStyle(
+                          Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: primaryColor,
+                          ),
+                        ),
+                        overflow: TextOverflow.visible,
+                        softWrap: true,
                       ),
                     ),
 
                     // Section fields
                     ...sectionFields.map((field) {
                       return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
+                        padding: EdgeInsets.only(
+                          bottom: context.responsiveSpacing(),
+                        ),
                         child: SmartFormField(
                           config: field,
                           controller: _controllers[field.key],
@@ -546,7 +638,13 @@ class _SmartRegistrationViewState extends State<SmartRegistrationView> {
               }).toList(),
 
               // Extra bottom padding for the fixed button
-              const SizedBox(height: 120),
+              SizedBox(
+                height: context.responsiveSpacing(
+                  mobile: 100,
+                  tablet: 120,
+                  desktop: 140,
+                ),
+              ),
             ],
           ),
         ),

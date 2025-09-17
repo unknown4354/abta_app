@@ -1,7 +1,9 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../controllers/auth_controller_firebase.dart';
+import '../../utils/firebase_error_handler.dart';
 
 class OTPVerificationViewModel extends GetxController {
   final List<TextEditingController> otpControllers = List.generate(
@@ -132,7 +134,31 @@ class OTPVerificationViewModel extends GetxController {
         errorMessage.value = 'Failed to authenticate. Please try again.';
       }
     } catch (e) {
-      errorMessage.value = 'Invalid OTP. Please try again';
+      if (e is FirebaseAuthException) {
+        // Use enhanced error handler for Firebase Auth exceptions
+        errorMessage.value = FirebaseErrorHandler.getErrorMessage(e);
+        final severity = FirebaseErrorHandler.getErrorSeverity(e);
+
+        debugPrint('Firebase Auth Error: ${e.code} - ${e.message}');
+        debugPrint('User-friendly message: ${errorMessage.value}');
+        debugPrint('Error severity: $severity');
+
+        // For critical errors, show additional guidance
+        if (severity == ErrorSeverity.critical) {
+          Future.delayed(const Duration(seconds: 2), () {
+            errorMessage.value =
+                'Please contact support if this issue persists.';
+            update();
+          });
+        }
+      } else {
+        // Handle non-Firebase exceptions
+        String message = e.toString().replaceAll('Exception: ', '');
+        if (message.isEmpty) {
+          message = 'An unexpected error occurred. Please try again.';
+        }
+        errorMessage.value = message;
+      }
       debugPrint('Error verifying OTP: $e');
     } finally {
       isVerifying.value = false;
@@ -159,7 +185,31 @@ class OTPVerificationViewModel extends GetxController {
       await _authController.resendOTP();
       _startTimer();
     } catch (e) {
-      errorMessage.value = 'Failed to resend OTP';
+      if (e is FirebaseAuthException) {
+        // Use enhanced error handler for Firebase Auth exceptions
+        errorMessage.value = FirebaseErrorHandler.getErrorMessage(e);
+        final severity = FirebaseErrorHandler.getErrorSeverity(e);
+
+        debugPrint('Firebase Auth Error (Resend): ${e.code} - ${e.message}');
+        debugPrint('User-friendly message: ${errorMessage.value}');
+        debugPrint('Error severity: $severity');
+
+        // For critical errors, show additional guidance
+        if (severity == ErrorSeverity.critical) {
+          Future.delayed(const Duration(seconds: 2), () {
+            errorMessage.value =
+                'Please contact support if this issue persists.';
+            update();
+          });
+        }
+      } else {
+        // Handle non-Firebase exceptions
+        String message = e.toString().replaceAll('Exception: ', '');
+        if (message.isEmpty) {
+          message = 'Failed to resend OTP. Please try again.';
+        }
+        errorMessage.value = message;
+      }
       debugPrint('Error resending OTP: $e');
     } finally {
       isVerifying.value = false;

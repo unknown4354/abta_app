@@ -138,9 +138,7 @@ class SettingsService extends GetxController {
           'isPhysicalDevice': iosInfo.isPhysicalDevice,
         };
       } else {
-        deviceInfo.value = {
-          'platform': Platform.operatingSystem,
-        };
+        deviceInfo.value = {'platform': Platform.operatingSystem};
       }
     } catch (e) {
       debugPrint('Error loading device info: $e');
@@ -372,13 +370,19 @@ class SettingsService extends GetxController {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool('sound_effects_enabled', soundEffectsEnabled.value);
       await prefs.setBool(
-          'haptic_feedback_enabled', hapticFeedbackEnabled.value);
+        'haptic_feedback_enabled',
+        hapticFeedbackEnabled.value,
+      );
       await prefs.setBool('analytics_enabled', analyticsEnabled.value);
       await prefs.setBool(
-          'crash_reporting_enabled', crashReportingEnabled.value);
+        'crash_reporting_enabled',
+        crashReportingEnabled.value,
+      );
       await prefs.setBool('auto_update_enabled', autoUpdateEnabled.value);
       await prefs.setBool(
-          'background_refresh_enabled', backgroundRefreshEnabled.value);
+        'background_refresh_enabled',
+        backgroundRefreshEnabled.value,
+      );
       await prefs.setString('data_usage_mode', dataUsageMode.value);
     } catch (e) {
       debugPrint('Error saving settings: $e');
@@ -447,7 +451,8 @@ class SettingsService extends GetxController {
         // Import language setting if needed
         // This would need to be implemented in the language controller
         debugPrint(
-            'Language import not yet implemented: ${settings['language_code']}');
+          'Language import not yet implemented: ${settings['language_code']}',
+        );
       }
 
       Get.snackbar(
@@ -539,14 +544,30 @@ class SettingsService extends GetxController {
               const SizedBox(height: 8),
               Text(
                 'Version: ${appInfo['version']} (${appInfo['buildNumber']})',
-                style: TextStyle(
-                  color: Get.theme.colorScheme.onSurfaceVariant,
-                ),
+                style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 16),
               Text(
                 'A comprehensive platform for India\'s transport industry, connecting drivers, fleet owners, brokers, and transporters.',
+                style: TextStyle(color: Get.theme.colorScheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Contact Information:',
                 style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Get.theme.colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '📧 Email: abtaone@gmail.com\n'
+                '📱 Mobile: 9354136844, 9729136844\n'
+                '🌐 Website: www.abtaone.com\n'
+                '📍 Address: 101, 1st Floor, Shri Dada Mota Mandir,\n'
+                '    Bharthal, Sector-26, Dwarka, New Delhi-110077',
+                style: TextStyle(
+                  fontSize: 13,
                   color: Get.theme.colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -572,10 +593,7 @@ class SettingsService extends GetxController {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text('close'.tr),
-          ),
+          TextButton(onPressed: () => Get.back(), child: Text('close'.tr)),
           TextButton(
             onPressed: () {
               Get.back();
@@ -592,24 +610,31 @@ class SettingsService extends GetxController {
   Future<void> sendFeedback() async {
     try {
       final subject = Uri.encodeComponent('ABTA App Feedback');
-      final body = Uri.encodeComponent('App Version: ${appInfo['version']}\n'
-          'Platform: ${deviceInfo['platform']}\n'
-          'Device: ${deviceInfo['model']}\n\n'
-          'Feedback:\n');
+      final body = Uri.encodeComponent(
+        'App Version: ${appInfo['version']}\n'
+        'Platform: ${deviceInfo['platform']}\n'
+        'Device: ${deviceInfo['model']}\n\n'
+        'Feedback:\n',
+      );
 
-      final emailUri =
-          Uri.parse('mailto:support@abta.com?subject=$subject&body=$body');
+      final emailUri = Uri.parse(
+        'mailto:abtaone@gmail.com?subject=$subject&body=$body',
+      );
 
       if (await canLaunchUrl(emailUri)) {
         await launchUrl(emailUri);
       } else {
         // Fallback: copy feedback template to clipboard
-        await Clipboard.setData(ClipboardData(
-            text: 'ABTA App Feedback\n\n'
+        await Clipboard.setData(
+          ClipboardData(
+            text:
+                'ABTA App Feedback\n\n'
                 'App Version: ${appInfo['version']}\n'
                 'Platform: ${deviceInfo['platform']}\n'
                 'Device: ${deviceInfo['model']}\n\n'
-                'Feedback:\n'));
+                'Feedback:\n',
+          ),
+        );
 
         Get.snackbar(
           'Email Not Available',

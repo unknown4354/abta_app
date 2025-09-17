@@ -6,7 +6,6 @@ import '../../controllers/theme_service.dart';
 import '../../services/review_service.dart';
 import '../../widgets/review_widgets.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../themes/app_theme.dart';
 
 class DriverDetailView extends StatelessWidget {
   final String name;
@@ -192,7 +191,8 @@ class DriverDetailView extends StatelessWidget {
                   userName: name,
                 ),
               ),
-              const SizedBox(height: 24),
+              // Bottom safe area padding
+              SizedBox(height: MediaQuery.of(context).padding.bottom + 24),
             ],
           ],
         ),

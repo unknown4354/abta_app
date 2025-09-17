@@ -70,7 +70,6 @@ class DefaultFirebaseOptions {
     messagingSenderId: '47827372615',
     projectId: 'abta-4ccf9',
     storageBucket: 'abta-4ccf9.firebasestorage.app',
-    iosBundleId: 'com.abtaindia.app',
+    iosBundleId: 'com.abta.transport.india',
   );
-
 }

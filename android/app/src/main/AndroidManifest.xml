@@ -6,7 +6,7 @@
     <application
         android:label="ABTA"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/launcher_icon"
         android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:hardwareAccelerated="true"

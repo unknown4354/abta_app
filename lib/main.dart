@@ -126,6 +126,10 @@ Future<void> _configureFirebaseAppCheck() async {
     if (kDebugMode) {
       // Enable App Check in debug mode with debug provider
       appPrint('🔓 DEBUG: Enabling App Check with debug provider');
+      appPrint('📋 Debug token: 46f5e287-f082-43f4-9784-228bb0c2686b');
+      appPrint(
+          '📋 Add this token to Firebase Console → App Check → Debug tokens');
+
       await FirebaseAppCheck.instance.activate(
         androidProvider: AndroidProvider.debug,
         appleProvider: AppleProvider.debug,

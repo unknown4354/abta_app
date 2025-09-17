@@ -304,45 +304,49 @@ class _LanguageViewState extends State<LanguageView>
                         )),
                   ),
 
-                  const SizedBox(height: 24),
+                  // Bottom padding - responsive
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.02),
 
-                  // Continue Button
-                  Obx(() => SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: ThemeService.primaryColor,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            elevation: 3,
-                            shadowColor:
-                                ThemeService.primaryColor.withOpacity(0.3),
-                          ),
-                          onPressed:
-                              _viewModel.selectedLanguageCode.value.isNotEmpty
-                                  ? () => _viewModel.onContinue()
-                                  : null,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _viewModel.getContinueButtonText(),
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  // Continue Button - Safe area aware
+                  SafeArea(
+                    child: Obx(() => SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: ThemeService.primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(Icons.arrow_forward, size: 20),
-                            ],
+                              elevation: 3,
+                              shadowColor:
+                                  ThemeService.primaryColor.withOpacity(0.3),
+                            ),
+                            onPressed:
+                                _viewModel.selectedLanguageCode.value.isNotEmpty
+                                    ? () => _viewModel.onContinue()
+                                    : null,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _viewModel.getContinueButtonText(),
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.arrow_forward, size: 20),
+                              ],
+                            ),
                           ),
-                        ),
-                      )),
+                        )),
+                  ),
 
-                  const SizedBox(height: 24),
+                  // Bottom safe area padding
+                  SizedBox(height: MediaQuery.of(context).padding.bottom + 16),
                 ],
               ),
             ),

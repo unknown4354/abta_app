@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../services/navigation_service.dart';
+import '../utils/firebase_error_handler.dart';
+import '../widgets/enhanced_error_display.dart';
 
 class NavigationUtils {
   /// Safe pop method with context fallback
@@ -151,6 +154,53 @@ class NavigationUtils {
       title: title,
       type: SnackBarType.error,
     );
+  }
+
+  /// Show enhanced error snackbar with Firebase Auth error handling
+  static void showEnhancedErrorSnackBar(
+    BuildContext context, {
+    required String message,
+    ErrorSeverity severity = ErrorSeverity.error,
+    String? suggestedAction,
+    VoidCallback? onRetry,
+    Duration duration = const Duration(seconds: 4),
+  }) {
+    try {
+      EnhancedErrorSnackBar.show(
+        context,
+        message: message,
+        severity: severity,
+        suggestedAction: suggestedAction,
+        onRetry: onRetry,
+        duration: duration,
+      );
+    } catch (e) {
+      debugPrint('Error showing enhanced error snackbar: $e');
+      // Fallback to regular error snackbar
+      showErrorSnackBar(context, message: message);
+    }
+  }
+
+  /// Show Firebase Auth error with enhanced handling
+  static void showFirebaseErrorSnackBar(
+    BuildContext context,
+    FirebaseAuthException exception, {
+    VoidCallback? onRetry,
+    Duration duration = const Duration(seconds: 4),
+  }) {
+    try {
+      EnhancedErrorSnackBar.showFirebaseError(
+        context,
+        exception,
+        onRetry: onRetry,
+        duration: duration,
+      );
+    } catch (e) {
+      debugPrint('Error showing Firebase error snackbar: $e');
+      // Fallback to regular error snackbar with Firebase error message
+      final errorMessage = FirebaseErrorHandler.getErrorMessage(exception);
+      showErrorSnackBar(context, message: errorMessage);
+    }
   }
 
   /// Show success snackbar

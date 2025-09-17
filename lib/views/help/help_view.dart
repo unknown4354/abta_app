@@ -84,8 +84,8 @@ class HelpView extends StatelessWidget {
                         ? 'मैं सपोर्ट से कैसे संपर्क करूं?'
                         : 'How do I contact support?',
                     Get.locale?.languageCode == 'hi'
-                        ? 'आप support@abta.com पर ईमेल करके या हमारी हेल्पलाइन +1 (555) 123-4567 पर कॉल करके हमारी सपोर्ट टीम से संपर्क कर सकते हैं।'
-                        : 'You can contact our support team by emailing support@abta.com or calling our helpline at +1 (555) 123-4567.',
+                        ? 'आप abtaone@gmail.com पर ईमेल करके या हमारी हेल्पलाइन 9354136844, 9729136844 पर कॉल करके हमारी सपोर्ट टीम से संपर्क कर सकते हैं।'
+                        : 'You can contact our support team by emailing abtaone@gmail.com or calling our helpline at 9354136844, 9729136844.',
                   ),
                 ],
               ),
@@ -100,21 +100,27 @@ class HelpView extends StatelessWidget {
                     context,
                     Icons.email_outlined,
                     Get.locale?.languageCode == 'hi' ? 'ईमेल' : 'Email',
-                    'support@abta.com',
+                    'abtaone@gmail.com',
                   ),
                   _buildContactItem(
                     context,
                     Icons.phone_outlined,
-                    Get.locale?.languageCode == 'hi' ? 'फोन' : 'Phone',
-                    '+1 (555) 123-4567',
+                    Get.locale?.languageCode == 'hi' ? 'मोबाइल' : 'Mobile',
+                    '9354136844, 9729136844',
+                  ),
+                  _buildContactItem(
+                    context,
+                    Icons.language_outlined,
+                    Get.locale?.languageCode == 'hi' ? 'वेबसाइट' : 'Website',
+                    'www.abtaone.com',
                   ),
                   _buildContactItem(
                     context,
                     Icons.location_on_outlined,
                     Get.locale?.languageCode == 'hi' ? 'पता' : 'Address',
                     Get.locale?.languageCode == 'hi'
-                        ? '123 बिजनेस स्ट्रीट, सूट 100\nन्यूयॉर्क, NY 10001'
-                        : '123 Business Street, Suite 100\nNew York, NY 10001',
+                        ? '101, 1st Floor, Shri Dada Mota Mandir,\nBharthal, Sector-26, Dwarka,\nNew Delhi-110077'
+                        : '101, 1st Floor, Shri Dada Mota Mandir,\nBharthal, Sector-26, Dwarka,\nNew Delhi-110077',
                   ),
                 ],
               ),
@@ -126,7 +132,10 @@ class HelpView extends StatelessWidget {
   }
 
   Widget _buildSection(
-      BuildContext context, String title, List<Widget> children) {
+    BuildContext context,
+    String title,
+    List<Widget> children,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -150,9 +159,7 @@ class HelpView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: ExpansionTile(
         title: Text(
@@ -188,15 +195,10 @@ class HelpView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: Theme.of(context).dividerColor,
-        ),
+        border: Border.all(color: Theme.of(context).dividerColor),
       ),
       child: ListTile(
-        leading: Icon(
-          icon,
-          color: Theme.of(context).primaryColor,
-        ),
+        leading: Icon(icon, color: Theme.of(context).primaryColor),
         title: Text(
           title,
           style: TextStyle(

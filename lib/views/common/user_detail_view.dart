@@ -111,7 +111,8 @@ class _UserDetailViewState extends State<UserDetailView> {
                 _buildInformationSections(theme),
                 _buildContactSection(theme),
                 _buildReviewsSection(),
-                const SizedBox(height: 24),
+                // Bottom safe area padding
+                SizedBox(height: MediaQuery.of(context).padding.bottom + 24),
               ],
             ),
           ),
@@ -227,6 +228,8 @@ class _UserDetailViewState extends State<UserDetailView> {
           onPressed: () => _shareProfile(),
         ),
         _buildFavoriteButton(),
+        // Add some padding for safe area on the right
+        SizedBox(width: 8),
       ],
     );
   }
@@ -1282,9 +1285,10 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'License Number',
-                'value': _maskIdValue('License Number', 
+                'value': _maskIdValue(
+                    'License Number',
                     widget.userData['drivingLicenseNumber'] ??
-                    widget.userData['licenseNumber']),
+                        widget.userData['licenseNumber']),
               },
               {
                 'icon': FontAwesomeIcons.truck,
@@ -1352,17 +1356,20 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.receipt,
                 'label': 'GST Number',
-                'value': _maskIdValue('GST Number', widget.userData['gstNumber']),
+                'value':
+                    _maskIdValue('GST Number', widget.userData['gstNumber']),
               },
               {
                 'icon': Icons.credit_card,
                 'label': 'PAN Number',
-                'value': _maskIdValue('PAN Number', widget.userData['panNumber']),
+                'value':
+                    _maskIdValue('PAN Number', widget.userData['panNumber']),
               },
               {
                 'icon': Icons.domain_verification,
                 'label': 'Business Registration',
-                'value': _maskIdValue('Business Registration', widget.userData['businessRegistrationNumber']),
+                'value': _maskIdValue('Business Registration',
+                    widget.userData['businessRegistrationNumber']),
               },
             ],
           },
@@ -1394,7 +1401,8 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'Broker License',
-                'value': _maskIdValue('Broker License', widget.userData['brokerLicenseNumber']),
+                'value': _maskIdValue(
+                    'Broker License', widget.userData['brokerLicenseNumber']),
               },
               {
                 'icon': FontAwesomeIcons.truck,
@@ -1424,12 +1432,14 @@ class _UserDetailViewState extends State<UserDetailView> {
               {
                 'icon': Icons.badge,
                 'label': 'Transport License',
-                'value': _maskIdValue('Transport License', widget.userData['transportLicenseNumber']),
+                'value': _maskIdValue('Transport License',
+                    widget.userData['transportLicenseNumber']),
               },
               {
                 'icon': Icons.receipt,
                 'label': 'GST Number',
-                'value': _maskIdValue('GST Number', widget.userData['gstNumber']),
+                'value':
+                    _maskIdValue('GST Number', widget.userData['gstNumber']),
               },
               {
                 'icon': Icons.map,

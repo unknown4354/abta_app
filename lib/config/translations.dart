@@ -187,11 +187,8 @@ class AppTranslations extends Translations {
           'contact_broker': 'Contact Broker',
           'request_quote': 'Request Quote',
           'transporters': 'Transporters',
-          'transporters_coming_soon': 'Transporters View - Coming Soon',
           'directory': 'Directory',
-          'directory_coming_soon': 'Directory View - Coming Soon',
           'brokers': 'Brokers',
-          'brokers_coming_soon': 'Brokers View - Coming Soon',
           'dismiss': 'Dismiss',
           'confirm_logout': 'Confirm Logout',
           'confirm_logout_message': 'Are you sure you want to logout?',
@@ -598,9 +595,9 @@ class AppTranslations extends Translations {
           'help': 'सहायता',
 
           // Profile Screen Translations
-          'edit_profile': 'Edit Profile',
-          'notifications': 'Notifications',
-          'security': 'Security',
+          'edit_profile': 'प्रोफाइल संपादित करें',
+          'notifications': 'सूचनाएं',
+          'security': 'सुरक्षा',
           'help_support': 'सहायता और समर्थन',
           'logout': 'लॉगआउट',
           'sign_out_of_your_account': 'अपने खाते से साइन आउट करें',
@@ -1058,7 +1055,75 @@ class AppTranslations extends Translations {
           'privacy_policy': 'గోప్యతా విధానం',
           'terms_of_service': 'సేవా నిబంధనలు',
           'contact_us': 'మమ్మల్ని సంప్రదించండి',
-          // Additional Telugu translations would continue here...
+
+          // First-time language selection
+          'welcome_to_abta': 'ఏబిటిఏలో స్వాగతం',
+          'select_your_preferred_language_to_get_started':
+              'ప్రారంభించడానికి మీ ఇష్టమైన భాష ఎంచుకోండి',
+          'language_can_be_changed_later':
+              'మీరు ఈ భాషను తర్వాత సెట్టింగ్స్‌లో మార్చవచ్చు',
+          'get_started': 'ప్రారంభించండి',
+          'apply_language': 'భాష వర్తింపజేయండి',
+
+          // Common UI Elements
+          'complete_smart_registration': 'స్మార్ట్ రిజిస్ట్రేషన్ పూర్తి చేయండి',
+          'smart_registration_help': 'స్మార్ట్ రిజిస్ట్రేషన్ సహాయం',
+          'how_it_works': 'ఇది ఎలా పనిచేస్తుంది:',
+          'example': 'ఉదాహరణ:',
+          'got_it': 'అర్థమైంది!',
+
+          // Home Page
+          'find_truck_drivers': 'ట్రక్ డ్రైవర్లను కనుగొనండి',
+          'professional_drivers_for_hire': 'అద్దెకు వృత్తిపరమైన డ్రైవర్లు',
+          'find_fleet_owners': 'ఫ్లీట్ యజమానులను కనుగొనండి',
+          'companies_with_multiple_trucks': 'అనేక ట్రక్కులు ఉన్న కంపెనీలు',
+          'find_brokers': 'రవాణా బ్రోకర్లను కనుగొనండి',
+          'transport_intermediaries': 'రవాణా మధ్యవర్తులు మరియు ఏజెంట్లు',
+          'find_transporters': 'రవాణాదారులను కనుగొనండి',
+          'complete_transport_solutions': 'పూర్తి రవాణా పరిష్కారాలు',
+
+          // User Interface
+          'user_type': 'వినియోగదారు రకం',
+          'name': 'పేరు',
+          'city': 'నగరం',
+          'state': 'రాష్ట్రం',
+          'experience': 'అనుభవం',
+          'rating': 'రేటింగ్',
+          'availability': 'అందుబాటు',
+          'vehicle_types': 'వాహన రకాలు',
+          'routes': 'రూట్లు',
+          'company': 'కంపెనీ',
+          'services': 'సేవలు',
+          'contact_details': 'సంప్రదింపు వివరాలు',
+          'years': 'సంవత్సరాలు',
+          'available': 'అందుబాటులో',
+          'busy': 'బిజీ',
+          'offline': 'ఆఫ్‌లైన్',
+
+          // Theme Options
+          'theme': 'థీమ్',
+          'light': 'లైట్',
+          'dark': 'డార్క్',
+          'system': 'సిస్టమ్',
+          'automatic': 'స్వయంచాలకం',
+          'always_use_light_theme': 'ఎల్లప్పుడూ లైట్ థీమ్‌ను ఉపయోగించండి',
+          'always_use_dark_theme': 'ఎల్లప్పుడూ డార్క్ థీమ్‌ను ఉపయోగించండి',
+          'follow_system_settings': 'సిస్టమ్ సెట్టింగ్లను అనుసరించండి',
+          'based_on_time_of_day': 'రోజు సమయం ఆధారంగా',
+          'smooth_transitions': 'మృదువైన మార్పులు',
+          'animate_theme_changes': 'థీమ్ మార్పులను యానిమేట్ చేయండి',
+
+          // Actions and Buttons
+          'clear_all': 'అన్నింటినీ క్లియర్ చేయండి',
+          'apply_filters': 'ఫిల్టర్లను వర్తింపజేయండి',
+          'apply': 'వర్తింపజేయండి',
+          'any': 'ఏదైనా',
+          'try_again': 'మళ్లీ ప్రయత్నించండి',
+          'get_help': 'సహాయం పొందండి',
+          'close': 'మూయండి',
+          'share_app': 'యాప్‌ను భాగస్వామ్యం చేయండి',
+
+          // Additional Professional Telugu Translations
         },
         'mr_IN': {
           'app_name': 'एबीटीए',
@@ -1099,6 +1164,16 @@ class AppTranslations extends Translations {
           'language_changed': 'भाषा बदलली',
           'language_updated_to': 'भाषा @language मध्ये अपडेट केली',
           'choose_your_language': 'तुमची आवडती भाषा निवडा',
+
+          // First-time language selection
+          'welcome_to_abta': 'एबीटीए मध्ये स्वागत',
+          'select_your_preferred_language_to_get_started':
+              'सुरू करण्यासाठी तुमची आवडती भाषा निवडा',
+          'language_can_be_changed_later':
+              'तुम्ही ही भाषा नंतर सेटिंग्जमध्ये बदलू शकता',
+          'get_started': 'सुरू करा',
+          'apply_language': 'भाषा लागू करा',
+
           'yes': 'होय',
           'no': 'नाही',
           'upload': 'अपलोड',
@@ -1118,7 +1193,61 @@ class AppTranslations extends Translations {
           'privacy_policy': 'गोपनीयता धोरण',
           'terms_of_service': 'सेवा अटी',
           'contact_us': 'आमच्याशी संपर्क साधा',
-          // Additional Marathi translations would continue here...
+
+          // Navigation and Actions
+          'find_truck_drivers': 'ट्रक ड्रायव्हर शोधा',
+          'professional_drivers_for_hire':
+              'भाड्याने घेण्यासाठी व्यावसायिक ड्रायव्हर',
+          'find_fleet_owners': 'फ्लीट मालक शोधा',
+          'companies_with_multiple_trucks': 'अनेक ट्रक असलेल्या कंपन्या',
+          'find_brokers': 'ब्रोकर शोधा',
+          'transport_intermediaries': 'वाहतूक मध्यस्थ',
+          'find_transporters': 'ट्रान्स्पोर्टर शोधा',
+          'complete_transport_solutions': 'संपूर्ण वाहतूक समाधान',
+          'call': 'कॉल करा',
+          'message': 'संदेश',
+          'help': 'मदत',
+          'apply': 'लागू करा',
+          'close': 'बंद करा',
+          'dismiss': 'डिसमिस करा',
+
+          // User Interface
+          'user_type': 'वापरकर्ता प्रकार',
+          'name': 'नाव',
+          'city': 'शहर',
+          'state': 'राज्य',
+          'experience': 'अनुभव',
+          'rating': 'रेटिंग',
+          'availability': 'उपलब्धता',
+          'vehicle_types': 'वाहन प्रकार',
+          'routes': 'मार्ग',
+          'company': 'कंपनी',
+          'services': 'सेवा',
+          'contact_details': 'संपर्क तपशील',
+          'years': 'वर्षे',
+          'available': 'उपलब्ध',
+          'busy': 'व्यस्त',
+          'offline': 'ऑफलाइन',
+
+          // Theme Options
+          'theme': 'थीम',
+          'light': 'उजळा',
+          'dark': 'गडद',
+          'system': 'सिस्टम',
+          'automatic': 'स्वयंचलित',
+          'always_use_light_theme': 'नेहमी उजळी थीम वापरा',
+          'always_use_dark_theme': 'नेहमी गडद थीम वापरा',
+          'follow_system_settings': 'सिस्टम सेटिंग्ज फॉलो करा',
+          'based_on_time_of_day': 'दिवसाच्या वेळेवर आधारित',
+          'smooth_transitions': 'गुळगुळीत संक्रमण',
+          'animate_theme_changes': 'थीम बदल अॅनिमेट करा',
+
+          // Additional Settings
+          'storage_usage': 'स्टोरेज वापर',
+          'clear_cache': 'कॅश साफ करा',
+          'cache_size': 'कॅश आकार',
+          'clear_all_data': 'सर्व डेटा साफ करा',
+          'reset_app_to_default_state': 'अ‍ॅप डिफॉल्ट स्थितीत रीसेट करा',
         },
         'ta_IN': {
           'app_name': 'ஏபிடிஏ',
@@ -1178,7 +1307,75 @@ class AppTranslations extends Translations {
           'privacy_policy': 'தனியுரிமை கொள்கை',
           'terms_of_service': 'சேவை விதிமுறைகள்',
           'contact_us': 'எங்களை தொடர்பு கொள்ளுங்கள்',
-          // Additional Tamil translations would continue here...
+
+          // First-time language selection
+          'welcome_to_abta': 'ஏபிடிஏவில் வரவேற்கிறோம்',
+          'select_your_preferred_language_to_get_started':
+              'தொடங்குவதற்கு உங்கள் விருப்பமான மொழியைத் தேர்ந்தெடுங்கள்',
+          'language_can_be_changed_later':
+              'நீங்கள் இந்த மொழியை பின்னர் அமைப்புகளில் மாற்றலாம்',
+          'get_started': 'தொடங்கவும்',
+          'apply_language': 'மொழியை பயன்படுத்தவும்',
+
+          // Common UI Elements
+          'complete_smart_registration': 'ஸ்மார்ட் பதிவை முடிக்கவும்',
+          'smart_registration_help': 'ஸ்மார்ட் பதிவு உதவி',
+          'how_it_works': 'இது எப்படி வேலை செய்கிறது:',
+          'example': 'உதாரணம்:',
+          'got_it': 'புரிந்துகொண்டேன்!',
+
+          // Home Page
+          'find_truck_drivers': 'டிரக் ஓட்டுநர்களைக் கண்டறியுங்கள்',
+          'professional_drivers_for_hire': 'வாடகைக்கு தொழில்முறை ஓட்டுநர்கள்',
+          'find_fleet_owners': 'கப்பற்படை உரிமையாளர்களைக் கண்டறியுங்கள்',
+          'companies_with_multiple_trucks': 'பல டிரக்குகள் உள்ள நிறுவனங்கள்',
+          'find_brokers': 'தரகர்களைக் கண்டறியுங்கள்',
+          'transport_intermediaries': 'போக்குவரத்து இடைத்தரகர்கள்',
+          'find_transporters': 'போக்குவரத்து நிறுவனங்களைக் கண்டறியுங்கள்',
+          'complete_transport_solutions': 'முழுமையான போக்குவரத்து தீர்வுகள்',
+
+          // User Interface
+          'user_type': 'பயனர் வகை',
+          'name': 'பெயர்',
+          'city': 'நகரம்',
+          'state': 'மாநிலம்',
+          'experience': 'அனுபவம்',
+          'rating': 'மதிப்பீடு',
+          'availability': 'கிடைக்கும் தன்மை',
+          'vehicle_types': 'வாகன வகைகள்',
+          'routes': 'வழிகள்',
+          'company': 'நிறுவனம்',
+          'services': 'சேவைகள்',
+          'contact_details': 'தொடர்பு விவரங்கள்',
+          'years': 'ஆண்டுகள்',
+          'available': 'கிடைக்கும்',
+          'busy': 'பிஸியாக உள்ளது',
+          'offline': 'ஆஃப்லைன்',
+
+          // Theme Options
+          'theme': 'தீம்',
+          'light': 'வெளிச்சம்',
+          'dark': 'இருண்ட',
+          'system': 'கணினி',
+          'automatic': 'தானியங்கி',
+          'always_use_light_theme': 'எப்போதும் வெளிச்ச தீம் பயன்படுத்தவும்',
+          'always_use_dark_theme': 'எப்போதும் இருண்ட தீம் பயன்படுத்தவும்',
+          'follow_system_settings': 'கணினி அமைப்புகளைப் பின்பற்றவும்',
+          'based_on_time_of_day': 'நாளின் நேரத்தின் அடிப்படையில்',
+          'smooth_transitions': 'மென்மையான மாற்றங்கள்',
+          'animate_theme_changes': 'தீம் மாற்றங்களை அனிமேட் செய்யவும்',
+
+          // Actions and Buttons
+          'clear_all': 'அனைத்தையும் அழிக்கவும்',
+          'apply_filters': 'வடிகட்டிகளைப் பயன்படுத்தவும்',
+          'apply': 'பயன்படுத்தவும்',
+          'any': 'ஏதேனும்',
+          'try_again': 'மீண்டும் முயற்சிக்கவும்',
+          'get_help': 'உதவி பெறவும்',
+          'close': 'மூடு',
+          'share_app': 'பயன்பாட்டைப் பகிரவும்',
+
+          // Additional Professional Tamil Translations
         },
         'gu_IN': {
           'app_name': 'એબીટીએ',
@@ -1238,7 +1435,75 @@ class AppTranslations extends Translations {
           'privacy_policy': 'ગોપનીયતા નીતિ',
           'terms_of_service': 'સેવાની શરતો',
           'contact_us': 'અમારો સંપર્ક કરો',
-          // Additional Gujarati translations would continue here...
+
+          // First-time language selection
+          'welcome_to_abta': 'એબીટીએમાં સ્વાગત છે',
+          'select_your_preferred_language_to_get_started':
+              'શરૂ કરવા માટે તમારી પસંદીદી ભાષા પસંદ કરો',
+          'language_can_be_changed_later':
+              'તમે આ ભાષા પછીથી સેટિંગ્સમાં બદલી શકો છો',
+          'get_started': 'શરૂ કરો',
+          'apply_language': 'ભાષા લાગુ કરો',
+
+          // Common UI Elements
+          'complete_smart_registration': 'સ્માર્ટ નોંધણી પૂર્ણ કરો',
+          'smart_registration_help': 'સ્માર્ટ નોંધણી મદદ',
+          'how_it_works': 'તે કેવી રીતે કામ કરે છે:',
+          'example': 'ઉદાહરણ:',
+          'got_it': 'સમજાઈ ગયું!',
+
+          // Home Page
+          'find_truck_drivers': 'ટ્રક ડ્રાઇવરો શોધો',
+          'professional_drivers_for_hire': 'ભાડે માટે વ્યાવસાયિક ડ્રાઇવરો',
+          'find_fleet_owners': 'ફ્લીટ માલિકો શોધો',
+          'companies_with_multiple_trucks': 'બહુવિધ ટ્રક ધરાવતી કંપનીઓ',
+          'find_brokers': 'દલાલો શોધો',
+          'transport_intermediaries': 'પરિવહન મધ્યસ્થીઓ',
+          'find_transporters': 'પરિવહનકર્તાઓ શોધો',
+          'complete_transport_solutions': 'સંપૂર્ણ પરિવહન ઉકેલો',
+
+          // User Interface
+          'user_type': 'વપરાશકર્તા પ્રકાર',
+          'name': 'નામ',
+          'city': 'શહેર',
+          'state': 'રાજ્ય',
+          'experience': 'અનુભવ',
+          'rating': 'રેટિંગ',
+          'availability': 'ઉપલબ્ધતા',
+          'vehicle_types': 'વાહન પ્રકારો',
+          'routes': 'રૂટ્સ',
+          'company': 'કંપની',
+          'services': 'સેવાઓ',
+          'contact_details': 'સંપર્ક વિગતો',
+          'years': 'વર્ષો',
+          'available': 'ઉપલબ્ધ',
+          'busy': 'વ્યસ્ત',
+          'offline': 'ઓફલાઇન',
+
+          // Theme Options
+          'theme': 'થીમ',
+          'light': 'હળવી',
+          'dark': 'ઘેરી',
+          'system': 'સિસ્ટમ',
+          'automatic': 'સ્વચાલિત',
+          'always_use_light_theme': 'હંમેશા હળવી થીમ વાપરો',
+          'always_use_dark_theme': 'હંમેશા ઘેરી થીમ વાપરો',
+          'follow_system_settings': 'સિસ્ટમ સેટિંગ્સને અનુસરો',
+          'based_on_time_of_day': 'દિવસના સમયના આધારે',
+          'smooth_transitions': 'સરળ સંક્રમણો',
+          'animate_theme_changes': 'થીમ ફેરફારોને એનિમેટ કરો',
+
+          // Actions and Buttons
+          'clear_all': 'બધું સાફ કરો',
+          'apply_filters': 'ફિલ્ટર લાગુ કરો',
+          'apply': 'લાગુ કરો',
+          'any': 'કોઈપણ',
+          'try_again': 'ફરી પ્રયાસ કરો',
+          'get_help': 'મદદ મેળવો',
+          'close': 'બંધ કરો',
+          'share_app': 'એપ્લિકેશન શેર કરો',
+
+          // Additional Professional Gujarati Translations
         },
         'kn_IN': {
           'app_name': 'ಎಬಿಟಿಎ',
@@ -1299,7 +1564,76 @@ class AppTranslations extends Translations {
           'privacy_policy': 'ಗೌಪ್ಯತಾ ನೀತಿ',
           'terms_of_service': 'ಸೇವಾ ನಿಯಮಗಳು',
           'contact_us': 'ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿ',
-          // Additional Kannada translations would continue here...
+
+          // First-time language selection
+          'welcome_to_abta': 'ಎಬಿಟಿಎಗೆ ಸ್ವಾಗತ',
+          'select_your_preferred_language_to_get_started':
+              'ಪ್ರಾರಂಭಿಸಲು ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+          'language_can_be_changed_later':
+              'ನೀವು ಈ ಭಾಷೆಯನ್ನು ನಂತರ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಬದಲಾಯಿಸಬಹುದು',
+          'get_started': 'ಪ್ರಾರಂಭಿಸಿ',
+          'apply_language': 'ಭಾಷೆಯನ್ನು ಅನ್ವಯಿಸಿ',
+
+          // Common UI Elements
+          'complete_smart_registration': 'ಸ್ಮಾರ್ಟ್ ನೋಂದಣಿಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ',
+          'smart_registration_help': 'ಸ್ಮಾರ್ಟ್ ನೋಂದಣಿ ಸಹಾಯ',
+          'how_it_works': 'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ:',
+          'example': 'ಉದಾಹರಣೆ:',
+          'got_it': 'ಅರ್ಥವಾಯಿತು!',
+
+          // Home Page
+          'find_truck_drivers': 'ಟ್ರಕ್ ಚಾಲಕರನ್ನು ಹುಡುಕಿ',
+          'professional_drivers_for_hire': 'ಬಾಡಿಗೆಗೆ ವೃತ್ತಿಪರ ಚಾಲಕರು',
+          'find_fleet_owners': 'ಫ್ಲೀಟ್ ಮಾಲೀಕರನ್ನು ಹುಡುಕಿ',
+          'companies_with_multiple_trucks':
+              'ಅನೇಕ ಟ್ರಕ್‌ಗಳನ್ನು ಹೊಂದಿರುವ ಕಂಪನಿಗಳು',
+          'find_brokers': 'ದಲ್ಲಾಳಿಗಳನ್ನು ಹುಡುಕಿ',
+          'transport_intermediaries': 'ಸಾರಿಗೆ ಮಧ್ಯವರ್ತಿಗಳು',
+          'find_transporters': 'ಸಾರಿಗೆದಾರರನ್ನು ಹುಡುಕಿ',
+          'complete_transport_solutions': 'ಸಂಪೂರ್ಣ ಸಾರಿಗೆ ಪರಿಹಾರಗಳು',
+
+          // User Interface
+          'user_type': 'ಬಳಕೆದಾರರ ಪ್ರಕಾರ',
+          'name': 'ಹೆಸರು',
+          'city': 'ನಗರ',
+          'state': 'ರಾಜ್ಯ',
+          'experience': 'ಅನುಭವ',
+          'rating': 'ರೇಟಿಂಗ್',
+          'availability': 'ಲಭ್ಯತೆ',
+          'vehicle_types': 'ವಾಹನ ಪ್ರಕಾರಗಳು',
+          'routes': 'ಮಾರ್ಗಗಳು',
+          'company': 'ಕಂಪನಿ',
+          'services': 'ಸೇವೆಗಳು',
+          'contact_details': 'ಸಂಪರ್ಕ ವಿವರಗಳು',
+          'years': 'ವರ್ಷಗಳು',
+          'available': 'ಲಭ್ಯವಿದೆ',
+          'busy': 'ಕಾರ್ಯನಿರತ',
+          'offline': 'ಆಫ್‌ಲೈನ್',
+
+          // Theme Options
+          'theme': 'ಥೀಮ್',
+          'light': 'ಬೆಳಕು',
+          'dark': 'ಕತ್ತಲೆ',
+          'system': 'ವ್ಯವಸ್ಥೆ',
+          'automatic': 'ಸ್ವಯಂಚಾಲಿತ',
+          'always_use_light_theme': 'ಯಾವಾಗಲೂ ಬೆಳಕಿನ ಥೀಮ್ ಬಳಸಿ',
+          'always_use_dark_theme': 'ಯಾವಾಗಲೂ ಕಪ್ಪು ಥೀಮ್ ಬಳಸಿ',
+          'follow_system_settings': 'ಸಿಸ್ಟಮ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನುಸರಿಸಿ',
+          'based_on_time_of_day': 'ದಿನದ ಸಮಯದ ಆಧಾರದ ಮೇಲೆ',
+          'smooth_transitions': 'ಸುಗಮ ಪರಿವರ್ತನೆಗಳು',
+          'animate_theme_changes': 'ಥೀಮ್ ಬದಲಾವಣೆಗಳನ್ನು ಅನಿಮೇಟ್ ಮಾಡಿ',
+
+          // Actions and Buttons
+          'clear_all': 'ಎಲ್ಲವನ್ನೂ ತೆರವುಗೊಳಿಸಿ',
+          'apply_filters': 'ಫಿಲ್ಟರ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಿ',
+          'apply': 'ಅನ್ವಯಿಸಿ',
+          'any': 'ಯಾವುದೇ',
+          'try_again': 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
+          'get_help': 'ಸಹಾಯ ಪಡೆಯಿರಿ',
+          'close': 'ಮುಚ್ಚಿ',
+          'share_app': 'ಆಪ್ ಅನ್ನು ಹಂಚಿಕೊಳ್ಳಿ',
+
+          // Additional Professional Kannada Translations
         },
         'ml_IN': {
           'app_name': 'എബിടിഎ',
@@ -1361,7 +1695,54 @@ class AppTranslations extends Translations {
           'privacy_policy': 'സ്വകാര്യതാ നയം',
           'terms_of_service': 'സേവന നിബന്ധനകൾ',
           'contact_us': 'ഞങ്ങളെ ബന്ധപ്പെടുക',
-          // Additional Malayalam translations would continue here...
+
+          // Professional Malayalam Translations
+          'welcome_to_abta': 'എബിടിഎയിലേക്ക് സ്വാഗതം',
+          'select_your_preferred_language_to_get_started':
+              'ആരംഭിക്കാൻ നിങ്ങളുടെ ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക',
+          'language_can_be_changed_later':
+              'നിങ്ങൾക്ക് ഈ ഭാഷ പിന്നീട് സെറ്റിംഗുകളിൽ മാറ്റാൻ കഴിയും',
+          'get_started': 'ആരംഭിക്കുക',
+          'apply_language': 'ഭാഷ പ്രയോഗിക്കുക',
+          'find_truck_drivers': 'ട്രക്ക് ഡ്രൈവർമാരെ കണ്ടെത്തുക',
+          'professional_drivers_for_hire': 'വാടകയ്ക്ക് പ്രൊഫഷണൽ ഡ്രൈവർമാർ',
+          'find_fleet_owners': 'ഫ്ലീറ്റ് ഉടമകളെ കണ്ടെത്തുക',
+          'companies_with_multiple_trucks': 'ഒന്നിലധികം ട്രക്കുകളുള്ള കമ്പനികൾ',
+          'find_brokers': 'ബ്രോക്കർമാരെ കണ്ടെത്തുക',
+          'transport_intermediaries': 'ഗതാഗത ഇടനിലക്കാർ',
+          'find_transporters': 'ഗതാഗത സേവനക്കാരെ കണ്ടെത്തുക',
+          'complete_transport_solutions': 'സമ്പൂർണ്ണ ഗതാഗത പരിഹാരങ്ങൾ',
+          'user_type': 'ഉപയോക്തൃ തരം',
+          'name': 'പേര്',
+          'city': 'നഗരം',
+          'state': 'സംസ്ഥാനം',
+          'experience': 'അനുഭവം',
+          'rating': 'റേറ്റിംഗ്',
+          'availability': 'ലഭ്യത',
+          'vehicle_types': 'വാഹന തരങ്ങൾ',
+          'routes': 'റൂട്ടുകൾ',
+          'company': 'കമ്പനി',
+          'services': 'സേവനങ്ങൾ',
+          'contact_details': 'ബന്ധപ്പെടാനുള്ള വിവരങ്ങൾ',
+          'years': 'വർഷങ്ങൾ',
+          'available': 'ലഭ്യമാണ്',
+          'busy': 'തിരക്കിലാണ്',
+          'offline': 'ഓഫ്‌ലൈൻ',
+          'theme': 'തീം',
+          'light': 'വെളിച്ചം',
+          'dark': 'ഇരുട്ട്',
+          'system': 'സിസ്റ്റം',
+          'automatic': 'ഓട്ടോമാറ്റിക്',
+          'clear_all': 'എല്ലാം മായ്ക്കുക',
+          'apply_filters': 'ഫിൽട്ടറുകൾ പ്രയോഗിക്കുക',
+          'apply': 'പ്രയോഗിക്കുക',
+          'any': 'ഏതെങ്കിലും',
+          'try_again': 'വീണ്ടും ശ്രമിക്കുക',
+          'get_help': 'സഹായം നേടുക',
+          'close': 'അടയ്ക്കുക',
+          'share_app': 'ആപ്പ് പങ്കിടുക',
+
+          // Additional Malayalam Professional Translations
         },
         'pa_IN': {
           'app_name': 'ਏ.ਬੀ.ਟੀ.ਏ.',
@@ -1422,7 +1803,54 @@ class AppTranslations extends Translations {
           'privacy_policy': 'ਪ੍ਰਾਈਵੇਸੀ ਪਾਲਿਸੀ',
           'terms_of_service': 'ਸੇਵਾ ਦੀਆਂ ਸ਼ਰਤਾਂ',
           'contact_us': 'ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰੋ',
-          // Additional Punjabi translations would continue here...
+
+          // Professional Punjabi Translations
+          'welcome_to_abta': 'ਏਬੀਟੀਏ ਵਿੱਚ ਤੁਹਾਡਾ ਸਵਾਗਤ ਹੈ',
+          'select_your_preferred_language_to_get_started':
+              'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਆਪਣੀ ਪਸੰਦੀਦਾ ਭਾਸ਼ਾ ਚੁਣੋ',
+          'language_can_be_changed_later':
+              'ਤੁਸੀਂ ਇਸ ਭਾਸ਼ਾ ਨੂੰ ਬਾਅਦ ਵਿੱਚ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਬਦਲ ਸਕਦੇ ਹੋ',
+          'get_started': 'ਸ਼ੁਰੂ ਕਰੋ',
+          'apply_language': 'ਭਾਸ਼ਾ ਲਾਗੂ ਕਰੋ',
+          'find_truck_drivers': 'ਟਰੱਕ ਡਰਾਈਵਰ ਲੱਭੋ',
+          'professional_drivers_for_hire': 'ਕਿਰਾਏ ਲਈ ਪੇਸ਼ੇਵਰ ਡਰਾਈਵਰ',
+          'find_fleet_owners': 'ਫਲੀਟ ਮਾਲਕ ਲੱਭੋ',
+          'companies_with_multiple_trucks': 'ਕਈ ਟਰੱਕਾਂ ਵਾਲੀਆਂ ਕੰਪਨੀਆਂ',
+          'find_brokers': 'ਦਲਾਲ ਲੱਭੋ',
+          'transport_intermediaries': 'ਟਰਾਂਸਪੋਰਟ ਵਿਚੋਲੇ',
+          'find_transporters': 'ਟਰਾਂਸਪੋਰਟਰ ਲੱਭੋ',
+          'complete_transport_solutions': 'ਸੰਪੂਰਨ ਟਰਾਂਸਪੋਰਟ ਹੱਲ',
+          'user_type': 'ਵਰਤੋਂਕਾਰ ਕਿਸਮ',
+          'name': 'ਨਾਮ',
+          'city': 'ਸ਼ਹਿਰ',
+          'state': 'ਰਾਜ',
+          'experience': 'ਤਜਰਬਾ',
+          'rating': 'ਰੇਟਿੰਗ',
+          'availability': 'ਉਪਲਬਧਤਾ',
+          'vehicle_types': 'ਵਾਹਨ ਦੀਆਂ ਕਿਸਮਾਂ',
+          'routes': 'ਰੂਟ',
+          'company': 'ਕੰਪਨੀ',
+          'services': 'ਸੇਵਾਵਾਂ',
+          'contact_details': 'ਸੰਪਰਕ ਵੇਰਵੇ',
+          'years': 'ਸਾਲ',
+          'available': 'ਉਪਲਬਧ',
+          'busy': 'ਰੁੱਝਿਆ ਹੋਇਆ',
+          'offline': 'ਆਫਲਾਈਨ',
+          'theme': 'ਥੀਮ',
+          'light': 'ਰੋਸ਼ਨੀ',
+          'dark': 'ਹਨੇਰਾ',
+          'system': 'ਸਿਸਟਮ',
+          'automatic': 'ਆਟੋਮੈਟਿਕ',
+          'clear_all': 'ਸਭ ਸਾਫ਼ ਕਰੋ',
+          'apply_filters': 'ਫਿਲਟਰ ਲਾਗੂ ਕਰੋ',
+          'apply': 'ਲਾਗੂ ਕਰੋ',
+          'any': 'ਕੋਈ ਵੀ',
+          'try_again': 'ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+          'get_help': 'ਮਦਦ ਲਓ',
+          'close': 'ਬੰਦ ਕਰੋ',
+          'share_app': 'ਐਪ ਸਾਂਝਾ ਕਰੋ',
+
+          // Professional Punjabi Translations Complete
         },
       };
 }
